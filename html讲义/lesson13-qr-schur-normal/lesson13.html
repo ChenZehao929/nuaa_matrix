@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第13讲 · QR 分解、Schur 定理与正规矩阵</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第4章 4.4–4.5 · 第13讲</div>
+    <h1>QR 分解、Schur 定理与正规矩阵</h1>
+    <p class="subtitle">把列向量写进标准正交基，再看换基后的矩阵能简化到哪一步</p>
+    <ul class="goals">
+      <li>能用 Gram–Schmidt 手算 $A=QR$，逐列说明 $R$ 中的数，并检查 $Q^{\mathsf H}Q=I$ 和 $QR=A$。</li>
+      <li>能用 Householder 反射做正交消元，区分完整 QR、薄 QR 和秩亏时的分解形式。</li>
+      <li>能从一个指定的特征值出发做酉三角化，解释为什么 Schur 形的对角线是特征值。</li>
+      <li>能用 $AA^{\mathsf H}=A^{\mathsf H}A$ 判定正规性，并用标准正交特征向量构造酉对角化。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与历年题</strong>
+      <ul>
+        <li>戴华《矩阵论》4.4，印刷130页下部–132页 / PDF137–139页相应部分。定理4.4.1–4.4.3。课件《矩阵论4》第36–43张。</li>
+        <li>4.5，印刷133–138页 / PDF140–145页。定义4.5.1–4.5.2、定理4.5.1–4.5.4及推论4.5.1–4.5.2。课件第44–49张。</li>
+        <li>第4章习题12、14见印刷143页 / PDF150页，习题16、17、21见印刷144页 / PDF151页。</li>
+        <li>2018-01-05 A卷第三题第1问，汇编PDF8页，10分。2011-01-12 A卷第二题（2），题面见汇编PDF86页，评分见PDF91–92页，按累计分差为12分。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、从消元到换基</h2>
+    <details>
+      <summary>前置回顾 · 投影、共轭转置、Householder 反射</summary>
+      <p>共轭转置 $X^{\mathsf H}$ 是先对每个复数取共轭，再交换行和列。若 $q^{\mathsf H}q=1$，$q^{\mathsf H}a$ 给出 $a$ 沿 $q$ 的坐标，乘回 $q$ 就得到投影。例如 $q=(1,1)^{\mathsf T}/\sqrt2,\ a=(3,1)^{\mathsf T}$，沿 $q$ 的坐标是 $4/\sqrt2$，投影是 $(2,2)^{\mathsf T}$，剩下的 $(1,-1)^{\mathsf T}$ 与 $q$ 正交。第12讲的 Householder 矩阵 $H=I-2ww^{\mathsf H}$ 会把沿单位向量 $w$ 的分量翻转，长度保持不变。</p>
+    </details>
+    <div class="intuition-box">
+      <p>第12讲用行变换把 $A$ 消成上三角。现在要求每一步都保持长度和内积，可以用 Householder 反射做到。再往前一步，若 $A$ 表示同一个空间上的线性变换，可以用同一套标准正交基记录输入和输出，看看变换本身能否写成上三角，甚至写成对角矩阵。</p>
+    </div>
+
+    <h2 id="qr">二、$A=QR$ · $Q$ 存方向，$R$ 存系数</h2>
+    <p>把 $A=[a_1,\ldots,a_n]$ 看成一组列向量。先用 $a_1$ 定下第一个单位方向，再把 $a_2$ 沿第一个方向的部分减掉，剩下的部分指向第二个方向。每处理一列，都先看旧方向能解释多少，再用剩下的部分造新方向。</p>
+    <div class="callout tip">
+      <p><strong>教材定理4.4.1。</strong>若 $A$ 是可逆的 $n$ 阶实（复）矩阵，则 $A=QR$，其中 $Q$ 是正交（酉）矩阵，$R$ 是可逆上三角矩阵。酉矩阵是满足 $Q^{\mathsf H}Q=I$ 的方阵，每一列长为1，任意两列垂直。实数情形把 $\mathsf H$ 换成 $\mathsf T$，就得到正交矩阵。两组分解只差各列的符号（实数）或模为1的因子（复数）。规定 $R$ 的对角元都是正实数后，分解唯一。</p>
+    </div>
+    <p><strong>两列算例。</strong>取 $a_1=(1,1)^{\mathsf T}$、$a_2=(3,1)^{\mathsf T}$。第1列长度是 $\sqrt2$，故 $q_1=(1,1)^{\mathsf T}/\sqrt2$、$r_{11}=\sqrt2$。沿用前置回顾的投影，$r_{12}=q_1^{\mathsf H}a_2=2\sqrt2$，剩下 $(1,-1)^{\mathsf T}$，故 $q_2=(1,-1)^{\mathsf T}/\sqrt2$、$r_{22}=\sqrt2$。</p>
+    <div class="math-block">$$
+    Q=\frac1{\sqrt2}\begin{bmatrix}1&amp;1\\1&amp;-1\end{bmatrix},
+    \qquad R=\begin{bmatrix}\sqrt2&amp;2\sqrt2\\0&amp;\sqrt2\end{bmatrix}.
+    $$</div>
+    <p>$R$ 的第2列告诉你，用 $2\sqrt2$ 份 $q_1$ 和 $\sqrt2$ 份 $q_2$ 拼出 $a_2$。第1列只用到了 $q_1$，所以 $r_{21}=0$。每到第 $j$ 列，只用前 $j$ 个方向，因此 $R$ 是上三角。若把 $q_2$ 换成 $-q_2$，同时把 $R$ 的第2行乘 $-1$，回乘结果相同。对角元取正便固定了这个符号。</p>
+    <h3 id="gram-schmidt">手算步骤 · 取坐标、减投影、归一化</h3>
+    <ol>
+      <li>处理 $a_j$ 时，对每个已有单位方向 $q_i$，算 $r_{ij}=q_i^{\mathsf H}a_j$（$i&lt;j$）。这是第 $j$ 列沿第 $i$ 个方向的系数。</li>
+      <li>求残差 $\beta_j=a_j-\sum_{i&lt;j}r_{ij}q_i$。这是减完已有方向之后留下的向量。列独立时 $\beta_j\ne0$。</li>
+      <li>令 $r_{jj}=\|\beta_j\|_2$，取 $q_j=\beta_j/r_{jj}$。把 $q_j$ 放进 $Q$ 的第 $j$ 列，把 $r_{1j},\ldots,r_{jj}$ 放进 $R$ 第 $j$ 列，其余位置填0。也可最后统一算 $R=Q^{\mathsf H}A$。</li>
+    </ol>
+    <details>
+      <summary>存在性与唯一性的证明</summary>
+      <p><strong>存在性。</strong>对列独立的 $a_1,\ldots,a_n$ 做上面的步骤。$\beta_j$ 与旧的每个 $q_i$ 正交，否则减投影后还有沿该方向的分量。直接左乘 $q_i^{\mathsf H}$ 可得 $q_i^{\mathsf H}\beta_j=r_{ij}-r_{ij}=0$。若 $\beta_j=0$，$a_j$ 就落在前 $j-1$ 列张成的空间内，与独立性矛盾。归一化后 $Q^{\mathsf H}Q=I$，逐列还原给出 $A=QR$，且 $r_{jj}&gt;0$。</p>
+      <p><strong>唯一性。</strong>若 $QR=\widehat Q\widehat R$，则 $D=Q^{\mathsf H}\widehat Q=R\widehat R^{-1}$。由左式看，$D$ 是酉矩阵。由右式看，它是上三角。上三角酉矩阵必对角，因为 $D^{-1}$ 上三角，同时 $D^{-1}=D^{\mathsf H}$ 下三角。因此 $\widehat Q=QD,\ \widehat R=D^{\mathsf H}R$，$D$ 的每个对角元模为1。若两套 $R$ 都规定对角元为正实数，便只能取 $D=I$。</p>
+    </details>
+    <h3 id="qr-example">课件第42张 · 三阶 QR 逐列算</h3>
+    <div class="math-block">$$A=\begin{bmatrix}2&amp;2&amp;1\\0&amp;2&amp;2\\2&amp;1&amp;2\end{bmatrix}.$$</div>
+    <ol>
+      <li>第1列是 $(2,0,2)^{\mathsf T}$，长度 $2\sqrt2$，故 $q_1=(1,0,1)^{\mathsf T}/\sqrt2$。</li>
+      <li>第2列沿 $q_1$ 的系数是 $3/\sqrt2$，减去投影 $(3/2,0,3/2)^{\mathsf T}$ 得 $\beta_2=(1,4,-1)^{\mathsf T}/2$。长度 $3\sqrt2/2$，故 $q_2=(1,4,-1)^{\mathsf T}/(3\sqrt2)$。</li>
+      <li>第3列沿 $q_1,q_2$ 的系数分别是 $3/\sqrt2,\,7/(3\sqrt2)$。扣掉 $r_{13}q_1=(3/2,0,3/2)^{\mathsf T}$ 和 $r_{23}q_2=(7/18)(1,4,-1)^{\mathsf T}$，剩下 $\beta_3=(4/9)(-2,1,2)^{\mathsf T}$。长度 $4/3$，故 $q_3=(-2,1,2)^{\mathsf T}/3$。</li>
+    </ol>
+    <div class="math-block">$$R=\begin{bmatrix}2\sqrt2&amp;3/\sqrt2&amp;3/\sqrt2\\0&amp;3\sqrt2/2&amp;7/(3\sqrt2)\\0&amp;0&amp;4/3\end{bmatrix}.$$</div>
+    <p>验算 $Q=[q_1,q_2,q_3]$。三个方向的分子两两内积依次是 $1-1=0$、$-2+2=0$、$-2+4-2=0$，长度已归一。第1列由 $r_{11}q_1$ 还原，第2列为 $(3/2,0,3/2)^{\mathsf T}+(1,4,-1)^{\mathsf T}/2=(2,2,1)^{\mathsf T}$。第3列的两份投影加上 $\beta_3$，正好得 $(1,2,2)^{\mathsf T}$。</p>
+
+    <h2 id="householder-qr">三、用反射做 QR · 左乘消元，求逆还原</h2>
+    <p>每次只盯一列主对角线以下的尾巴。先把第1列反射到第一条坐标轴，再只在第2行到最后一行做下一次反射。第1列下面已经全是零，后面的反射作用在这段零上，仍然得到零。</p>
+    <p><strong>教材定理4.4.2。</strong>设 $A$ 是列满秩的 $m\times n$ 矩阵（$m\ge n$）。有 $m$ 阶酉（实数时正交）矩阵 $W$ 使 $WA=\begin{bmatrix}R\\0\end{bmatrix}$，$R$ 是 $n$ 阶可逆上三角矩阵，底部有 $m-n$ 行。这里用 $W$ 表示教材式（4.4.3）左乘的 $Q$，方便区分消元矩阵与乘回去的因子。取 $Q=W^{\mathsf H}=[Q_1\ Q_2]$，则 $A=Q\begin{bmatrix}R\\0\end{bmatrix}=Q_1R$。后者只保留 $Q$ 的前 $n$ 列，常称薄 QR。$Q_1^{\mathsf H}Q_1=I_n$，因为这 $n$ 列来自一组标准正交基。</p>
+    <p><strong>算例。</strong>沿用第12讲把 $(3,4)^{\mathsf T}$ 反射到 $(-5,0)^{\mathsf T}$ 的矩阵 $H=\tfrac15\begin{bmatrix}-3&amp;-4\\-4&amp;3\end{bmatrix}$。用它作用于 $A=\begin{bmatrix}3&amp;1\\4&amp;3\end{bmatrix}$ 的两列。</p>
+    <div class="math-block">$$HA=\begin{bmatrix}-5&amp;-3\\0&amp;1\end{bmatrix}.$$</div>
+    <p>$H^{-1}=H$，所以 $A=H(HA)$。希望对角元全正时，取 $D=\operatorname{diag}(-1,1)$。于是 $Q=HD$、$R=D(HA)=\begin{bmatrix}5&amp;3\\0&amp;1\end{bmatrix}$。$Q$ 的列是 $(3,4)^{\mathsf T}/5$ 与 $(-4,3)^{\mathsf T}/5$，回乘第2列得 $(9,12)^{\mathsf T}/5+(-4,3)^{\mathsf T}/5=(1,3)^{\mathsf T}$。</p>
+    <p>固定 $R$ 对角元为正实数仍可确定薄 QR。因为两套薄 QR 的 $Q_1$ 都是同一列空间的标准正交基，差一个 $n$ 阶酉换基矩阵，再用前一节的上三角唯一性证明即可。完整 QR 还有补基的自由，例如 $A=e_1\in\mathbb R^3$ 时 $Q_1=e_1$、$R=[1]$，剩下两列可取 $e_2,e_3$，也可取 $e_3,e_2$。</p>
+    <details>
+      <summary>矩形 QR 的证明 · 为什么每轮都能找出非零主元？</summary>
+      <p>第 $k$ 步用形如 $\operatorname{diag}(I_{k-1},\widehat H_k)$ 的矩阵 $H_k$，$\widehat H_k$ 反射当前第 $k$ 列从第 $k$ 行开始的尾段。前 $k-1$ 列下方已经为零，前 $k-1$ 行内有可逆的上三角块，因此它们张成前 $k-1$ 个坐标方向。若当前尾段全为零，第 $k$ 列就落进这个空间，违反列独立性。故能按4.1节构造反射，使尾段只剩第一项，且该项非零。逐步得到 $W=H_n\cdots H_1$，而 $Q=W^{\mathsf H}=H_1\cdots H_n$。已有列正交规范矩阵 $Q_1$ 时，可在其列空间的正交补中取一组标准正交基，补齐 $Q_2$。</p>
+    </details>
+    <h3 id="rank-deficient">秩亏时，先找实际有几个方向</h3>
+    <p><strong>教材定理4.4.3。</strong>若 $A$ 是 $m\times n$ 且秩为 $r&gt;0$，可写 $A=Q_1R$，其中 $Q_1$ 为 $m\times r$ 且列正交规范，$R$ 为 $r\times n$ 且行满秩。按上一讲先作 $A=BC$，把列独立的 $B$ 分解成 $B=Q_1R_1$，就得到 $R=R_1C$。因 $R_1$ 可逆，$R$ 保持秩 $r$。补齐 $Q_1$ 为酉矩阵的前 $r$ 列，即可左乘其共轭转置，得到 $R$ 下方补零行的形式。</p>
+    <p>例如 $A=\begin{bmatrix}0&amp;1&amp;2\\0&amp;2&amp;4\\0&amp;0&amp;0\end{bmatrix}$，实际只有 $(1,2,0)^{\mathsf T}$ 一个独立方向。取 $B=(1,2,0)^{\mathsf T}, C=(0,1,2)$，归一化 $B$，便有 $Q_1=(1,2,0)^{\mathsf T}/\sqrt5$、$R=(0,\sqrt5,2\sqrt5)$。回乘依次得到零列、$B$、$2B$。教材在这一情形保证 $R$ 行满秩，开头有零列也能使用该结论。</p>
+    <p>解可逆方程组 $Ax=b$ 时，$A=QR$ 给出 $Rx=Q^{\mathsf H}b$，先取右端在 $Q$ 各列方向上的坐标，再从末行往上回代。例如本节的两阶算例中，$b=(4,7)^{\mathsf T}$ 给出 $Q^{\mathsf T}b=(8,1)^{\mathsf T}$，解得 $x_2=1,x_1=1$。</p>
+
+    <h2 id="schur">四、Schur 定理 · 先用一根特征向量定下第一列</h2>
+    <p><strong>教材定义4.5.1。</strong>若存在酉矩阵 $U$ 使 $B=U^{\mathsf H}AU=U^{-1}AU$，就说 $A$ 和 $B$ 酉相似。计算时，右乘 $U$ 是让 $A$ 分别作用在新基的各列上。左乘 $U^{\mathsf H}$ 是把输出重新写成同一套基的坐标。实数下用正交矩阵，称正交相似。对照 QR，$A=QR$ 等价于 $Q^{\mathsf H}A=R$（这里 $Q$ 为方阵），只把原有各列写成新基坐标。</p>
+    <p><strong>教材定理4.5.1。</strong>任意 $n$ 阶复矩阵 $A$，都能找到酉矩阵 $U$ 使 $T=U^{\mathsf H}AU$ 上三角（教材将该上三角矩阵记作 $R$）。$T$ 的对角元是 $A$ 的特征值，按代数重数计，可以指定排列次序。</p>
+    <p><strong>算例。</strong>取 $A=\begin{bmatrix}2&amp;0\\1&amp;1\end{bmatrix}$，要求把特征值2放在第一位。解 $(A-2I)u_1=0$ 得两分量相等，所以取 $u_1=(1,1)^{\mathsf T}/\sqrt2$。补一个垂直的单位向量 $u_2=(-1,1)^{\mathsf T}/\sqrt2$。现在 $Au_1=2u_1$，它用不到 $u_2$，所以新矩阵第一列为 $(2,0)^{\mathsf T}$。$Au_2=(-2,0)^{\mathsf T}/\sqrt2=-u_1+u_2$，所以第二列是 $(-1,1)^{\mathsf T}$。</p>
+    <div class="math-block">$$U=[u_1,u_2],\qquad U^{\mathsf T}AU=\begin{bmatrix}2&amp;-1\\0&amp;1\end{bmatrix}.$$</div>
+    <p>这里 $U$ 的第一列是特征向量。第二列的作用是补齐正交基，经过 $A$ 以后仍可以含有第一列的分量。右上角的 $-1$ 正是这个分量的系数。</p>
+    <details>
+      <summary>Schur 定理的证明 · 固定一列，对右下块归纳</summary>
+      <p>复数域上可按指定次序先选一个特征值 $\lambda_1$。令 $u_1$ 为其单位特征向量，补成酉矩阵 $V=[u_1,V_2]$。这一步等价于教材用 $H_1$ 把特征向量变为首坐标向量。因 $Au_1=\lambda_1u_1$，$V^{\mathsf H}AV=\begin{bmatrix}\lambda_1&amp;b\\0&amp;A_1\end{bmatrix}$，其中 $A_1$ 是 $(n-1)$ 阶块。按分块行列式，$A_1$ 的特征值就是从 $A$ 的特征值表中删去一份 $\lambda_1$ 后的结果。</p>
+      <p>一阶时结论显然。按归纳假设，有酉矩阵 $V_1$ 使 $V_1^{\mathsf H}A_1V_1$ 按指定次序上三角。令 $U=V\operatorname{diag}(1,V_1)$。第二次换基只在剩下的坐标中进行，左下的零块仍是零。整个矩阵于是上三角，对角线顺序符合要求。</p>
+    </details>
+    <details>
+      <summary>从 QR 接到相似变换 · 教材习题17的第一步</summary>
+      <p>对方阵分解 $A=QR$ 后，如果把两个因子反过来乘，则 $RQ=Q^{\mathsf H}AQ$。所以每做一次 QR 再交换因子，都得到与原矩阵酉相似的矩阵，特征值保持。用前面的 $A=\begin{bmatrix}1&amp;3\\1&amp;1\end{bmatrix}$ 的 $Q,R$ 回乘可得 $RQ=\begin{bmatrix}3&amp;-1\\1&amp;-1\end{bmatrix}$，迹同为2，行列式同为 $-2$。</p>
+    </details>
+
+    <h2 id="normal">五、正规矩阵 · 什么时候三角形能变成对角线？</h2>
+    <p><strong>教材定义4.5.2及定理4.5.2。</strong>复方阵 $A$ 满足 $AA^{\mathsf H}=A^{\mathsf H}A$ 时叫正规矩阵。把这句话读成两个操作的次序可以交换：先做 $A$ 再做 $A^{\mathsf H}$，或先做 $A^{\mathsf H}$ 再做 $A$，输出相同。$A$ 能被酉对角化，当且仅当 $A$ 正规。对角矩阵、Hermite 矩阵（$A^{\mathsf H}=A$）、反 Hermite 矩阵（$A^{\mathsf H}=-A$）和酉矩阵都满足这个等式。</p>
+    <p>看上节的 $A=\begin{bmatrix}2&amp;0\\1&amp;1\end{bmatrix}$。$AA^{\mathsf T}=\begin{bmatrix}4&amp;2\\2&amp;2\end{bmatrix}$，$A^{\mathsf T}A=\begin{bmatrix}5&amp;1\\1&amp;1\end{bmatrix}$，所以它可以作 Schur 三角化，却不能酉对角化。它的两个特征值相异，对应特征向量可取 $(1,1)^{\mathsf T}$ 和 $(0,1)^{\mathsf T}$，线性无关，所以能普通对角化。两方向的内积为1，放大缩小也不能使它们垂直。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架。</strong>先用 Schur 变上三角，再用正规性消掉对角线上方的数。</p>
+      <p>酉换基保持正规性。若 $A=UTU^{\mathsf H}$，则 $T^{\mathsf H}T=U^{\mathsf H}A^{\mathsf H}AU$，$TT^{\mathsf H}=U^{\mathsf H}AA^{\mathsf H}U$。对上三角 $T$，前一个乘积的 $(1,1)$ 元素是第1列的长度平方 $|t_{11}|^2$，后一个是第1行的长度平方 $|t_{11}|^2+\sum_{j&gt;1}|t_{1j}|^2$。两者相等就迫使第1行右边全为0。例如 $\begin{bmatrix}2&amp;-1\\0&amp;1\end{bmatrix}$ 对应的是4和5。去掉首行、首列后，剩下的块仍上三角且正规，重复即得对角矩阵。反过来，对角矩阵与自己的共轭转置可交换，酉换基回去仍正规。</p>
+    </div>
+    <h3 id="spectral">标准正交的特征向量怎样组装成谱分解？</h3>
+    <p><strong>教材推论4.5.1、4.5.2。</strong>Hermite 矩阵可用酉矩阵对角化，且特征值均为实数。因为 $U^{\mathsf H}AU=\Lambda$ 自身还是 Hermite，所以 $\Lambda=\Lambda^{\mathsf H}$，对角元等于自己的共轭。实对称矩阵可用实正交矩阵对角化。对正规矩阵，存在一组标准正交特征向量。若几个特征向量共用同一个特征值，可以在这个特征子空间内做 Gram–Schmidt，所得线性组合仍对应同一个特征值。</p>
+    <p>例如 $S=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$，沿 $u_1=(1,1)^{\mathsf T}/\sqrt2$ 放大3倍，沿 $u_2=(-1,1)^{\mathsf T}/\sqrt2$ 放大1倍。用两根单位特征向量作列就有 $U^{\mathsf T}SU=\operatorname{diag}(3,1)$。乘回去写为 $S=3u_1u_1^{\mathsf T}+u_2u_2^{\mathsf T}$。这就是说，对任意输入先取出这两个方向的坐标，再按特征值各自缩放。比如 $e_1$ 的两个坐标是 $1/\sqrt2$ 和 $-1/\sqrt2$，拼回得 $Se_1=(2,1)^{\mathsf T}$。</p>
+    <details id="simultaneous">
+      <summary>定理4.5.3 · 什么时候两个正规矩阵能共用一组特征向量？</summary>
+      <p>同阶正规矩阵 $A,B$ 满足 $AB=BA$ 时，存在同一个酉矩阵 $U$ 使两者同时对角化。比如 $A=\operatorname{diag}(2,2,3)$，$B=\begin{bmatrix}0&amp;1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;5\end{bmatrix}$。$B$ 混合前两项，$A$ 对前两项都乘2，所以两个操作可以交换。取 $(1,1,0)^{\mathsf T}/\sqrt2$、$(1,-1,0)^{\mathsf T}/\sqrt2$、$e_3$ 作列，$A$ 的对角元为 $2,2,3$，$B$ 的为 $1,-1,5$。</p>
+      <p><strong>证明。</strong>若 $Ax=\lambda x$，则 $A(Bx)=B(Ax)=\lambda Bx$，所以 $B$ 把 $A$ 的每个特征子空间送回自身。在 $A$ 的标准正交特征基下，$B$ 因此按 $A$ 的不同特征值分块对角。整矩阵的正规性给出每个对角块正规，可以在块内各自找标准正交特征基。此时 $A$ 在该块是 $\lambda I$，块内换基后还是 $\lambda I$。合并各块的基即得共同的 $U$。反过来，两个对角矩阵可交换，因此能同时酉对角化也必可交换。</p>
+    </details>
+    <details id="real-schur">
+      <summary>定理4.5.4 · 只用实数时，为什么要保留二阶块？</summary>
+      <p>任意实方阵都可经正交相似化为拟上三角矩阵，即对角块是一阶或二阶，块下方为零。一阶块放一个实特征值，二阶块包含一对共轭非实特征值，块可按要求排序。若特征值全是实数，便可全部用一阶块。</p>
+      <p>例如 $J=\begin{bmatrix}0&amp;1\\-1&amp;0\end{bmatrix}$ 作为实 Schur 形本身就是一个二阶块，因为它的特征值为 $\pm\mathrm i$。实上三角矩阵的特征值是实对角元，因此无法把这个块拆成两个实的一阶块。把数域改为复数，$J$ 是酉矩阵，可用 $(1,\mathrm i)^{\mathsf T}/\sqrt2$、$(1,-\mathrm i)^{\mathsf T}/\sqrt2$ 作列，把它化为 $\operatorname{diag}(\mathrm i,-\mathrm i)$。</p>
+      <p><strong>证明骨架。</strong>若 $\lambda+\mathrm i\mu$ 的特征向量写成 $x+\mathrm i y$，实部 $x$ 和虚部 $y$ 线性无关。否则特征向量是某个实向量的复数倍，等式会要求这个实向量乘实矩阵后得到非实特征值倍数。比较实部和虚部得 $Ax=\lambda x-\mu y,\ Ay=\mu x+\lambda y$，所以二者张成的实平面在 $A$ 下保持。先为这个平面取两根标准正交基并补齐全空间。变换后前两列在第2行以下是零，左上二阶块在这平面上表示 $A$。对右下块归纳即可。</p>
+    </details>
+
+    <h2 id="exam-map">六、历年题与失分点</h2>
+    <ul>
+      <li><a href="#question-q07">2018-01-05 A卷第三题第1问</a>考 $4\times3$ 薄 QR，占10分。答案应同时给出 $Q_1$ 与 $R$，并把每个投影系数放进正确的列。挑一个非对角项回乘，能查出漏掉投影或填反位置的错误。</li>
+      <li><a href="#question-q08">2011-01-12 A卷第二题（2）</a>考 Schur 三角化与正规性。把矩阵所有元素模的平方相加，再和三角形对角线上的平方和比较。充分性要用正规矩阵可酉对角化，必要性要写出所有严格上三角项的平方和为零。</li>
+    </ul>
+
+    <h2 id="practice">七、即时练习与课后问答</h2>
+    <p>两分钟练习。$Q_1$ 有4行3列且列正交规范。$Q_1^{\mathsf H}Q_1$ 和 $Q_1Q_1^{\mathsf H}$ 各有多大？哪一个必是单位矩阵？</p>
+    <details>
+      <summary>核对两分钟练习</summary>
+      <p>$Q_1^{\mathsf H}Q_1=I_3$，因为该乘积逐对检查3列的内积。$Q_1Q_1^{\mathsf H}$ 是 $4\times4$，其值域在 $Q_1$ 的3维列空间内，故秩至多为3，不可能是 $I_4$。例如 $Q_1=[e_1,e_2,e_3]$，该乘积就是 $\operatorname{diag}(1,1,1,0)$。</p>
+    </details>
+    <section id="question-q01" data-question-id="lesson13-q01">
+      <h3>1. 复数列的投影与 QR 分解</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>取 $a_1=(1,\mathrm i)^{\mathsf T},\ a_2=(1,0)^{\mathsf T}$。对 $A=[a_1,a_2]$ 求对角元为正的 QR 分解，写出 $r_{12}$、$\beta_2$，并回乘第2列。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>投影系数写成 $q_1^{\mathsf H}a_2$。检查 $q_1^{\mathsf H}q_2$ 时要共轭。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先归一第1列，再从第2列扣掉其沿第1列方向的投影。用第二个残差的长度作 $r_{22}$。</p>
+          <p class="details-label">完整解答</p>
+          <p>$r_{11}=\sqrt2,\ q_1=(1,\mathrm i)^{\mathsf T}/\sqrt2$。用共轭转置得到 $r_{12}=1/\sqrt2$，所以 $\beta_2=a_2-r_{12}q_1=(1,-\mathrm i)^{\mathsf T}/2$。这给出 $r_{22}=1/\sqrt2,\ q_2=(1,-\mathrm i)^{\mathsf T}/\sqrt2$。</p>
+          <div class="math-block">$$Q=\frac1{\sqrt2}\begin{bmatrix}1&amp;1\\\mathrm i&amp;-\mathrm i\end{bmatrix},\qquad
+          R=\begin{bmatrix}\sqrt2&amp;1/\sqrt2\\0&amp;1/\sqrt2\end{bmatrix}.$$</div>
+          <p>两列长度均为1，$q_1^{\mathsf H}q_2=(1+(-\mathrm i)^2)/2=0$。回乘得 $r_{11}q_1=a_1$，且 $r_{12}q_1+r_{22}q_2=(1,0)^{\mathsf T}=a_2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson13-q02">
+      <h3>2. 用两次反射求矩形 QR</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>已知 $A=\begin{bmatrix}0&amp;0\\1&amp;0\\0&amp;2\end{bmatrix}$。先把第1列反射到第1条坐标轴，再对第2列的尾段做同样处理。给出两个 Householder 矩阵或其单位法向量，写出 $W$ 的乘积顺序及薄 QR 的 $Q_1,R$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>交换坐标 $i,j$ 是法向量为 $(e_i-e_j)/\sqrt2$ 的一次反射。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先交换第1、2行，再交换第2、3行。左乘的消元矩阵最后一步在最左边，乘回时用逆。</p>
+          <p class="details-label">完整解答</p>
+          <p>取 $w_1=(e_1-e_2)/\sqrt2,\ w_2=(e_2-e_3)/\sqrt2$，并记 $H_k=I-2w_kw_k^{\mathsf T}$。$H_1$ 交换第1、2行，作用后两列为 $e_1,2e_3$。$H_2$ 交换第2、3行，第一列保持 $e_1$，第二列变为 $2e_2$。</p>
+          <div class="math-block">$$W=H_2H_1,\qquad WA=\begin{bmatrix}1&amp;0\\0&amp;2\\0&amp;0\end{bmatrix}.$$</div>
+          <p>$W^{\mathsf T}=H_1H_2$，其前两列是 $e_2,e_3$。故 $Q_1=[e_2,e_3]$，$R=\operatorname{diag}(1,2)$，回乘两列分别为 $e_2,2e_3$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson13-q03">
+      <h3>3. 列相关时，先用满秩分解找方向</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>设 $A=\begin{bmatrix}1&amp;-2&amp;3\\2&amp;-4&amp;6\\2&amp;-4&amp;6\end{bmatrix}$。按教材定理4.4.3 求 $A=Q_1R$，标明尺寸，并说明逐列正交化到第2列时为什么不能按常规归一化。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第二、三列都是第一列的倍数。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先把原列写成同一列向量的倍数，再把这个基向量的长度吸收到 $R$ 中。</p>
+          <p class="details-label">完整解答</p>
+          <p>取 $B=(1,2,2)^{\mathsf T}$、$C=(1,-2,3)$，则 $A=BC$，秩为1。$B$ 的长度为3，所以
+               
+          $$Q_1=\tfrac13 B\quad (3\times1),\qquad R=3C=(3,-6,9)\quad(1\times3).$$</p>
+          <p>$Q_1^{\mathsf T}Q_1=1$，$R$ 的唯一一行非零。逐列回乘得 $[B,-2B,3B]$。原第2列沿第1列方向的系数为 $-6$，它的投影已经等于原第2列，残差为零。零向量没有单位方向，不能除以其长度。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson13-q04">
+      <h3>4. 指定与正文相反的 Schur 对角顺序</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>取 $A=\begin{bmatrix}2&amp;0\\1&amp;1\end{bmatrix}$。求一个实正交矩阵 $U$ 使 $U^{\mathsf T}AU$ 上三角且对角元依次是 $1,2$。逐列解释右上角的数。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>现在第一列要取特征值1的单位特征向量。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先解 $(A-I)u_1=0$，再补齐与它垂直的单位方向，计算两列的坐标。</p>
+          <p class="details-label">完整解答</p>
+          <p>$(A-I)u_1=0$ 给出第一分量为零，故可取 $u_1=e_2$、$u_2=e_1$。有 $Au_1=e_2=u_1$、$Au_2=(2,1)^{\mathsf T}=u_1+2u_2$。</p>
+          <div class="math-block">$$U=\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix},\qquad
+          U^{\mathsf T}AU=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}.$$</div>
+          <p>右上角的1是 $Au_2$ 沿 $u_1$ 的坐标。两列是不同的单位坐标向量，故 $U^{\mathsf T}U=I$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson13-q05">
+      <h3>5. 复 Hermite 矩阵怎样谱分解</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>设 $A=\begin{bmatrix}2&amp;\mathrm i\\-\mathrm i&amp;2\end{bmatrix}$。判定是否正规，求一个酉矩阵 $U$ 和实对角矩阵 $\Lambda$ 使 $U^{\mathsf H}AU=\Lambda$。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先做共轭转置。特征方程可写成 $(2-\lambda)^2-1=0$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>判断 Hermite 后，分别求两个特征值的单位特征向量。列顺序要和对角元一致。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A^{\mathsf H}=A$，所以两种乘积都等于 $A^2$，$A$ 正规。解特征方程得 $3,1$。取 $u_1=(1,-\mathrm i)^{\mathsf T}/\sqrt2,\ u_2=(1,\mathrm i)^{\mathsf T}/\sqrt2$。两列长为1，$u_1^{\mathsf H}u_2=(1+\mathrm i^2)/2=0$。直接乘得 $Au_1=3u_1,\ Au_2=u_2$，故</p>
+          <div class="math-block">$$U=\tfrac1{\sqrt2}\begin{bmatrix}1&amp;1\\-\mathrm i&amp;\mathrm i\end{bmatrix},\qquad \Lambda=\operatorname{diag}(3,1).$$</div>
+          <p>这是 $A$ 的谱分解，对任意输入 $x$，$Ax=3u_1(u_1^{\mathsf H}x)+u_2(u_2^{\mathsf H}x)$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson13-q06">
+      <h3>6. 上三角中还剩一个非零项，能否酉对角化？</h3>
+      <p>建议用时 7 分钟。</p>
+      <p>取 $T=\begin{bmatrix}2&amp;t\\0&amp;3\end{bmatrix}$，其中 $t\in\mathbb C$。求 $T$ 能被酉对角化的充要条件。再把比较 $(1,1)$ 元素的做法推广，证明任意上三角正规矩阵都是对角矩阵。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$(TT^{\mathsf H})_{11}$ 读第1行长度平方，$(T^{\mathsf H}T)_{11}$ 读第1列长度平方。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用一个未知数尝试。一般情形比较首项后，首行非对角项的模平方相加等于零，再处理右下角。</p>
+          <p class="details-label">完整解答</p>
+          <p>两阶时，行长度平方是 $4+|t|^2$，列长度平方是4。若能酉对角化，则 $T$ 正规，故 $t=0$。若 $t=0$，$T$ 本身对角，取 $U=I$ 即可。</p>
+          <p>一般情形，正规性给出 $|t_{11}|^2+\sum_{j=2}^n|t_{1j}|^2=|t_{11}|^2$，因此每个 $t_{1j}$（$j&gt;1$）为零。第一列下方原本为零，故 $T$ 成为一个标量和一个右下块的直和。由两个乘积的右下块相等，右下块仍正规，且仍上三角。把步骤重复至一阶块，得到整个矩阵对角。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson13-q07">
+      <h3>7. 2018 A卷 · 矩形矩阵的 QR 分解</h3>
+      <p>建议用时 10 分钟。</p>
+      <p>2018-01-05 A卷第三题第1问，汇编PDF8页，10分。设 $A$ 为下列 $4\times3$ 列满秩矩阵，作出 $A$ 的 QR 分解。</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;-1&amp;1\\0&amp;0&amp;-1\\1&amp;1&amp;1\\0&amp;0&amp;1\end{bmatrix}.$$</div>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>前两列已经正交。第三列扣掉第一列方向的投影以后，再看它与第二列的内积。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先由前两列确定 $q_1,q_2$ 和前两个对角元。对第三列求两个投影系数，归一残差得到 $q_3$。</p>
+          <p class="details-label">完整解答</p>
+          <p>记原矩阵三列为 $a_1,a_2,a_3$。前两列的内积为 $-1+1=0$，长度均为 $\sqrt2$，分别除以 $\sqrt2$ 得 $q_1,q_2$。第三列投影系数为 $q_1^{\mathsf T}a_3=\sqrt2$、$q_2^{\mathsf T}a_3=0$。减掉投影 $\sqrt2q_1=a_1$，剩下 $(0,-1,0,1)^{\mathsf T}$，其长度也是 $\sqrt2$。</p>
+          <div class="math-block">$$Q_1=\frac1{\sqrt2}\begin{bmatrix}1&amp;-1&amp;0\\0&amp;0&amp;-1\\1&amp;1&amp;0\\0&amp;0&amp;1\end{bmatrix},$$</div>
+          <div class="math-block">$$R=\sqrt2\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;0\\0&amp;0&amp;1\end{bmatrix}.$$</div>
+          <p>三个方向已归一且两两正交，故 $Q_1^{\mathsf T}Q_1=I_3$。回乘前两列为 $\sqrt2q_1,\sqrt2q_2$，恰为原列。第三列为 $\sqrt2(q_1+q_3)=(1,-1,1,1)^{\mathsf T}$，也与原列一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson13-q08">
+      <h3>8. 2011 A卷 · 特征值平方和与正规性</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>2011-01-12 A卷第二题（2），题面见汇编PDF86页，评分见PDF91–92页，按累计分差为12分。设 $A\in\mathbb C^{n\times n}$ 的特征值为 $\lambda_1,\ldots,\lambda_n$。证明（i）$\sum_{i=1}^n|\lambda_i|^2\le\|A\|_F^2$。（ii）等号成立当且仅当 $A$ 正规。这里 $\|A\|_F^2=\sum_{i,j}|a_{ij}|^2$。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>对 $A$ 做 Schur 分解，计算上三角矩阵里有哪些项贡献了平方和。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先证酉相似保持 Frobenius 范数。然后把三角形的平方和拆成主对角和严格上三角两部分，再处理等号的两个方向。</p>
+          <p class="details-label">完整解答</p>
+          <p>由 Schur 定理，取酉矩阵 $U$ 使 $T=U^{\mathsf H}AU$ 上三角，对角元为 $\lambda_i$。记 $\operatorname{tr}$ 为主对角元之和。$\|X\|_F^2=\operatorname{tr}(X^{\mathsf H}X)$，因为 $X^{\mathsf H}X$ 的对角元是各列的模平方之和。用 $\operatorname{tr}(XY)=\operatorname{tr}(YX)$ 可得</p>
+          <div class="math-block">$$\|T\|_F^2=\operatorname{tr}(U^{\mathsf H}A^{\mathsf H}AU)=\|A\|_F^2.$$</div>
+          <p>这里迹的交换可由把 $\sum_{i,j}x_{ij}y_{ji}$ 中的两个求和次序调换得到。于是</p>
+          <div class="math-block">$$\|A\|_F^2=\sum_i|\lambda_i|^2+\sum_{i&lt;j}|t_{ij}|^2.$$</div>
+          <p>第二项各项非负，故得到（i）。若等号成立，则每个 $i&lt;j$ 的 $t_{ij}=0$，$T$ 对角，因此 $A$ 酉对角化，必正规。反过来，若 $A$ 正规，则可选酉基直接把它化成对角矩阵，平方和只含特征值的贡献，等号成立。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">八、主动回忆与课后任务</h2>
+    <div class="callout tip">
+      <p>QR 手算按列做，$R$ 每一列都是原矩阵对应列的坐标。Schur 取一根单位特征向量开头，让新矩阵第一列下面出现零，再处理右下块。若题目要求酉对角化，先判正规，再构造一组标准正交特征向量。</p>
+    </div>
+    <ol>
+      <li>合上讲义，写出第二列扣投影的式子，口述 $r_{12}$ 与 $r_{22}$ 为什么一个是内积、一个是长度。</li>
+      <li>说明 $WA=\begin{bmatrix}R\\0\end{bmatrix}$ 中的 $W$ 与 $A=Q_1R$ 中的 $Q_1$ 有什么关系。</li>
+      <li>说明为什么任意复方阵都能酉三角化，为什么再要求对角化要加上正规性。</li>
+      <li>说出证明「上三角且正规 $\Rightarrow$ 对角」时，两个 $(1,1)$ 元素各是哪一行或列的长度平方。</li>
+      <li>给定特征值 $2+\mathrm i,2-\mathrm i,3$ 的实方阵，说明实 Schur 形需要哪两种尺寸的对角块。</li>
+    </ol>
+    <p><strong>课后任务。</strong>闭卷重做2018年的 QR 原题，并写出 $Q_1^{\mathsf T}Q_1=I$ 和逐列回乘。再做教材习题16（1），先判它是否为实对称矩阵，再求标准正交特征向量，写出 $U$ 并验算 $AU=U\Lambda$。第14讲进入奇异值分解，再把视角转到矩形矩阵的两个空间。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson12-elementary-rank-lu/lesson12.html">← 第12讲 · 初等矩阵、满秩分解与三角分解</a>
+      <a href="../lesson14-svd-hermite-inertia/lesson14.html">第14讲 · 奇异值分解、惯性与 Hermite 二次型 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson13-qr-schur-normal", chapterId: "chapter-04", day: 13 };
+  </script>
+</body>
+</html>

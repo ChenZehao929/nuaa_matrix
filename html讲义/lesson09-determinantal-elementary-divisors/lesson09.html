@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第9日：行列式因子、不变因子与初等因子</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第3章3.3 · 第9日</div>
+    <h1>行列式因子、不变因子与初等因子</h1>
+    <p class="subtitle">先分清三种因子，再用它们计算 Smith 标准形和判断相抵</p>
+    <ul class="goals">
+      <li>能说清三种因子各从哪里来，会选子式并证明最大公因式。</li>
+      <li>会在行列式因子与不变因子之间换算，并解释 Smith 标准形为何唯一。</li>
+      <li>会把不变因子拆成初等因子，并用秩和重数还原不变因子。</li>
+      <li>会在低阶矩阵和块对角矩阵中选择计算路线，完整解答原卷三类因子小问。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box" aria-label="教材、课件与原卷依据">
+      <ul>
+        <li>戴华《矩阵论》定义3.2.6（不变因子），印刷91页 / PDF98页。3.3（定义3.3.1–3.3.2、定理3.3.1–3.3.8及例3.3.1–3.3.3），印刷93页下半部至102页上半部 / PDF100–109页相应部分。</li>
+        <li>教师课件《矩阵论3》第25张定义不变因子。第28–34张讲行列式因子、唯一性和相抵，第31张强调非零常数子式。第35–36张定义初等因子，第37–39张讲重组和分块。</li>
+        <li>2008-01-16 A卷第一题（2），汇编PDF62页，评分标准PDF55页，该问7分。2011-01-12 A卷第一题（1）（ii），题面PDF86页，答案PDF91页，分值按累计评分节点由4分至12分差计8分。两小问的完整题面与解答见第6、7题。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、换一套行列变换，Smith 形会变吗？</h2>
+    <details>
+      <summary>前置回顾 · 秩、首一与整除链</summary>
+      <p>秩是非零多项式子式的最高阶数。首一指首项系数为1，例如 $-2\lambda(\lambda-1)$ 除以 $-2$ 得 $\lambda(\lambda-1)$。Smith 标准形保留原尺寸，非零对角元排在前面，每项首一且逐项整除。例如 $\operatorname{diag}(1,\lambda,\lambda^2,0)$ 的秩为3，$1\mid\lambda\mid\lambda^2$。</p>
+    </details>
+    <div class="intuition-box">
+      <p><a href="../lesson08-polynomial-lambda-smith/lesson08.html#smith">第8日</a>用合法行列变换把矩阵化为 Smith 形。同一个矩阵，可以从不同主元开始。要确认最后的对角元必定相同，就要找一个从原矩阵直接算得、同时又能随矩阵化简而保留的量。</p>
+      <p>还是看第8日的两个特征矩阵。$H(\lambda)=\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$ 和 $\lambda I_2$ 的秩都是2，行列式都是 $\lambda^2$。但 $H$ 有一个格子等于1，而 $\lambda I_2$ 的每个格子都能被 $\lambda$ 整除。把这个问题推广到每一阶子式，就能记录全行列式看不到的公因式。</p>
+    </div>
+    <ul>
+      <li><a href="#factor-definitions">认清三种因子</a>。在同一个矩阵里，分别从子式、Smith 对角元和它们的分解中读取。</li>
+      <li><a href="#determinantal-invariance">证明变换后公因式保持</a>，再用<a href="#invariant-factor-ratios">相邻取商</a>直接求出对角元，同时得到唯一性。</li>
+      <li><a href="#elementary-reconstruction">按根重组</a>找回对角元，随后用<a href="#block-elementary-divisors">分块法</a>减少计算量。</li>
+      <li>到<a href="#textbook-example">教材例题</a>选择算法，再到<a href="#exam-map">历年题</a>写出选子式的理由。</li>
+    </ul>
+
+    <h2 id="factor-definitions">二、在同一个矩阵里认清三种因子</h2>
+    <p>取 $t=\lambda-1$，$u=\lambda+2$。先按各自的定义，求下面矩阵的三种因子。它是上三角阵，行列式为 $t^3u\not\equiv0$，所以秩为3。</p>
+    <div class="math-block">$$M(\lambda)=\begin{bmatrix}1&0&0\\0&t&t\\0&0&t^2u\end{bmatrix}.$$</div>
+
+    <h3 id="determinantal-divisors">行列式因子 $D_k$ 从每一阶子式中取公因式</h3>
+    <div class="callout tip">
+      <p><strong>定义3.3.1。</strong>设 $A(\lambda)\in P[\lambda]^{m\times n}$，秩为 $r$。对每个 $1\le k\le r$，所有 $k$ 阶子式的首一最大公因式称为 $k$ 阶行列式因子，记作 $D_k(\lambda)$。行和列可分别选取，因此有 $\binom{m}{k}\binom{n}{k}$ 种选法。零子式可略去。秩为 $r$ 时，定义在 $D_r$ 处截止。</p>
+    </div>
+    <p>对 $M$，一阶子式就是各个格子，里面有1，所以 $D_1=1$。二阶非零子式是 $t,t,t^2u,t^3u$。例如取第1、2行和第1、3列，得到 $\begin{vmatrix}1&0\\0&t\end{vmatrix}=t$。这四项的首一最大公因式为 $t$，所以 $D_2=t$。三阶只有全行列式，已经首一，所以 $D_3=t^3u$。</p>
+    <p>$D_k$ 回答“无论选哪组 $k$ 行和 $k$ 列，所得行列式都带有什么共同因子”。它可以直接从<strong>原矩阵</strong>求出。大写 $D_2=t$ 说的是所有二阶子式都有因子 $t$，而且至少有一个刚好等于 $t$。</p>
+
+    <h3 id="invariant-factors">不变因子 $d_k$ 是 Smith 形的非零对角元</h3>
+    <div class="callout tip">
+      <p><strong>定义3.2.6。</strong>秩为 $r$ 的 λ-矩阵，其 Smith 形上按顺序排列的非零对角元 $d_1,\ldots,d_r$ 称为不变因子。它们首一，且 $d_1\mid d_2\mid\cdots\mid d_r$。常数1占一个非零位置，尾部的零在这 $r$ 项之外。</p>
+    </div>
+    <p>对 $M$ 做 $C_3\leftarrow C_3-C_2$，第2行第3列的 $t$ 被消掉，得到 $\operatorname{diag}(1,t,t^2u)$。因为 $1\mid t$ 且 $(t^2u)/t=tu$ 是多项式，整除链成立，直接读得 $(d_1,d_2,d_3)=(1,t,t^2u)$。</p>
+    <p>小写 $d_k$ 回答“Smith 形第 $k$ 个位置放什么”。在这个例子里，$d_3=t^2u$，而大写 $D_3=t^3u$ 恰好是 $1\cdot t\cdot(t^2u)$。第4节会用整除链解释为什么会出现这个乘积。</p>
+
+    <h3 id="elementary-divisors">初等因子逐个记录某个根的正整数次幂</h3>
+    <div class="callout tip">
+      <p><strong>定义3.3.2。</strong>在复数域内，分别把每个 $d_i$ 分解为 $d_i=\prod_j(\lambda-\alpha_j)^{e_{ij}}$，其中 $\alpha_j$ 是互异的根，$e_{ij}$ 是非负整数。每个 $e_{ij}&gt;0$ 给出一份初等因子 $(\lambda-\alpha_j)^{e_{ij}}$。同一幂若在几个 $d_i$ 中出现，就照原次数记录。</p>
+    </div>
+    <p>对 $M$，$d_1=1$ 没有正指数，$d_2=t$ 贡献一份 $\lambda-1$，$d_3=t^2u$ 贡献一份 $(\lambda-1)^2$ 和一份 $\lambda+2$。三份合在一起，就是 $M$ 的全部初等因子。</p>
+    <p>这个记录让你看出根1的幂分别出现在两个位置，一个是一次，一个是二次。直接分解 $D_3$ 只会看到它总共出现三次。写答案时，$(\lambda-1)^2$ 记为一份二次幂。若两个不同的 $d_i$ 各贡献一次 $\lambda-1$，则记两份。第6节会用这份按根列出的清单，把各块的结果合成全矩阵的结果。</p>
+    <div class="callout warn">
+      <p>教材在复数域拆分。例如 $d_i=\lambda^2+1$ 时，该位置贡献 $\lambda-i$ 与 $\lambda+i$。同一个 $d_i$ 中可以同时有几个不同根的一次因式。</p>
+    </div>
+    <p>现在三种记录已经都能按定义求出。接下来要证明，直接从原矩阵算出的 $D_k$，为什么有资格决定变换后的 $d_k$。</p>
+
+    <h2 id="determinantal-invariance">三、为什么可以在化简前后使用同一个 $D_k$？</h2>
+    <p>如果化简会改变 $D_k$，原矩阵的子式就无法替 Smith 形提供信息。本节证明第8日允许的三类初等变换会改变具体子式，却保留这些子式共有的因子。</p>
+    <p>定理3.3.1。相抵的同型 $\lambda$-矩阵具有相同的秩和各阶行列式因子。</p>
+    <p>回到 $M$。做 $C_3\leftarrow C_3-C_2$ 后，原来四个非零二阶子式变成三个，分别为 $t,t^2u,t^3u$，但它们的首一最大公因式仍是 $t$。这就是“具体子式发生变化，整体的公因式保持”的意思。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架。</strong>把新子式写成旧子式的多项式线性组合，再对逆变换做一次，就能得到双向整除。</p>
+      <p>只需看一次初等行变换。交换两行时，每个新子式是原矩阵某个同阶子式或其相反数。某行乘非零常数时，含该行的子式同乘该常数，其余不变。做 $R_i\leftarrow R_i+\varphi R_j$ 时，未选第 $i$ 行的子式不变。选中第 $i$ 行的子式按该行拆成原项与 $\varphi$ 倍替换项。若同时选了第 $j$ 行，替换项有重复行而为零。未选第 $j$ 行时，替换项重排后对应另一个原子式，并按重排确定正负号。</p>
+      <p>这样，每个新子式都是旧的同阶子式的多项式线性组合。若这一阶旧子式全为零，新子式也全为零。若有非零旧子式，旧公因式整除每个新子式。对合法逆变换重复论证，得到全为零的阶数一致，且两边最大公因式互相整除。两者都首一，故相等。列变换同理，有限步后结论保持。</p>
+    </div>
+
+    <h2 id="invariant-factor-ratios">四、只算子式，怎样找回 Smith 对角元？</h2>
+    <p>上一节允许我们把原矩阵的 $D_k$ 带到 Smith 形里。对角形的子式都是对角元的乘积，整除链能帮我们一眼判断其中的公因式，于是就有了从原矩阵直接算 $d_k$ 的办法。</p>
+    <p>设 $A$ 的 Smith 标准形有 $r$ 个首一非零对角元 $d_1\mid\cdots\mid d_r$。约定 $D_0=1$，这样第一项也能写成相邻两项之商。由教材式（3.3.2）–（3.3.3），对 $1\le k\le r$，</p>
+    <div class="math-block">$$D_k=d_1d_2\cdots d_k,\qquad d_k=\frac{D_k}{D_{k-1}}.$$</div>
+    <p>对 $M$，直接用第2节从子式求到的结果，依次算 $d_1=1/1=1$、$d_2=t/1=t$、$d_3=t^3u/t=t^2u$，与行列化简一致。把 $D_k$ 看作前 $k$ 项的累计乘积，除以前一次的乘积就得到新增的那一项。</p>
+    <div class="proof-box">
+      <p>在 Smith 形中，非零 $k$ 阶子式是 $d_{i_1}\cdots d_{i_k}$，其中 $1\le i_1&lt;\cdots&lt;i_k\le r$。因 $i_j\ge j$ 且有整除链，$d_j\mid d_{i_j}$，故 $d_1\cdots d_k$ 整除每一个。它自己又是选前 $k$ 行列得到的子式，因而就是首一最大公因式。相抵不改变 $D_k$，结论回到原矩阵。</p>
+    </div>
+    <p>两个立即可用的检查是 $D_k\mid D_{k+1}$ 和 $d_k\mid d_{k+1}$。例如若有人给出 $D_1=\lambda^2,D_2=\lambda^3$、秩2，虽然前者整除后者，算出的 $d_1=\lambda^2,d_2=\lambda$ 却违反后一个链，所以这组数据不可能。若找到一个非零常数 $k$ 阶子式，$D_k=1$，于是此前所有 $D_i$ 与 $d_i$ 也都是1。</p>
+
+    <h3 id="smith-uniqueness">唯一性与相抵判据</h3>
+    <p>相邻取商已经把每一个位置都定死了。现在可以回答开头的问题：操作顺序可以不同，只要走到了满足 Smith 条件的形状，读出的对角元就相同。</p>
+    <p>定理3.3.2–3.3.3。同一 $\lambda$-矩阵的 Smith 标准形唯一。同尺寸矩阵相抵，当且仅当秩及全部 $D_k$ 相同，等价于完整的不变因子序列相同（序列长度已给出秩）。</p>
+    <p>例如 $\operatorname{diag}(1,\lambda^2)$ 与 $\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$ 都给出 $(D_1,D_2)=(1,\lambda^2)$，于是同相抵于 $\operatorname{diag}(1,\lambda^2)$。开头的 $\operatorname{diag}(\lambda,\lambda)$ 在 $D_1=\lambda$ 处已经不同。</p>
+    <div class="proof-box">
+      <p>每个 $D_k$ 是首一最大公因式，因而由原矩阵唯一决定。逐项取商唯一给出 $d_k$，再根据原尺寸和秩补零，Smith 形便唯一。相抵推出 $D_k$ 相同，反过来相同尺寸、秩与 $D_k$ 给出同一 Smith 形，两边的变换可以反向执行，于是两矩阵相抵。</p>
+    </div>
+    <details>
+      <summary>定理3.3.4–3.3.5 · 可逆多项式矩阵的作用</summary>
+      <p>方阵 $U$ 有多项式逆，当且仅当它是有限个初等多项式矩阵的乘积。例如 $\begin{bmatrix}2&2\lambda\\0&1\end{bmatrix}=\operatorname{diag}(2,1)\begin{bmatrix}1&\lambda\\0&1\end{bmatrix}$，两项分别对应乘常数与加多项式倍，$\det U=2$。一般地，可逆时 $\det U$ 为非零常数，故 $D_n=1$，所有 $d_i=1$，可用初等变换化为 $I$。逆向收集左右两侧的初等矩阵即得所求乘积。反向由各初等矩阵都可逆即得。</p>
+      <p>因此同尺寸 $A,B$ 相抵，当且仅当 $B=PAQ$，其中 $P,Q$ 分别为 $m,n$ 阶且有多项式逆。譬如 $P=\begin{bmatrix}1&0\\\lambda&1\end{bmatrix}$，$Q=\begin{bmatrix}1&\lambda\\0&1\end{bmatrix}$ 时，$PIQ=\begin{bmatrix}1&\lambda\\\lambda&1+\lambda^2\end{bmatrix}$ 与 $I$ 相抵。一般证明由左右初等变换各自累乘及上一条定理给出。只看行列式不恒为零不足以判断 $P,Q$ 是否满足可逆条件。</p>
+    </details>
+
+    <h2 id="elementary-reconstruction">五、只有初等因子和秩，怎样还原对角元？</h2>
+    <p>第2节从每个不变因子拆出了若干幂。现在反过来，题目只给这些幂与秩，要求确定每份幂应放回哪个位置。整除链给了安排位置的规则。</p>
+    <p>对同一个根 $\alpha_j$，整除链等价于指数 $e_{1j}\le\cdots\le e_{rj}$。因此秩 $r$ 给出 $r$ 个位置。依根分组，组内指数从小到大排列，在左侧补0至 $r$ 项。最后把同一位置上的不同根的幂相乘。</p>
+    <p>用 $M$ 试一次。假设只告诉你秩为3，初等因子为 $t,t^2,u$。根1的两个正指数要占最右两个位置，根 $-2$ 的一个正指数要占最后的位置。下表逐列相乘找回三个不变因子。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>一次因式</th><th>$d_1$ 位置</th><th>$d_2$ 位置</th><th>$d_3$ 位置</th></tr></thead>
+        <tbody>
+          <tr><th>$t$ 的指数</th><td>0</td><td>1</td><td>2</td></tr>
+          <tr><th>$u$ 的指数</th><td>0</td><td>0</td><td>1</td></tr>
+          <tr><th>按位置组合</th><td>$1$</td><td>$t$</td><td>$t^2u$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>这样找回 $(1,t,t^2u)$。$d_1=1$ 是因为这个位置的每个指数都为0，乘积就是1。不同根的幂可以进入同一个位置。如果原矩阵是 $3\times4$，仍只填这三个非零对角元，第4列补零。</p>
+    <p>定理3.3.6。两个同型 $\lambda$-矩阵相抵，当且仅当秩相同，且每个初等因子出现的次数都相同。</p>
+    <p>例如取 $t=\lambda-1$，$\operatorname{diag}(1,t)$ 与 $\operatorname{diag}(0,t)$ 都只有一份初等因子 $t$，秩却分别为2和1，因而不相抵。知道秩，才知道要留出多少个非零位置，其中没有分到任何根的幂的位置填1。</p>
+    <div class="proof-box">
+      <p>相抵给出相同的 $d_i$，分解后就有相同的初等因子及重数。反方向，秩给出列数。对每个根，按指数从小到大排列且左补0，唯一确定该根在各 $d_i$ 中的指数。于是两矩阵有同一个 $d_i$ 序列，由定理3.3.3知它们相抵。</p>
+    </div>
+
+    <h2 id="block-elementary-divisors">六、怎样用小块的结果代替全矩阵的计算？</h2>
+    <p>上一节说明了，初等因子加总秩就能还原不变因子。因此遇到块对角矩阵，可以先在每一块里算小题，收集各块的初等因子，再用总秩重组。</p>
+    <p>定理3.3.7–3.3.8。若 $A$ 相抵于块对角矩阵 $\operatorname{diag}(A_1,\ldots,A_s)$，则各块的初等因子按出现次数合并，得到 $A$ 的全部初等因子。秩是各块秩之和。若题目还要全矩阵的不变因子，就用总秩把初等因子重新对齐。</p>
+    <p>例如 $\operatorname{diag}(\lambda,\lambda-1)$ 的两个一阶块分别贡献 $\lambda,\lambda-1$，总秩2。每一组只有一项，两项都进入 $d_2$，得到 $d_1=1,d_2=\lambda(\lambda-1)$。各块的不变因子直接拼成 $(\lambda,\lambda-1)$ 会违反整除链。</p>
+    <details>
+      <summary>同一个根的各份指数如何合并</summary>
+      <p>各块在自己的范围内做初等变换，可把每块分别化为 Smith 形。把非零对角项移到前面，得到 $c_1,\ldots,c_r$，这时的次序由各块的位置决定。固定根 $\alpha$，记录各 $c_i$ 中 $\lambda-\alpha$ 的指数并按大小排为 $s_1\le\cdots\le s_r$。每个非零 $k$ 阶子式都是从 $r$ 项中挑 $k$ 项作乘积，所以其指数为所挑指数之和。最大公因式取这些和的最小值，即 $s_1+\cdots+s_k$。由 $d_k=D_k/D_{k-1}$，$d_k$ 中该根指数恰为 $s_k$。对每个根重复，正指数的各份幂均保留。各块变换后非零对角项的总数也给出秩。</p>
+    </details>
+
+    <h2 id="textbook-example">七、三道教材例题怎样选计算路线？</h2>
+    <p>先用例3.3.1重做第8日的矩阵，练习只选少量子式也能把公因式确定下来。例3.3.2说明什么时候找到一个子式就够了。例3.3.3把分块和还原对角元连起来。</p>
+    <h3>例3.3.1　与第8日的行列变换计算对照</h3>
+    <p>教材印刷93–94页 / PDF100–101页。求下列矩阵的各阶行列式因子，并继续求不变因子与初等因子。这就是<a href="../lesson08-polynomial-lambda-smith/lesson08.html#textbook-example">第8日的教材例3.2.2</a>，当时已经用行列变换得到了对角元。</p>
+    <div class="math-block">$$A=\begin{bmatrix}1-\lambda&\lambda^2&\lambda\\
+      \lambda&\lambda&-\lambda\\\lambda^2+1&\lambda^2&-\lambda^2\end{bmatrix}.$$</div>
+    <ol>
+      <li><strong>一阶看元素。</strong>任何元素的公因式都整除 $(1-\lambda)+\lambda=1$，所以 $D_1=1$。</li>
+      <li><strong>二阶先证明共有。</strong>任取两列，至少有一列来自第2、3列。这两列各元素均含 $\lambda$，所以每个二阶子式都可从该列提出 $\lambda$，得到 $\lambda\mid D_2$。</li>
+      <li><strong>二阶再排除更多因子。</strong>取第1、2行和第1、3列，子式为 $(1-\lambda)(-\lambda)-\lambda^2=-\lambda$。因此 $D_2\mid\lambda$，结合上一条和首一条件，确定 $D_2=\lambda$。</li>
+      <li><strong>三阶看全行列式。</strong>做 $C_1\leftarrow C_1+C_3$，第一列变为 $(1,0,1)^{\mathsf T}$。再做 $R_3\leftarrow R_3-R_1$，得到以下上三角阵。两次倍加都保持行列式。</li>
+    </ol>
+    <div class="math-block">$$
+      \begin{bmatrix}1&\lambda^2&\lambda\\0&\lambda&-\lambda\\0&0&-\lambda^2-\lambda\end{bmatrix},
+      \qquad \det A=-\lambda^2(\lambda+1).
+    $$</div>
+    <p>所以秩为3，首一化得 $D_3=\lambda^2(\lambda+1)$。相邻取商得 $(d_1,d_2,d_3)=(1,\lambda,\lambda(\lambda+1))$，与第8日一致。分解这三个位置，得到初等因子 $\lambda,\lambda,\lambda+1$。两份 $\lambda$ 分别来自 $d_2$ 与 $d_3$，正好说明为什么要逐个拆 $d_i$。</p>
+    <p>这里用一个等于 $-\lambda$ 的子式就证明了 $D_2\mid\lambda$。若挑不到这么简洁的一项，可以像教材一样选两个子式，求它们的最大公因式，再配合“所有二阶子式都有 $\lambda$”完成证明。</p>
+    <div class="callout warn">
+      <p>对照知识点整理 PNG 17 时注意例3.3.1的记号。按教材印刷94页 / PDF101页，$D_3=\lambda^3+\lambda^2$，而 $d_3=D_3/D_2=\lambda^2+\lambda$。</p>
+    </div>
+
+    <h3>例3.3.2　三阶情形中的常数子式</h3>
+    <p>教材印刷96页 / PDF103页。这个矩阵与第8日第8题一样，非零元素只出现在主对角线和它上方的一条对角线上。挑出一个高阶常数子式，就能顺带确定全部低阶因子。</p>
+    <p>设 $t=\lambda-2$，$J=\begin{bmatrix}t&-1&0\\0&t&-1\\0&0&t\end{bmatrix}$。取第1、2行和第2、3列，子式 $\begin{vmatrix}-1&0\\t&-1\end{vmatrix}=1$，故 $D_1=D_2=1$。三阶行列式为 $t^3$，于是 $d_1=d_2=1,d_3=t^3$，只有初等因子 $t^3$。教材的一般 $m$ 阶情形同样选前 $m-1$ 行、后 $m-1$ 列，得到常数 $(-1)^{m-1}$，便可确定所有低阶因子。$m=1$ 时直接看唯一元素。</p>
+
+    <h3>例3.3.3　块对角例题</h3>
+    <p>教材印刷101–102页 / PDF108–109页。这里练习分别处理三个块，并保留同根的重复项。</p>
+    <p>设 $A=\operatorname{diag}([\lambda(\lambda+1)],[\lambda],C)$，其中 $C=\begin{bmatrix}(\lambda+1)^2&\lambda+1\\-2&\lambda-2\end{bmatrix}$。求初等因子、不变因子及 Smith 形。</p>
+    <p>$C$ 含非零常数 $-2$，故 $D_1(C)=1$。其行列式为 $(\lambda+1)[(\lambda+1)(\lambda-2)+2]=\lambda(\lambda-1)(\lambda+1)$，因此 $C$ 的初等因子为 $\lambda,\lambda-1,\lambda+1$。前两个块依次贡献 $\lambda,\lambda+1$ 和 $\lambda$。总计三份 $\lambda$、一份 $\lambda-1$、两份 $\lambda+1$。</p>
+    <p>总秩为 $1+1+2=4$。三份 $\lambda$ 放到 $d_2,d_3,d_4$，一份 $\lambda-1$ 放到 $d_4$，两份 $\lambda+1$ 放到 $d_3,d_4$。因此 Smith 形是</p>
+    <div class="math-block">$$\operatorname{diag}\bigl(1,\lambda,\lambda(\lambda+1),\lambda(\lambda+1)(\lambda-1)\bigr).$$</div>
+    <p>按顺序能整除，乘积 $\lambda^3(\lambda+1)^2(\lambda-1)$ 也等于三个块行列式的乘积。</p>
+
+    <h2 id="exam-map">八、原卷上怎样写出足够的选子式依据？</h2>
+    <p>题目若说“求数字矩阵 $A$ 的三种因子”，先写它的特征矩阵 $\lambda I-A$，三种因子都从这张 λ-矩阵求。把一阶、二阶乃至全行列式的计算分别列出，再写相邻取商，最后逐个分解不变因子。</p>
+    <div class="callout tip">
+      <p>用少数子式断定 $D_k=g$ 时，要有两条依据。先说明 $g$ 整除全部 $k$ 阶子式，所以 $g\mid D_k$。再给出行列编号和计算，说明选出的子式的首一最大公因式为 $g$，所以 $D_k\mid g$。当 $g=1$ 时，第一条自然成立，找到一个非零常数子式，或两项互素的子式，就能定出 $D_k=1$。</p>
+    </div>
+    <p><a href="#question-q06">第6题</a>接续第8日的2008原卷。选出的两个二阶子式是 $\lambda$ 与 $-\lambda-1$，相加为 $-1$。<a href="#question-q07">第7题</a>来自2011原卷，也只用两个二阶子式就证得互素。做完可用第8日已经求好的2008题 Smith 对角元核对第6题。遇到分块题则用第6节的办法，见<a href="#question-q08">第8题</a>。</p>
+
+    <h2 id="questions">九、即时练习与课后问答</h2>
+    <p>先做两分钟练习。已知一个秩2的 λ-矩阵有 $D_1=\lambda^2$ 和 $D_2=\lambda^4$。写出全部不变因子和初等因子，再说说只分解 $D_2$ 会漏掉哪条信息。</p>
+    <details>
+      <summary>核对两分钟练习</summary>
+      <p>相邻取商得到 $d_1=\lambda^2/1=\lambda^2$，$d_2=\lambda^4/\lambda^2=\lambda^2$。两个位置各贡献一份初等因子 $\lambda^2$。只分解 $D_2$ 能看到根0的总指数4，却看不出它来自两个二次幂。</p>
+    </details>
+    <p>先做第1–3题检查定义和条件，再做第4–5题练重组与证明。第6–8题用于检验完整解题步骤。题面直接展示，答案可分层展开。</p>
+    <section id="question-q01" data-question-id="lesson09-q01">
+      <h3>1. 矩形矩阵的子式与秩</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>设 $A=\begin{bmatrix}2\lambda&0&0\\0&3\lambda^2&-6\lambda^2\end{bmatrix}$。列出全部二阶子式，求秩、行列式因子、不变因子和 Smith 形。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两行都选，列有三种选法。零子式可与非零子式一起取最大公因式。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先列二阶子式证秩2，再由元素求 $D_1$。首一化后取商，保留原来的矩形尺寸。</p>
+          <p class="details-label">完整解答</p>
+          <p>按列号 $(1,2),(1,3),(2,3)$，三个二阶子式依次为 $6\lambda^3,-12\lambda^3,0$。有非零二阶子式，所以秩为2，且 $D_2=\lambda^3$。所有元素都含 $\lambda$，元素 $2\lambda$ 的首一形式为 $\lambda$，故 $D_1=\lambda$。</p>
+          <div class="math-block">$$d_1=\lambda,\qquad d_2=\lambda^3/\lambda=\lambda^2.$$</div>
+          <p>两者首一、依次整除，乘积为 $D_2$。Smith 形是 $\begin{bmatrix}\lambda&0&0\\0&\lambda^2&0\end{bmatrix}$。也可把前两列分别除以常数2、3，再用第二列的 $6$ 倍加到第三列清零，直接复核。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson09-q02">
+      <h3>2. 同秩、同行列式的两个矩阵</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>令 $A=\operatorname{diag}(1,\lambda^2)$，$B=\operatorname{diag}(\lambda,\lambda)$。分别求三类因子，判断相抵关系，并说明为什么只看非零因子的总乘积会得不到结论。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>比较两者的 $D_1$，然后从各自的 $d_i$ 拆出初等因子。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>两个矩阵已经是 Smith 形。用乘积得到 $D_k$，保留各个 $d_i$ 分解产生的重复项。</p>
+          <p class="details-label">完整解答</p>
+          <p>两矩阵秩都为2。$A$ 的行列式因子是 $1,\lambda^2$，不变因子是 $1,\lambda^2$，初等因子只有 $\lambda^2$。$B$ 的行列式因子是 $\lambda,\lambda^2$，不变因子是 $\lambda,\lambda$，初等因子是两份 $\lambda$。二者最高阶行列式因子相同，但 $D_1(A)=1$ 与 $D_1(B)=\lambda$ 不同，故不相抵。把初等因子乘起来都得到 $\lambda^2$，这个乘积丢掉了幂原先来自一项还是两项的信息。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson09-q03">
+      <h3>3. 检查候选的行列式因子序列</h3>
+      <p>建议用时 10 分钟。</p>
+      <p>设 $t=\lambda-1$。对以下两组声称来自秩3的 $3\times3$ 多项式矩阵的数据，判断能否成立。若能，请构造一个这样的矩阵，并列出其初等因子。</p>
+      <ol><li>$(D_1,D_2,D_3)=(1,t^2,t^3)$。</li><li>$(D_1,D_2,D_3)=(1,t^2,t^4(\lambda+1))$。</li></ol>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先算 $d_1,d_2,d_3$，再查 $d_2\mid d_3$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>行列式因子依次整除是必要条件。还需要检查用商式恢复出的序列能否成为 Smith 形的非零对角元。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）相邻取商得到 $1,t^2,t$。$t^2$ 无法整除 $t$，故不可能。仅检查 $D_1\mid D_2\mid D_3$ 会漏掉这个错误。</p>
+          <p>（2）取商得到 $1,t^2,t^2(\lambda+1)$，均首一且依次整除。取 $A=\operatorname{diag}(1,t^2,t^2(\lambda+1))$，秩3，前缀乘积正是题给数据。对第二项取一份 $t^2$，对第三项取一份 $t^2$ 和一份 $\lambda+1$，初等因子为 $t^2,t^2,\lambda+1$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson09-q04">
+      <h3>4. 按根重组初等因子</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>课件《矩阵论3》第38张。一个五阶 $\lambda$-矩阵的秩为4，初等因子为</p>
+      <div class="math-block">$$\lambda,\ \lambda^2,\ \lambda^2,\ \lambda-1,\ \lambda-1,\ \lambda+1,\ (\lambda+1)^3.$$</div>
+      <p>求不变因子和相抵标准形。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>准备4列，按根开3行，左补0。另有1个尾部零对角元。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>分别排根 $0,1,-1$ 的指数。每行的正指数向右对齐，随后逐列相乘。</p>
+          <p class="details-label">完整解答</p>
+          <p>根0的指数排为 $(0,1,2,2)$，根1排为 $(0,0,1,1)$，根 $-1$ 排为 $(0,0,1,3)$。把对齐后的各列相乘，得到</p>
+          <div class="math-block">$$\begin{aligned}
+          d_1&=1,&d_2&=\lambda,\\
+          d_3&=\lambda^2(\lambda-1)(\lambda+1),\\
+          d_4&=\lambda^2(\lambda-1)(\lambda+1)^3.
+          \end{aligned}$$</div>
+          <p>原矩阵五阶且秩4，故 Smith 形为 $\operatorname{diag}(d_1,d_2,d_3,d_4,0)$。各根指数都从左到右不减，所以 $d_1\mid d_2\mid d_3\mid d_4$。拆回初等因子，根0仍有两份二次幂，根1仍有两份一次幂。$d_1=1$ 计入秩，尾部0不计入。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson09-q05">
+      <h3>5. 证明行列式因子在倍加下保持</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>设 $B$ 由 $A\in P[\lambda]^{m\times n}$ 经 $R_i\leftarrow R_i+\varphi(\lambda)R_j$ 得到，其中 $i\ne j$，$\varphi\in P[\lambda]$。证明秩和全部行列式因子不变，并分别说明选行集合不含 $i$、含 $i,j$、含 $i$ 但不含 $j$ 时的变化。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>对含第 $i$ 行的子式按该行线性展开。再执行 $-\varphi$ 倍的逆变换。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>证明新子式都是旧的同阶子式的多项式组合，再反向证明。全为零时比较秩，有非零时比较首一最大公因式。</p>
+          <p class="details-label">完整解答</p>
+          <p>固定阶数 $k$ 与所选列。第一种情况未使用第 $i$ 行，子式不变。第二种情况用行的线性性展开，替换项的第 $i$ 行成为原第 $j$ 行，与另一选中行重复，替换项为零。第三种情况同样展开，替换项重排行后是原矩阵的某个 $k$ 阶子式或其相反数。因此每个新子式均为旧的同阶子式的多项式线性组合。</p>
+          <p>若旧子式全为零，新子式也全为零。逆向用 $R_i\leftarrow R_i-\varphi R_j$ 仍得到同样蕴含，故有非零子式的最高阶数相同，秩相同。对 $1\le k\le r$，$D_k(A)$ 整除每个新子式，因此整除 $D_k(B)$。对逆操作同理得 $D_k(B)\mid D_k(A)$。二者首一，故 $D_k(A)=D_k(B)$。若秩0，则两矩阵均为零矩阵，没有正阶的非零行列式因子。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson09-q06">
+      <h3>6. 2008原卷 · 从特征矩阵求三类因子</h3>
+      <p>建议用时 15 分钟。</p>
+      <p>2008-01-16 A卷第一题第（2）问，题面汇编PDF62页，该问7分（评分标准PDF55页）。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&1&-2\\-2&-2&3\\-1&-1&1\end{bmatrix}.$$</div>
+      <p>求 $A$ 的行列式因子、不变因子和初等因子。这里“$A$ 的因子”指其特征矩阵 $\lambda I-A$ 的因子。</p>
+      <details>
+        <summary>查看原卷局部</summary>
+        <figure class="figure source">
+          <img src="figures/source/exam-2008-p62.png" alt="2008年1月16日矩阵论A卷第一题矩阵及前两小问">
+          <figcaption class="caption">汇编PDF62页。截图保留矩阵和前两问，第（2）问的7分见PDF55页评分标准。</figcaption>
+        </figure>
+      </details>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>特征矩阵第三行有1。取第1、3行，分别配第1、2列和第2、3列，观察所得二阶子式的和。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先找非零常数元素，再找两个互素的二阶子式。三阶行列式可接用第8日结果，此处直接复算。</p>
+          <p class="details-label">完整解答</p>
+          <div class="math-block">$$M=\lambda I-A=\begin{bmatrix}\lambda-1&-1&2\\2&\lambda+2&-3\\1&1&\lambda-1\end{bmatrix}.$$</div>
+          <p>由于常数1是一个一阶子式，$D_1=1$。第1、3行给出下列两个子式。</p>
+          <div class="math-block">$$\begin{aligned}
+          m_{13,12}&=\begin{vmatrix}\lambda-1&-1\\1&1\end{vmatrix}=\lambda,\\
+          m_{13,23}&=\begin{vmatrix}-1&2\\1&\lambda-1\end{vmatrix}=-\lambda-1.
+          \end{aligned}$$</div>
+          <p>$D_2$ 同时整除这两项，也整除它们的和 $-1$，所以 $D_2=1$。</p>
+          <div class="math-block">$$\begin{aligned}
+          \det M&=(\lambda-1)[(\lambda+2)(\lambda-1)+3]\\
+           &\quad+2(\lambda-1)+3+2[2-(\lambda+2)]\\
+           &=(\lambda-1)(\lambda^2+\lambda+1)+1=\lambda^3.
+          \end{aligned}$$</div>
+          <p>因此秩3，行列式因子是 $(1,1,\lambda^3)$。相邻取商得不变因子 $(1,1,\lambda^3)$，初等因子为一份 $\lambda^3$。两项常数1都没有正指数，分解时各贡献零个初等因子。不变因子的乘积为 $\lambda^3$，与第8日对同一特征矩阵作初等变换所得的 $\operatorname{diag}(1,1,\lambda^3)$ 相互验证。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson09-q07">
+      <h3>7. 2011原卷 · 用两项二阶子式证互素</h3>
+      <p>建议用时 15 分钟。</p>
+      <p>2011-01-12 A卷第一题（1）（ii），汇编PDF86页。答案PDF91页采用累计评分，这一小问对应4至12分之间的8分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}2&-3&4\\4&-6&8\\6&-7&8\end{bmatrix}.$$</div>
+      <p>求 $A$ 的行列式因子、不变因子和初等因子。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>用原矩阵的前两行算一个二阶子式，再用第2、3行算一个。将一次式的根代入二次式，判断余式。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>常数3给 $D_1$。选前两行前两列和后两行第1、2列得到两个二阶子式，证明它们互素。最后用全行列式给 $D_3$。</p>
+          <p class="details-label">完整解答</p>
+          <div class="math-block">$$M=\lambda I-A=\begin{bmatrix}\lambda-2&3&-4\\-4&\lambda+6&-8\\-6&7&\lambda-8\end{bmatrix}.$$</div>
+          <p>元素3给 $D_1=1$。取第1、2列，两组行所给的二阶子式分别为</p>
+          <div class="math-block">$$\begin{aligned}
+          m_{12,12}&=(\lambda-2)(\lambda+6)+12=\lambda(\lambda+4),\\
+          m_{23,12}&=-28+6(\lambda+6)=6\lambda+8.
+          \end{aligned}$$</div>
+          <p>$6\lambda+8$ 的唯一根为 $-4/3$。代入 $\lambda(\lambda+4)$ 得 $-32/9\ne0$，所以二者互素，$D_2=1$。沿第一行展开得到下列等式。</p>
+          <div class="math-block">$$\begin{aligned}
+          \det M&=(\lambda-2)(\lambda^2-2\lambda+8)\\
+           &\quad+12(\lambda+4)-8(3\lambda+4)\\
+           &=\lambda^2(\lambda-4).
+          \end{aligned}$$</div>
+          <p>故秩3，行列式因子为 $(1,1,\lambda^2(\lambda-4))$。相邻取商得不变因子 $(1,1,\lambda^2(\lambda-4))$，初等因子为 $\lambda^2,\lambda-4$。初等因子的总次数为3，其乘积等于 $\det(\lambda I-A)$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson09-q08">
+      <h3>8. 分块计算与零块处理</h3>
+      <p>建议用时 14 分钟。</p>
+      <p>设 $t=\lambda-1,\ u=\lambda+2$，$A=\operatorname{diag}([t^2u],B,[0])$，其中 $B=\begin{bmatrix}t&1\\0&t\end{bmatrix}$。求 $A$ 的秩、初等因子、不变因子、各阶行列式因子及 Smith 形。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出所选子式、整除依据、相邻取商与结果核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>中间块有非零常数1，且行列式为 $t^2$。先汇总各块的初等因子和秩。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>分别求块的信息。保留所有重复的初等因子，按总秩重组，再做前缀乘积。</p>
+          <p class="details-label">完整解答</p>
+          <p>首块秩1，初等因子 $t^2,u$。中间块由 $D_1=1,D_2=t^2$ 得 $d_1=1,d_2=t^2$，秩2，贡献一份 $t^2$。末块秩0，初等因子为空。总秩 $r=3$，初等因子为 $t^2,t^2,u$。</p>
+          <p>按根重组两行指数 $(0,2,2)$、$(0,0,1)$，得 $d_1=1,d_2=t^2,d_3=t^2u$。前缀乘积给 $D_1=1,D_2=t^2,D_3=t^4u$。矩阵为四阶，故 Smith 形为 $\operatorname{diag}(1,t^2,t^2u,0)$。</p>
+          <p>所得不变因子依次整除。取前三行和前三列，三阶子式为 $t^4u$，任何包含第四行或第四列的三阶子式为0，所以 $D_3=t^4u$。全行列式为0，与秩3一致。行列式因子序列止于 $D_3$。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">十、主动回忆与课后任务</h2>
+    <p>合上正文，先把三种因子分别写出来，再闭卷走一遍从子式到分解、从分解回到对角元的过程。</p>
+    <ol>
+      <li>口头说明三个定义各从哪里取数据，解释 $D_3$、$d_3$ 和初等因子为何会给出不同的结果。</li>
+      <li>闭卷说明怎样用少数子式证明一个候选就是全部子式的最大公因式。</li>
+      <li>从 $D_0$ 开始写一遍相邻取商和前缀乘积，并说出哪个整除链更强。</li>
+      <li>给定秩与初等因子，按根分组、右对齐，口头解释为什么重复项必须保留。</li>
+    </ol>
+    <p><strong>课后任务。</strong>第1–3题练选子式与取商，第4–5题练还原与证明，最后闭卷做第6–8题。重做两道原卷时注明所选子式的行列编号，用不变因子乘积复核最后一阶的行列式因子。</p>
+    <p>第10日会用特征矩阵的因子判断数字矩阵是否相似，再把每份初等因子写成一个 Jordan 块，读出数字矩阵的标准形。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson08-polynomial-lambda-smith/lesson08.html">← 第8日 · 多项式、λ-矩阵与相抵标准形</a>
+      <a href="../lesson10-matrix-similarity/lesson10.html">第10日 · 矩阵相似的条件与 Jordan 标准形 →</a>
+    </nav>
+  </main>
+
+  <script>
+    window.LESSON_META = { lessonId: "lesson09-determinantal-elementary-divisors", chapterId: "chapter-03", day: 9 };
+  </script>
+</body>
+</html>

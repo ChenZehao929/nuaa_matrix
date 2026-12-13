@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第 6 日：相似对角化、不变子空间与正交变换</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="lesson-header">
+  <div class="meta">矩阵论 · 第 2 章 2.5–2.7 · 第 6 日</div>
+  <h1>相似对角化、不变子空间与正交变换</h1>
+  <p class="subtitle">从“找特征方向”走向“换基看清结构”，再用正交变换保持几何量</p>
+  <ul class="goals">
+    <li>能区分相似、可对角化、代数重数和几何重数，并用充要条件判断可对角化。</li>
+    <li>能从特征向量构造 $P^{-1}AP=D$，也能在重根参数题中完整比较每个特征子空间维数。</li>
+    <li>能判断不变子空间，证明适配基下的分块上三角定理，并读懂零块的方向含义。</li>
+    <li>能验证正交/酉矩阵，解释正交变换保持内积、长度和角度，并完成反射与 Givens 例题。</li>
+  </ul>
+</header>
+<main>
+  <div class="source-box">
+    <strong>本日来源与边界</strong>
+    <ul>
+      <li>教材：戴华《矩阵论》2.5–2.7，印刷第 69–77 页 / PDF 第 76–84 页。PDF76–77 为定义2.5.1–2.5.2、定理2.5.1–2.5.5；PDF78–81 为不变子空间及分块上三角；PDF82–84 为正交/酉矩阵、正交变换与 Givens 例。</li>
+      <li>课件：《矩阵论2》第 40–47 张。40–41张讲相似与对角化判据；42–43张讲不变子空间；44–47张讲正交矩阵、正交变换和上三角例子。</li>
+      <li>历年题：2016–2017 学年第 1 学期（2017-01-05），汇编 PDF 第 2 页第 2 题，参数变换的特征值与可对角化；2017–2018 学年第 1 学期（2018-01-05），汇编 PDF 第 7 页第 2 题，反射变换的矩阵与正交性。</li>
+      <li>知识点整理 PNG：本日不以 PNG 替代教材证明；关键定义、定理和证明均按教材扫描页回查。</li>
+    </ul>
+  </div>
+  <div class="intuition-box">
+    <strong>今天的问题从第 5 日自然长出来。</strong>
+    <p>第 5 日找到的是“输入作用后仍沿原直线走”的特征方向。若能找到一整组彼此独立的特征方向，就可以把它们当成新坐标轴；同一个变换在这组轴上只做伸缩，矩阵因此变成对角矩阵。若特征方向不够，就先找一个被变换封闭的子空间，让矩阵出现分块上三角。最后，正交变换是保持内积的换基/变换，长度和角度不会被扭曲。</p>
+    <p>推荐顺序：先读“可对角化需要什么”，再完成一个二维换基计算；然后理解不变子空间为何产生零块，最后用反射和 Givens 矩阵把代数结论落到数字上。</p>
+  </div>
+
+  <h2 id="review">一、前置回顾：从特征向量到一组新基</h2>
+  <ol>
+    <li>若 $Av=\lambda v$ 且 $v\ne0$，$v$ 张成的一维子空间有什么性质？</li>
+    <li>为什么 $n$ 个线性无关向量可以作为 $n$ 维空间的一组基？把它们列成矩阵 $P$ 后，$P$ 可逆意味着什么？</li>
+    <li>第 5 日的结论是 $g_\lambda\le m_\lambda$。当某个根是重根时，为什么不能只看“根出现了几次”？</li>
+  </ol>
+  <details>
+    <summary>前置回顾的提示、思路与完整核对</summary>
+    <p><strong>最小提示：</strong>分别调用特征子空间、不变性、基与可逆矩阵、代数/几何重数。</p>
+    <p><strong>解题思路：</strong>特征向量的所有倍数仍落在同一条直线上；独立向量列成矩阵后给出坐标变换；重根还要检查核的维数。</p>
+    <p><strong>完整核对：</strong>若 $Av=\lambda v$，则对任意 $cv$ 都有 $A(cv)=c\lambda v=\lambda(cv)$，所以 $\operatorname{span}\{v\}$ 不变。$n$ 个线性无关向量在 $n$ 维空间中自动构成基；以它们为列的 $P$ 可逆，表示每个向量都有唯一的新坐标。代数重数只统计特征多项式中的根数，几何重数才统计可用的独立特征方向数；重根可能缺方向。</p>
+  </details>
+
+  <h2 id="diagonalizable">二、相似与可对角化：把特征方向变成坐标轴</h2>
+  <h3>1. 定义 2.5.1–2.5.2：相似和可对角化</h3>
+  <div class="callout tip">
+    <p><strong>标准描述：</strong>设 $A,B\in P^{n\times n}$。若存在可逆矩阵 $P$ 使</p>
+    <div class="math-block">$$B=P^{-1}AP,$$</div>
+    <p>则称 $A$ 与 $B$ 相似。若 $A$ 与某个对角矩阵相似，则称 $A$ 可对角化。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>取</p>
+  <div class="math-block">$$A=\begin{bmatrix}2&1\\0&3\end{bmatrix}.$$</div>
+  <p>第 5 日求得 $\lambda_1=2$ 的特征向量 $v_1=(1,0)^{\mathsf T}$，$\lambda_2=3$ 的特征向量 $v_2=(1,1)^{\mathsf T}$。把它们按列组成新基矩阵</p>
+  <div class="math-block">$$P=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad P^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix},\quad D=\begin{bmatrix}2&0\\0&3\end{bmatrix}.$$</div>
+  <p>因为 $Av_1=2v_1$、$Av_2=3v_2$，所以</p>
+  <div class="math-block">$$AP=\begin{bmatrix}2&3\\0&3\end{bmatrix}=PD,\qquad P^{-1}AP=D.$$</div>
+  <p><strong>通俗解释：</strong>标准坐标下 $A$ 会把两个坐标方向混合；换成由 $v_1,v_2$ 组成的坐标轴后，每条轴只被乘以一个数，所以混合项消失。$P$ 不是“把矩阵乘成对角阵的魔法”，而是记录旧坐标和新坐标之间的基变换。</p>
+  <div class="figure">
+    <img src="figures/diagonalization-basis.svg" alt="标准坐标和特征向量坐标之间的换基示意图">
+    <p class="caption">同一变换在标准基下是 $A$，在特征向量基下是 $D$；对象没有改变，只是描述它的坐标轴改变了。</p>
+  </div>
+  <div class="callout warn">
+    <p><strong>易错：</strong>“有 $n$ 个特征值”必须说明是按代数重数计数；不同特征值的个数少于 $n$ 并不自动说明不可对角化。比如 $2I_2$ 只有一个不同特征值2，却有两个独立特征向量 $e_1,e_2$，它已经是对角矩阵。</p>
+  </div>
+
+  <h3 id="criterion">2. 定理 2.5.1–2.5.3：可对角化的向量判据</h3>
+  <div class="callout tip">
+    <p><strong>标准定理：</strong>$A\in P^{n\times n}$ 可对角化，当且仅当 $P^n$ 中存在 $n$ 个线性无关的特征向量。更具体地，若 $v_1,\ldots,v_n$ 分别属于 $\lambda_1,\ldots,\lambda_n$，令 $P=(v_1,\ldots,v_n)$、$D=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$，则</p>
+    <div class="math-block">$$AP=PD\iff P^{-1}AP=D.$$</div>
+    <p>教材还给出充分条件：若 $A$ 有 $n$ 个互不相同的特征值，则 $A$ 可对角化。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>上面的 $A$ 有两个互异根2、3，因此自动得到两个独立特征向量；$P$ 的行列式为1，不为0，确实是一组基。相反，$J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ 的特征多项式为 $(t-2)^2$，但 $(J-2I)x=0$ 只给出 $x_2=0$，只有 $\operatorname{span}\{e_1\}$ 一条特征方向，不能填满 $\mathbb R^2$。</p>
+  <p><strong>通俗解释：</strong>对角化真正需要的是“有足够多的独立方向”，而不是“公式里写出了多少个根”。互异根保证方向彼此独立；重根则需要另算核的维数。</p>
+  <div class="proof-box">
+    <p><strong>证明骨架：</strong>若有 $n$ 个独立特征向量，它们构成基，按列组成的 $P$ 可逆，逐列使用 $Av_j=\lambda_jv_j$ 得 $AP=PD$，左乘 $P^{-1}$ 即得相似对角化。反之若 $P^{-1}AP=D$，则 $AP=PD$，比较第 $j$ 列得到 $A p_j=d_jp_j$；$P$ 可逆说明各列 $p_j$ 线性无关，故得到 $n$ 个独立特征向量。</p>
+    <p>互异特征值的充分性来自第 5 日定理：属于互异特征值的非零特征向量组线性无关。</p>
+  </div>
+
+  <h3 id="multiplicity-criterion">3. 定理 2.5.5：重数判据</h3>
+  <div class="callout tip">
+    <p><strong>标准定理：</strong>设特征多项式在数域 $P$ 上完全分解。对每个特征值 $\lambda$，记代数重数为 $m_\lambda$，几何重数为 $g_\lambda=\dim E_\lambda$。则</p>
+    <div class="math-block">$$A\text{ 可对角化}\iff g_\lambda=m_\lambda\text{ 对每个 }\lambda\text{ 成立}.$$</div>
+  </div>
+  <p><strong>具体数字例子：</strong>比较三个矩阵：</p>
+  <div class="math-block">$$J=\begin{bmatrix}2&1\\0&2\end{bmatrix},\qquad H=2I_2,\qquad K=\operatorname{diag}(1,1,3).$$</div>
+  <p>$J$ 的 $m_2=2$ 但 $g_2=1$，不可对角化；$H$ 的 $m_2=g_2=2$，可对角化；$K$ 的 $(m_1,g_1)=(2,2)$、$(m_3,g_3)=(1,1)$，可对角化。$J$ 与 $H$ 特征多项式相同却不相似，几何重数揭示了差异。</p>
+  <p><strong>通俗解释：</strong>代数重数是“这个标签在特征方程里出现几次”，几何重数是“这个标签实际提供几条独立方向”。每个标签的方向数都够，所有方向才能拼成一组基。</p>
+  <div class="proof-box">
+    <p><strong>证明骨架：</strong>第 5 日已知 $g_\lambda\le m_\lambda$。若 $A$ 可对角化，所有特征向量可组成一组基；按特征值分组后，属于 $\lambda$ 的基向量数恰为 $m_\lambda$，故 $g_\lambda=m_\lambda$。反之若每个 $g_\lambda=m_\lambda$，从每个特征子空间取一组基，合计 $\sum_\lambda g_\lambda=\sum_\lambda m_\lambda=n$ 个向量；不同特征值的特征向量组彼此无关，于是得到 $n$ 个独立特征向量，定理2.5.1给出可对角化。</p>
+  </div>
+
+  <h2 id="invariant">三、不变子空间：为什么矩阵会出现分块</h2>
+  <h3>1. 定义 2.6.1 和生成元判据</h3>
+  <div class="callout tip">
+    <p><strong>标准描述：</strong>线性变换 $\mathcal A:V\to V$ 的子空间 $W$ 称为 $\mathcal A$ 的不变子空间，如果</p>
+    <div class="math-block">$$\mathcal A(W)\subseteq W,$$</div>
+    <p>即对每个 $w\in W$ 都有 $\mathcal A(w)\in W$。矩阵 $A$ 的说法是 $A(W)\subseteq W$。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>对 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$，$W_1=\operatorname{span}\{e_1\}$ 满足 $Ae_1=2e_1\in W_1$，所以 $W_1$ 不变；$W_2=\operatorname{span}\{(1,1)^{\mathsf T}\}$ 满足 $A(1,1)^{\mathsf T}=3(1,1)^{\mathsf T}$，所以 $W_2$ 也不变；全空间 $\mathbb R^2$ 当然不变。</p>
+  <p><strong>通俗解释：</strong>把 $W$ 想成一个只允许在里面活动的房间；变换作用后，房间里的任何人仍留在房间里。对一维房间，这等价于生成向量是一条特征方向；高维房间允许内部发生混合，只要不跑出去即可。</p>
+  <h3 id="invariant-criteria">2. 值域、核、特征子空间及和交</h3>
+  <div class="callout tip">
+    <p><strong>标准结论：</strong>对线性变换 $\mathcal A$，$R(\mathcal A)$、$N(\mathcal A)$ 以及每个特征子空间 $E_\lambda$ 都是不变子空间；不变子空间的和与交仍是不变子空间。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>取 $A=\operatorname{diag}(2,0)$。则 $R(A)=\operatorname{span}\{e_1\}$，$N(A)=\operatorname{span}\{e_2\}$，分别满足 $Ae_1=2e_1$、$Ae_2=0$；$E_2=\operatorname{span}\{e_1\}$、$E_0=\operatorname{span}\{e_2\}$。它们的和是 $\mathbb R^2$，交是 $\{0\}$，都不变。</p>
+  <div class="proof-box">
+    <p><strong>一般证明：</strong>若 $y\in R(\mathcal A)$，则 $y=\mathcal A(x)$，从而 $\mathcal A(y)=\mathcal A^2(x)\in R(\mathcal A)$。若 $x\in N(\mathcal A)$，则 $\mathcal A(x)=0\in N(\mathcal A)$。若 $x\in E_\lambda$，则 $\mathcal A(x)=\lambda x\in E_\lambda$，再作用一次仍为 $\lambda^2x\in E_\lambda$。对 $W_1,W_2$ 不变，若 $x=u+v\in W_1+W_2$，则 $\mathcal A(x)=\mathcal A(u)+\mathcal A(v)\in W_1+W_2$；若 $x\in W_1\cap W_2$，则两边都封闭，故像仍在交中。</p>
+  </div>
+  <h2 id="block-triangular">四、不变子空间与分块上三角</h2>
+  <div class="callout tip">
+    <p><strong>标准定理：</strong>设 $W$ 是 $m$ 维不变子空间，取 $W$ 的基并扩充为 $V$ 的适配基。则线性变换的表示矩阵具有</p>
+    <div class="math-block">$$[\mathcal A]=\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix},$$</div>
+    <p>其中左下零块尺寸为 $(n-m)\times m$。反之，若某组基下矩阵具有该形式，则前 $m$ 个基向量张成的不变子空间就是 $W$。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>仍取 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$、$W=\operatorname{span}\{e_1\}$。适配基为 $(e_1,e_2)$；第一列是 $Ae_1=2e_1$，后面的 $Ae_2=e_1+3e_2$ 可以含有 $e_1$ 分量，所以矩阵为</p>
+  <div class="math-block">$$\begin{bmatrix}2&1\\0&3\end{bmatrix}=\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix}.$$</div>
+  <p><strong>通俗解释：</strong>矩阵的第 $j$ 列是第 $j$ 个基向量的像的坐标。前 $m$ 列对应 $W$ 里的基向量；它们的“跑出 $W$ 的坐标”必须为0，于是左下角出现零块。右上块可以不为0，因为补空间中的向量可以被送入 $W$，这不违反 $W$ 的不变性。</p>
+  <div class="proof-box">
+    <p><strong>证明：</strong>设适配基为 $(w_1,\ldots,w_m,u_{m+1},\ldots,u_n)$。若 $W$ 不变，则每个 $\mathcal A(w_j)$ 都能写成 $w_1,\ldots,w_m$ 的线性组合，故表示矩阵前 $m$ 列的后 $n-m$ 个坐标为0，得到左下零块。反过来，若左下块为0，则对每个 $j\le m$，$\mathcal A(w_j)$ 没有补空间坐标，属于 $W$；线性性再推出任意 $w=\sum c_jw_j$ 的像仍在 $W$。</p>
+  </div>
+  <div class="callout warn">
+    <p><strong>易错：</strong>上三角只说明左下块为0，不能把右上块也误写成0。只有当补空间也不变，或者找到完整特征向量基时，才可能进一步得到对角或块对角形式。</p>
+  </div>
+
+  <h2 id="orthogonal-matrix">五、正交/酉矩阵：换基也要保留几何量</h2>
+  <h3>1. 定义 2.7.1 与列向量判据</h3>
+  <div class="callout tip">
+    <p><strong>标准描述：</strong>实方阵 $Q$ 若满足 $Q^{\mathsf T}Q=I$，称为正交矩阵；复方阵 $U$ 若满足 $U^{\mathsf H}U=I$，称为酉矩阵。教材定理2.7.1说明：$Q$ 的列（或行）构成标准正交组，且 $Q^{-1}=Q^{\mathsf T}$；酉矩阵对应共轭转置。</p>
+  </div>
+  <p><strong>具体数字例子：</strong>取</p>
+  <div class="math-block">$$Q=\begin{bmatrix}3/5&4/5\\-4/5&3/5\end{bmatrix}.$$</div>
+  <p>两列长度都是1、内积为0，因此 $Q^{\mathsf T}Q=I_2$，并且 $Q^{-1}=Q^{\mathsf T}$。对 $x=(3,4)^{\mathsf T}$，</p>
+  <div class="math-block">$$Qx=(5,0)^{\mathsf T},\qquad \|x\|_2=\|Qx\|_2=5.$$</div>
+  <p><strong>通俗解释：</strong>正交矩阵的列就是一套“互相垂直且长度为1”的新坐标轴。它可以旋转或翻折，不会拉伸长度；转置就能把坐标轴变回去，所以逆矩阵特别简单。</p>
+  <div class="callout warn">
+    <p>正交不等于对角。上面的 $Q$ 不是对角矩阵，却满足正交条件；“可对角化”和“正交”是两种不同性质。实对称矩阵有更强的正交对角化结论，但一般正交矩阵不必对角化为实对角矩阵。</p>
+  </div>
+
+  <h3 id="givens">2. Givens 旋转的数字演示</h3>
+  <p>把 $x=(3,4)^{\mathsf T}$ 变成 $(5,0)^{\mathsf T}$ 的 $Q$ 就是一个二维 Givens 旋转。其参数来自 $c=3/5,s=4/5$，使 $c^2+s^2=1$。第二行的内积 $-sx_1+cx_2=-(4/5)3+(3/5)4=0$，第一行则给出 $cx_1+sx_2=5$。在高维 QR 分解中，Givens 矩阵只在两个坐标位置做这样的二维旋转，其余坐标保持不变。</p>
+
+  <h2 id="orthogonal-transformation">六、正交变换：内积、长度和角度都不变</h2>
+  <div class="callout tip">
+    <p><strong>标准定义：</strong>内积空间中的线性变换 $\sigma$ 若对任意 $x,y$ 满足</p>
+    <div class="math-block">$$\langle\sigma(x),\sigma(y)\rangle=\langle x,y\rangle,$$</div>
+    <p>称为正交变换（复内积空间中称酉变换）。教材定理2.7.2给出等价条件：保持内积、保持长度、将标准正交基映成标准正交基，以及在标准正交基下的矩阵为正交/酉矩阵。保持夹角是推论，单独保持夹角不足以推出正交，例如数乘变换2I。</p>
+  </div>
+  <p><strong>具体数字例子：反射。</strong>令 $\alpha=(-1,1,1)^{\mathsf T}$，$\|\alpha\|^2=3$，定义</p>
+  <div class="math-block">$$\sigma(x)=x-\frac23(\alpha^{\mathsf T}x)\alpha,\qquad Q=I-\frac23\alpha\alpha^{\mathsf T}=\frac13\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}.$$</div>
+  <p>若 $x=\alpha$，则 $\sigma(\alpha)=-\alpha$；若 $\alpha^{\mathsf T}x=0$，则 $\sigma(x)=x$。也就是说，法向量方向翻转，垂直平面上的向量不动，这是关于该平面的反射。</p>
+  <p><strong>通俗解释：</strong>正交变换允许改变方向，却不能改变两支箭头的长度、夹角或相对距离。反射是“翻到平面的另一侧”；Givens 旋转是“转动坐标平面”，两者都不会把圆变成椭圆。</p>
+  <div class="proof-box">
+    <p><strong>一般验证：</strong>记 $R=\frac23\alpha\alpha^{\mathsf T}$。由 $\alpha^{\mathsf T}\alpha=3$ 得 $R^2=2R$，所以 $Q^2=(I-R)^2=I$。又 $Q^{\mathsf T}=Q$，于是 $Q^{\mathsf T}Q=Q^2=I$，故 $Q$ 正交，从而保持内积。直接展开也可得到 $(Qx)^{\mathsf T}(Qy)=x^{\mathsf T}y$。</p>
+  </div>
+
+  <h2 id="exam-map">七、历年试卷映射与答题模板</h2>
+  <table>
+    <thead><tr><th>试卷定位</th><th>考查动作</th><th>本日对应模板</th><th>常见失分点</th></tr></thead>
+    <tbody>
+      <tr><td>2017-01-05，汇编 PDF2，第2题（20分）</td><td>参数变换、基像、矩阵、特征值、可对角化</td><td>先列标准矩阵，再换基；重根解核比较 $g=m$</td><td>只找根，不验几何重数；把 $A_\varepsilon$ 当标准矩阵</td></tr>
+      <tr><td>2018-01-05，汇编 PDF7，第2题（20分）</td><td>反射线性、非标准基矩阵、正交性</td><td>基像作列；标准矩阵用 $I-2\alpha\alpha^{\mathsf T}/(\alpha^{\mathsf T}\alpha)$；验 $Q^{\mathsf T}Q=I$</td><td>漏写线性证明；把“对称”误当“正交”；转置位置写反</td></tr>
+      <tr><td>2.6 相关题</td><td>识别封闭子空间、读分块</td><td>只需检查生成元的像；适配基前 $m$ 列读左下零块</td><td>要求补空间也不变，错误地把右上块置零</td></tr>
+    </tbody>
+  </table>
+  <div class="callout tip">
+    <p><strong>本日核心链：</strong>特征向量够多 $\Rightarrow$ 取作新基 $\Rightarrow P^{-1}AP=D$；不够多时先找不变子空间 $\Rightarrow$ 适配基下分块上三角；若换基要求保长度/角度，就用正交矩阵 $Q^{-1}=Q^{\mathsf T}$。</p>
+  </div>
+
+  <h2 id="questions">八、课后问答：先答题，再展开三层答案</h2>
+  <p>建议先遮住答案完成 8 题。每题都直接给出完整题面；提示、思路和完整解答分别折叠，答案底稿同步保存在 <code>lesson06-answer.md</code>。</p>
+    <section id="question-q01" data-question-id="lesson06-q01">
+      <h3>1. 概念：可对角化到底需要什么</h3>
+      <p>判断下列说法真假并说明理由：（1）$n$阶矩阵有$n$个特征值就一定可对角化；（2）有$n$个线性无关特征向量就一定可对角化；（3）可对角化矩阵的每个特征值都满足几何重数等于代数重数；（4）$2I_2$虽然只有一个不同特征值，但不可对角化。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把“不同特征值的个数”“按重数的根”“独立特征向量总数”三件事分开。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用定理2.5.1和2.5.5逐条判断，并用 $J$ 与 $2I_2$ 作对比。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）假。即使按代数重数有$n$个根，也可能几何重数不足，例如 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$只有一个独立特征向量。（2）真。定理2.5.1说明把$n$个独立特征向量列成可逆矩阵$P$即可得到 $P^{-1}AP=D$。（3）真，在特征多项式在当前数域中分解的前提下，这是定理2.5.5。（4）假。$2I_2$的特征子空间是整个$\mathbb R^2$，有$e_1,e_2$两个独立特征向量，本身已经是对角矩阵。</p><p>关键区别：$n$个根是代数计数，$n$个独立特征向量是几何方向计数；后者才是可对角化的直接条件。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q02" data-question-id="lesson06-q02">
+      <h3>2. 计算：构造相似变换得到对角阵</h3>
+      <p>对</p><div class="math-block">$$A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$$</div><p>求全部特征值和特征向量，取由特征向量组成的 $P$，计算 $P^{-1}AP$，并用 $AP=PD$ 回代检查。说明 $P$ 的列为什么不能随便换成两个相关向量。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>分别解 $(A-2I)x=0$ 和 $(A-3I)x=0$；特征向量按列排入 $P$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先求两根，再取 $v_1=(1,0)^T,v_2=(1,1)^T$，直接验证两列等式。</p>
+          <p class="details-label">完整解答</p>
+          <p>$f_A(t)=(t-2)(t-3)$。对 $\lambda=2$，$(A-2I)x=0$给 $x_2=0$，取 $v_1=(1,0)^{\mathsf T}$；对 $\lambda=3$，$(A-3I)x=0$给 $x_1=x_2$，取 $v_2=(1,1)^{\mathsf T}$。</p><div class="math-block">$$P=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad P^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix},\quad D=\begin{bmatrix}2&0\\0&3\end{bmatrix}.$$</div><p>逐列计算 $Av_1=2v_1$、$Av_2=3v_2$，所以</p><div class="math-block">$$AP=\begin{bmatrix}2&3\\0&3\end{bmatrix}=PD,$$ $$P^{-1}AP=D.$$</div><p>$P$必须可逆，等价于两列线性无关；若换成 $v_2=2v_1$，列相关，$P^{-1}$不存在，也不能构成一组新基。换列只会同时交换$P$的列和$D$的对角元，不会破坏对角化。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q03" data-question-id="lesson06-q03">
+      <h3>3. 辨析：重根时比较几何重数</h3>
+      <p>比较 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$、$H=2I_2$、$K=\operatorname{diag}(1,1,3)$。分别写出每个特征值的代数重数和几何重数，判断是否可对角化。有人说“特征多项式相同就一定相似”，请用前两个矩阵反驳。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>重根必须解 $A-\lambda I$ 的核；$K$ 的1特征子空间有两个坐标方向。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先列特征多项式，再求每个特征子空间维数，最后比较$g=m$。</p>
+          <p class="details-label">完整解答</p>
+          <p>对 $J$、$H$，特征多项式都是 $(t-2)^2$，所以 $m_2=2$。$J-2I=\begin{bmatrix}0&1\\0&0\end{bmatrix}$，核为 $\operatorname{span}\{e_1\}$，故 $g_2=1$，不可对角化；$H-2I=0$，核为 $\mathbb R^2$，故 $g_2=2$，可对角化。</p><p>对 $K$，$f_K(t)=(t-1)^2(t-3)$。$E_1=\operatorname{span}\{e_1,e_2\}$，$g_1=m_1=2$；$E_3=\operatorname{span}\{e_3\}$，$g_3=m_3=1$，所以 $K$可对角化。</p><p>$J,H$有相同特征多项式却不相似，因为相似会把对应特征子空间线性同构，保持几何重数；但它们的几何重数分别为1和2。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q04" data-question-id="lesson06-q04">
+      <h3>4. 计算：判断一个生成子空间是否不变</h3>
+      <p>设 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$。判断下列子空间是否为 $A$ 的不变子空间，并说明理由：（1）$W_1=\operatorname{span}\{e_1\}$；（2）$W_2=\operatorname{span}\{(1,1)^{\mathsf T}\}$；（3）$W_3=\operatorname{span}\{(1,0)^{\mathsf T},(0,1)^{\mathsf T}\}$。再写出 $W_1$ 的一组适配基下的分块矩阵。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>只需计算每个生成向量的像，检查是否还能写成原生成向量的线性组合。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用生成元判据；一维子空间不变等价于生成向量是特征向量；全空间自动不变。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）$Ae_1=2e_1\in W_1$，所以 $W_1$不变。（2）$A(1,1)^{\mathsf T}=(3,3)^{\mathsf T}=3(1,1)^{\mathsf T}$，所以 $W_2$也不变。（3）$W_3=\mathbb R^2$，任何线性变换都把全空间送回全空间，所以不变。</p><p>对 $W_1$取适配基 $(e_1,e_2)$，第一基向量属于$W_1$且 $Ae_1=2e_1$，矩阵已经是</p><div class="math-block">$$\begin{bmatrix}2&1\\0&3\end{bmatrix}=\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix}.$$</div><p>左下零块说明 $Ae_1$没有$e_2$分量。这里 $W_2$也不变，是因为 $(1,1)^T$本身是另一个特征向量；两个一维不变子空间正是本矩阵可对角化的两条方向。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q05" data-question-id="lesson06-q05">
+      <h3>5. 证明：不变子空间与分块上三角等价</h3>
+      <p>设 $W$ 是 $n$ 维线性空间 $V$ 的 $m$ 维子空间，$\mathcal A:V\to V$ 为线性变换。证明：（1）若 $W$ 是 $\mathcal A$ 的不变子空间，取 $W$ 的一组基并扩充为 $V$ 的一组基，则 $[\mathcal A]$ 具有 $\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix}$ 形式；（2）反过来若某组基下矩阵有此形式，则前 $m$ 个基向量张成不变子空间。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>逐列观察：前$m$个基向量的像决定矩阵前$m$列；不变性意味着这些列的后$n-m$个坐标为0。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>定义保证前$m$个基向量的像仍在$W$，于是左下块为零；反向从零块读出封闭性。</p>
+          <p class="details-label">完整解答</p>
+          <p>设适配基为 $\mathcal B=(w_1,\ldots,w_m,u_{m+1},\ldots,u_n)$。</p><p>（1）若 $W$不变，则对每个 $j\le m$，$\mathcal A(w_j)\in W$，可写成 $\sum_{i=1}^m a_{ij}w_i$，不含后面的 $u$方向。因此表示矩阵前$m$列的后$n-m$个分量全为0，矩阵形如</p><div class="math-block">$$[\mathcal A]_{\mathcal B}=\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix}.$$</div><p>（2）反之，若矩阵有此形式，则前$m$列的后$n-m$项为0，所以每个 $\mathcal A(w_j)$ 都属于 $\operatorname{span}\{w_1,\ldots,w_m\}=W$。任意 $w=\sum_{j=1}^m c_jw_j$ 的像是这些像的线性组合，仍在$W$，故$W$不变。</p><p>数字检查：$\begin{bmatrix}2&1\\0&3\end{bmatrix}$的$W=\operatorname{span}\{e_1\}$正是$m=1$时的例子；左下0而上右1允许后面的向量流入$W$，不允许$W$流出。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q06" data-question-id="lesson06-q06">
+      <h3>6. 计算：正交矩阵与Givens消元</h3>
+      <p>设 $x=(3,4)^{\mathsf T}$，取</p><div class="math-block">$$Q=\begin{bmatrix}3/5&4/5\\-4/5&3/5\end{bmatrix}.$$</div><p>验证 $Q$ 为正交矩阵，求 $Qx$，并说明它如何保持长度、把第二个分量变为0。再给出 $Q^{-1}$。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先算两列的内积和长度；再直接做矩阵乘法。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>列标准正交等价于 $Q^TQ=I$；结果向量长度应仍为5。</p>
+          <p class="details-label">完整解答</p>
+          <p>$Q$的两列分别为 $(3/5,-4/5)^T$、$(4/5,3/5)^T$，内积为 $-12/25+12/25=0$，两列长度平方均为 $9/25+16/25=1$，故 $Q^TQ=I_2$，$Q$正交。</p><div class="math-block">$$Qx=\begin{bmatrix}(3/5)3+(4/5)4\\(-4/5)3+(3/5)4\end{bmatrix}=\begin{bmatrix}5\\0\end{bmatrix}.$$</div><p>原向量长度为 $\sqrt{3^2+4^2}=5$，结果长度也是5，体现正交矩阵保持长度；第二分量为0，体现Givens消元。逆矩阵为转置：</p><div class="math-block">$$Q^{-1}=Q^T=\begin{bmatrix}3/5&-4/5\\4/5&3/5\end{bmatrix}.$$</div>
+        </div>
+      </details>
+    </section>
+    <section id="question-q07" data-question-id="lesson06-q07">
+      <h3>7. 历年题：参数何时可对角化</h3>
+      <p>（2016–2017 学年第 1 学期，考试日期 2017-01-05，汇编 PDF 第 2 页，第 2 题）设线性变换 $\sigma:\mathbb R^3\to\mathbb R^3$ 为</p><div class="math-block">$$\sigma(x_1,x_2,x_3)^{\mathsf T}=(x_3,-2x_1+x_2+a x_3,x_1)^{\mathsf T},$$</div><p>并令 $\varepsilon=(\varepsilon_1,\varepsilon_2,\varepsilon_3)$，其中 $\varepsilon_1=(1,0,0)^{\mathsf T}$、$\varepsilon_2=(1,1,0)^{\mathsf T}$、$\varepsilon_3=(1,1,1)^{\mathsf T}$。求：（1）$\sigma(\varepsilon_i)$；（2）$A_\varepsilon=[\sigma]_\varepsilon$；（3）$\sigma$ 的特征值；（4）$\sigma$ 何时可对角化，并说明理由。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先在标准基下写 $B$，再把基像换成 $\varepsilon$ 坐标；特征值可用相似不变性。重根 $1$ 要比较 $E_1$ 的维数。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>基像 → $A_\varepsilon$ → 标准坐标矩阵 $B$ → $(t-1)^2(t+1)$ → 解 $E_1$ 和 $E_{-1}$。</p>
+          <p class="details-label">完整解答</p>
+          <p>标准基下矩阵为</p><div class="math-block">$$B=\begin{bmatrix}0&0&1\\-2&1&a\\1&0&0\end{bmatrix}.$$</div><p>先算基像：</p><div class="math-block">$$\sigma(\varepsilon_1)=(0,-2,1)^{\mathsf T},\quad \sigma(\varepsilon_2)=(0,-1,1)^{\mathsf T},\quad \sigma(\varepsilon_3)=(1,a-1,1)^{\mathsf T}.$$</div><p>由于 $\varepsilon x=(x_1+x_2+x_3,x_2+x_3,x_3)^{\mathsf T}$，三列分别换成 $\varepsilon$ 坐标：</p><div class="math-block">$$[\sigma(\varepsilon_1)]_\varepsilon=(2,-3,1)^{\mathsf T},\quad [\sigma(\varepsilon_2)]_\varepsilon=(1,-2,1)^{\mathsf T},\quad [\sigma(\varepsilon_3)]_\varepsilon=(2-a,a-2,1)^{\mathsf T},$$ $$A_\varepsilon=\begin{bmatrix}2&1&2-a\\-3&-2&a-2\\1&1&1\end{bmatrix}.$$</div><p>$A_\varepsilon$ 与 $B$ 相似，所以特征值由 $B$ 的特征多项式给出：</p><div class="math-block">$$f_B(t)=\det(tI-B)=(t-1)^2(t+1).$$</div><p>对 $\lambda=1$，解 $(B-I)x=0$ 得</p><div class="math-block">$$x_3=x_1,\qquad (a-2)x_1=0,\qquad x_2\text{自由}.$$</div><p>因此当 $a\ne2$ 时 $g_1=1$，当 $a=2$ 时 $g_1=2$。对 $\lambda=-1$，解得 $E_{-1}=\operatorname{span}\{(2,a+2,-2)^{\mathsf T}\}$，所以 $g_{-1}=1$。代数重数为 $m_1=2,m_{-1}=1$，故总能得到的独立特征向量数在 $a\ne2$ 时为 $1+1=2$，在 $a=2$ 时为 $2+1=3$。结论：</p><div class="math-block">$$\boxed{\sigma\text{ 可对角化}\iff a=2.}$$</div><p>这道题的失分点是只写出三个根就宣布可对角化；根的重数已经告诉我们 $\lambda=1$ 是重根，必须继续算几何重数。</p>
+        </div>
+      </details>
+    </section>
+    <section id="question-q08" data-question-id="lesson06-q08">
+      <h3>8. 历年题：反射变换为何是正交变换</h3>
+      <p>（2017–2018 学年第 1 学期，考试日期 2018-01-05，汇编 PDF 第 7 页，第 2 题）设 $\alpha=(-1,1,1)^{\mathsf T}$，定义 $\sigma:\mathbb R^3\to\mathbb R^3$ 为</p><div class="math-block">$$\sigma(x)=x-\frac23(\alpha^{\mathsf T}x)\alpha.$$</div><p>令 $\alpha_1=(-1,1,1)^{\mathsf T}$、$\alpha_2=(0,2,1)^{\mathsf T}$、$\alpha_3=(0,0,3)^{\mathsf T}$。证明 $\sigma$ 是线性变换；求 $A_\alpha=[\sigma]_\alpha$；求标准基下矩阵 $Q$ 并证明它是正交矩阵。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="5" placeholder="写出定义条件、关键方程、计算或证明链，并做结果检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>线性性直接利用内积对 $x$ 的线性；先算三个基向量的像，再把系数放入列；标准矩阵用 $Q=I-\frac23\alpha\alpha^{\mathsf T}$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>关键恒等式是 $(\alpha\alpha^{\mathsf T})^2=(\alpha^{\mathsf T}\alpha)\alpha\alpha^{\mathsf T}=3\alpha\alpha^{\mathsf T}$，从而 $Q^2=I$。</p>
+          <p class="details-label">完整解答</p>
+          <p>对任意 $x,y$ 和标量 $c$，有</p><div class="math-block">$$\sigma(x+y)=x+y-\frac23\bigl(\alpha^{\mathsf T}x+\alpha^{\mathsf T}y\bigr)\alpha=\sigma(x)+\sigma(y),$$ $$\sigma(cx)=cx-\frac23c(\alpha^{\mathsf T}x)\alpha=c\sigma(x),$$</div><p>故 $\sigma$ 线性。因为 $\alpha^{\mathsf T}\alpha_1=3$、$\alpha^{\mathsf T}\alpha_2=3$、$\alpha^{\mathsf T}\alpha_3=3$，</p><div class="math-block">$$\sigma(\alpha_1)=-\alpha_1,\quad \sigma(\alpha_2)=\alpha_2-2\alpha_1,\quad \sigma(\alpha_3)=\alpha_3-2\alpha_1.$$</div><p>所以</p><div class="math-block">$$A_\alpha=\begin{bmatrix}-1&-2&-2\\0&1&0\\0&0&1\end{bmatrix}.$$</div><p>标准基下</p><div class="math-block">$$Q=I-\frac23\alpha\alpha^{\mathsf T}=\frac13\begin{bmatrix}1&2&2\\2&1&-2\\2&-2&1\end{bmatrix}.$$</div><p>记 $R=\frac23\alpha\alpha^{\mathsf T}$。因 $\alpha^{\mathsf T}\alpha=3$，有 $R^2=\frac49(\alpha\alpha^{\mathsf T})^2=\frac49\cdot3\alpha\alpha^{\mathsf T}=2R$，于是</p><div class="math-block">$$Q^2=(I-R)^2=I-2R+R^2=I.$$</div><p>$Q$ 对称，故 $Q^{\mathsf T}Q=Q^2=I$，$Q$ 是正交矩阵。几何上，$\alpha$ 方向的特征值为 $-1$，与 $\alpha$ 正交的平面上特征值为 $1$，这是关于该平面的反射。也可直接验证内积保持：将 $Qx,Qy$ 展开，交叉项恰好抵消，得到 $(Qx)^{\mathsf T}(Qy)=x^{\mathsf T}y$。</p>
+        </div>
+      </details>
+    </section>
+
+  <h2 id="recall">九、回忆检查与课后任务</h2>
+  <ol>
+    <li>不看讲义写出“可对角化当且仅当有 $n$ 个线性无关特征向量”的两个方向。</li>
+    <li>给定一个重根，写出代数重数、几何重数和可对角化之间的关系。</li>
+    <li>看到适配基下的左下零块时，能否用一句话解释它对应的不变性？</li>
+    <li>写出正交矩阵的三个等价检查：$Q^{\mathsf T}Q=I$、列标准正交、$Q^{-1}=Q^{\mathsf T}$。</li>
+  </ol>
+  <div class="callout warn">
+    <p><strong>课后任务：</strong>独立重做第7题并把“为什么 $a\ne2$ 时不能对角化”写成两行几何重数论证；再用第8题的 $Q$ 验证一个具体向量的长度保持。下一单元将做第1–2章闭环复习，进一步练习“特征方向是否足够”和“不变子空间如何分块”这两条主线。</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../lesson05-eigenvalues-eigenvectors/lesson05.html">← 第 5 日：特征值与特征向量</a>
+    <a href="../lesson07-chapters01-02-review/lesson07.html">第7日：第1–2章闭环复习 →</a>
+  </nav>
+</main>
+<script>
+  window.LESSON_META = { lessonId: "lesson06-diagonalization-invariant-orthogonal", chapterId: "chapter-02", day: 6 };
+</script>
+</body>
+</html>

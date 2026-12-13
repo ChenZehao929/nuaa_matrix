@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第7日：第1–2章闭环复习 · 从空间、坐标到变换结构</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 1–2 章闭环复习 · 第 7 日</div>
+    <h1>从空间、坐标到变换结构</h1>
+    <p class="subtitle">把六天的定义、定理与算法接成一条解题路线，再独立完成一份复习卷</p>
+    <ul class="goals">
+      <li>分清对象、基、坐标与表示矩阵，能从基像写矩阵并选对换基公式。</li>
+      <li>能处理子空间、直和、正交化、投影、值域与核，并用维数检查结果。</li>
+      <li>能从特征子空间判断可对角化，解释不变子空间与分块矩阵。</li>
+      <li>完成8题复习卷，将错误定位为概念、条件、算法、计算或表达问题。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>来源卡片：本日是第1–2章复习，不提前讲第3章</strong>
+      <ul>
+        <li>教材基与坐标：1.3，印刷13–15页 / PDF20–22页；子空间的交、和、直和：1.4，印刷18–24页 / PDF25–31页；内积与正交化：1.6，印刷27–37页 / PDF34–44页。关键扫描页已回看，投影定理在印刷37页 / PDF44页。</li>
+        <li>教材线性映射与矩阵：2.1，印刷51–54页 / PDF58–61页；值域与核：2.2，印刷56–57页 / PDF63–64页；特征子空间及重数：2.4，印刷61–63、67–68页 / PDF68–70、74–75页；对角化：2.5，印刷69–70页 / PDF76–77页；不变子空间：2.6，印刷70–74页 / PDF77–81页；正交/酉变换：2.7，印刷75–77页 / PDF82–84页。</li>
+        <li>课件：《矩阵论1》45–50张（基与坐标）、51–72张（子空间、直和）、95–99张（正交化）、100–106张（正交补与投影）；《矩阵论2》13–15、18–19、27–29、31–33、37–46张。引用含区间的栏目已逐页阅读；公式以教材扫描页为准。</li>
+        <li>原卷：2011–2012学年第1学期，2012-01-09，汇编PDF95页核对卷头，99页第五题20分；2007–2008学年第1学期，2008-01-16，PDF62页核对卷头，63页第二题20分。两道题均完整展示；自编题、复习卷权重及延伸问另行标注。</li>
+        <li>教材习题：第2章习题27，印刷81页 / PDF88页，用于“正交变换的不变子空间之正交补仍不变”的证明。知识点PNG不作为本日前两章结论的替代来源。</li>
+      </ul>
+    </div>
+    <div class="intuition-box">
+      <strong>为什么现在要停下来复习？</strong>
+      <p>前六天依次建立了“什么能作向量”“用什么基写坐标”“变换如何用矩阵算”“哪些方向被归零或只伸缩”。考试常把它们放在同一题里：对象可能是多项式或矩阵，先求基，再写变换矩阵，随后求核和值域，最后判断能否换成更简单的表示。今天把这些动作接起来。</p>
+      <p>建议分两次完成：先用45–60分钟读总表和串联例题；再限时100分钟做复习卷（100分），用30–45分钟核对并重做错题。题面始终直接可见；先独立写答案，再逐层展开提示。下方时间是训练建议，并非学校规定考试时长。</p>
+    </div>
+
+    <h2 id="review">一、开卷前先回答：你现在操作的对象是谁</h2>
+    <ol>
+      <li>$p(x)=1+2x$ 与它在基 $(1,x)$ 下的坐标 $(1,2)^{\mathsf T}$ 是同一个对象吗？</li>
+      <li>空间是 $\mathbb R^{2\times2}$ 时，线性变换的表示矩阵一定是 $2\times2$ 吗？</li>
+      <li>“核维数1”“一个特征值”“一条特征方向”分别在数什么？</li>
+      <li>相似对角化中的 $P$ 是任意可逆矩阵，还是必须由某些特定向量组成？</li>
+    </ol>
+    <details>
+      <summary>前置检查：最小提示与完整核对</summary>
+      <p><strong>提示：</strong>先固定空间、基、数域和变换，再解释每个数字的含义。</p>
+      <p><strong>核对：</strong>多项式是空间中的对象，列向量是它相对指定基的坐标；二者经坐标同构联系。$\dim\mathbb R^{2\times2}=4$，其线性变换的表示矩阵是 $4\times4$。核维数数独立的“归零方向”；特征值是一个倍数标签，未说明其特征子空间维数。若 $P^{-1}AP$ 要成为对角阵，$P$ 的列必须是 $A$ 的一组线性无关特征向量，对角元与列一一对应。</p>
+    </details>
+
+    <h2 id="summary-table">二、定义—定理—计算三栏表</h2>
+    <p>以下表格用于检索方法；下一节会把符号逐个代入数字，后面的复习卷再检验能否独立使用。</p>
+    <table>
+      <thead><tr><th>定义：问的是什么</th><th>定理：条件是什么</th><th>计算：第一步做什么</th></tr></thead>
+      <tbody>
+        <tr><td>子空间：在原运算下仍是线性空间</td><td>非空且对加法、数乘封闭；“含零”仅是必要条件</td><td>先验0，再写任意线性组合</td></tr>
+        <tr><td>基：每个对象有唯一坐标</td><td>$n$维空间里，$n$个线性无关向量构成基</td><td>对象展成参数，解系数；矩阵空间先列矩阵单位</td></tr>
+        <tr><td>$U+W$、$U\cap W$、直和</td><td>$\dim(U+W)=\dim U+\dim W-\dim(U\cap W)$；直和还要求交为0</td><td>交：解两种表示相等；和：拼接生成元找无关组</td></tr>
+        <tr><td>内积、正交、标准正交</td><td>内积须正定；正交还不等于长度1</td><td>减投影得到正交组，再除以范数</td></tr>
+        <tr><td>映射矩阵：把输入坐标送到输出坐标</td><td>固定基后，基像的坐标决定全部列</td><td>先算基像，再解输出坐标，最后按列排列</td></tr>
+        <tr><td>$R(T)$、$\ker T$</td><td>$\dim R(T)+\dim\ker T=\dim V$；核在输入空间，值域在输出空间</td><td>值域取原矩阵主元列；核解齐次方程并还原对象</td></tr>
+        <tr><td>特征子空间 $E_\lambda=\ker(A-\lambda I)$</td><td>特征向量非零；$E_\lambda$包含零；$1\le g_\lambda\le m_\lambda$</td><td>先求特征方程的根，再分别求核，不能只写一个非零解</td></tr>
+        <tr><td>可对角化：存在特征向量基</td><td>在当前数域有$n$个独立特征向量；完全分解时等价于各根$g=m$</td><td>列特征向量为$P$，按同一顺序排$D$，验$AP=PD$</td></tr>
+        <tr><td>不变子空间：$T(W)\subseteq W$</td><td>适配基下左下块为0；补空间不变才再得右上块为0</td><td>检验一组生成元的像是否回到$W$</td></tr>
+        <tr><td>正交变换：保持内积</td><td>等价于保持长度；在标准正交基下矩阵满足$Q^{\mathsf T}Q=I$</td><td>验标准正交列或验矩阵乘积；复数域用共轭转置</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="coordinates">三、第一条串联：对象 → 坐标 → 变换 → 换基</h2>
+    <div class="callout tip">
+      <p><strong>标准公式与条件：</strong>设 $T:V\to W$ 线性，输入基为 $\varepsilon$、输出基为 $\eta$。若 $v=\varepsilon x$，$A=[T]_{\eta\leftarrow\varepsilon}$，则</p>
+      <div class="math-block">$$T(\varepsilon)=\eta A,\qquad [T(v)]_\eta=Ax,\qquad T(v)=\eta Ax.$$</div>
+      <p>若新基满足 $\varepsilon'=\varepsilon Q$、$\eta'=\eta P$，则 $A'=P^{-1}AQ$。同一空间的变换且输入输出同步换基时，才成为相似公式 $A'=P^{-1}AP$。</p>
+    </div>
+    <p><strong>具体数字：</strong>取 $T(s,t)=(2s,3t)$，输入输出均用 $\varepsilon=((1,0)^{\mathsf T},(1,1)^{\mathsf T})$，以标准坐标排列的基矩阵为 $E=\begin{bmatrix}1&1\\0&1\end{bmatrix}$。算得 $T(\varepsilon_1)=2\varepsilon_1$，$T(\varepsilon_2)=-\varepsilon_1+3\varepsilon_2$，所以</p>
+    <div class="math-block">$$A=[T]_\varepsilon=\begin{bmatrix}2&-1\\0&3\end{bmatrix},\quad x=\begin{bmatrix}1\\2\end{bmatrix},\quad v=Ex=\begin{bmatrix}3\\2\end{bmatrix},\quad Ax=\begin{bmatrix}0\\6\end{bmatrix},\quad T(v)=EAx=\begin{bmatrix}6\\6\end{bmatrix}.$$</div>
+    <p><strong>通俗解释：</strong>$Ax$ 是“基向量各取几份”的配方，$E(Ax)$ 才把配方还原成标准坐标下的向量。把 $Ex$ 又直接喂给 $A$，相当于把标准坐标错认成另一套坐标，结果会变成 $(4,6)^{\mathsf T}$。</p>
+    <div class="proof-box">
+      <p><strong>公式推导：</strong>$v=\sum x_i\varepsilon_i$，线性性给 $T(v)=\sum x_iT(\varepsilon_i)=T(\varepsilon)x=\eta Ax$。换基时 $T(\varepsilon')=T(\varepsilon Q)=\eta AQ=\eta'P^{-1}AQ$，比较新基像坐标即得 $A'$。式子先有坐标含义，再有矩阵乘法。</p>
+    </div>
+    <p><strong>解题顺序：</strong>写清空间与基 → 算每个基像 → 求基像坐标 → 按列排矩阵 → 选一个对象用定义和矩阵各算一遍。第2、7、8题都使用这一顺序。</p>
+
+    <h2 id="subspaces">四、第二条串联：子空间 → 直和 → 正交投影</h2>
+    <p><strong>记号对照：</strong>本日按教材将一般直和记为 $U\dotplus W$，正交和记为 $U\oplus W$。前几日曾用 $\oplus$ 泛指直和；判断是否正交，仍须检查所有跨子空间向量的内积是否为0，不能只看符号。</p>
+    <div class="callout tip">
+      <p><strong>标准描述与条件：</strong>有限维子空间 $U,W$ 满足 $U\cap W=\{0\}$ 时，$U+W$ 是直和；要写 $V=U\dotplus W$，还须 $U+W=V$。在实内积空间中，若 $q_1,\ldots,q_r$ 是 $U$ 的标准正交基，则</p>
+      <div class="math-block">$$\operatorname{proj}_U v=\sum_{i=1}^r\langle v,q_i\rangle q_i,\qquad v-\operatorname{proj}_U v\in U^\perp.$$</div>
+    </div>
+    <p><strong>具体数字：</strong>取 $U=\operatorname{span}\{a_1=(1,0,1)^{\mathsf T},a_2=(0,1,1)^{\mathsf T}\}$。Gram–Schmidt先得到</p>
+    <div class="math-block">$$u_1=a_1,\qquad u_2=a_2-\frac{\langle a_2,a_1\rangle}{\langle a_1,a_1\rangle}a_1=(-1/2,1,1/2)^{\mathsf T},$$
+      $$q_1=\frac{(1,0,1)^{\mathsf T}}{\sqrt2},\qquad q_2=\frac{(-1,2,1)^{\mathsf T}}{\sqrt6}.$$</div>
+    <p>对 $v=(1,2,0)^{\mathsf T}$，$\langle v,q_1\rangle=1/\sqrt2$、$\langle v,q_2\rangle=3/\sqrt6$，所以</p>
+    <div class="math-block">$$\operatorname{proj}_Uv=\frac12(1,0,1)^{\mathsf T}+\frac12(-1,2,1)^{\mathsf T}=(0,1,1)^{\mathsf T},$$
+      $$r=v-\operatorname{proj}_Uv=(1,1,-1)^{\mathsf T},\qquad r\cdot a_1=r\cdot a_2=0.$$</div>
+    <p><strong>通俗解释：</strong>直和只保证拆法唯一，正交分解还要求余下部分垂直于整个子空间；正交投影提供最短的残差。上面的两步“先减分量、再除长度”不能颠倒或漏掉。</p>
+    <div class="proof-box">
+      <p><strong>为什么这是最佳逼近：</strong>记 $p=\operatorname{proj}_U v$。对任意 $u\in U$，$v-u=r+(p-u)$，两部分正交，所以 $\|v-u\|^2=\|r\|^2+\|p-u\|^2\ge\|r\|^2$，等号仅当 $u=p$。投影公式本身由对每个 $q_j$ 验证 $\langle v-p,q_j\rangle=0$ 得出。</p>
+    </div>
+
+    <h2 id="rank-kernel">五、第三条串联：核和值域 → 特征子空间 → 对角化</h2>
+    <div class="callout tip">
+      <p><strong>标准定理：</strong>$T:V\to W$ 线性且 $\dim V=n$，则 $\dim\ker T+\dim R(T)=n$。对同一空间上的变换，特征子空间是 $E_\lambda=\ker(T-\lambda I)$。$n$阶矩阵在当前数域可对角化，当且仅当有$n$个独立特征向量；特征多项式完全分解时，等价于每个特征值的几何重数等于代数重数。</p>
+    </div>
+    <p><strong>具体数字：</strong>取 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$。$\ker J=\{0\}$，$R(J)=\mathbb R^2$，维数相加 $0+2=2$。但为了求2的特征方向，应解 $J-2I=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ 的核，得到 $E_2=\operatorname{span}\{e_1\}$。根2的代数重数2、几何重数1，缺一条方向，故不可对角化。</p>
+    <p><strong>通俗解释：</strong>求核的方法一直没变，变的是你要求谁的核：$\ker T$ 寻找被送到0的输入，$\ker(T-\lambda I)$ 寻找变成自身 $\lambda$ 倍的输入。可逆性和可对角化也不同：$J$ 可逆，却不可对角化。</p>
+    <div class="proof-box">
+      <p><strong>维数定理骨架：</strong>取核的基 $u_1,\ldots,u_k$ 并扩充成 $V$ 的基。其余基向量的像张成值域；若这些像的线性组合为0，相应输入组合属于核，扩充基的无关性迫使系数全为0。因此像空间基有$n-k$个，得到维数等式。</p>
+    </div>
+    <h3 id="diagonalization">可对角化怎么写成考试步骤</h3>
+    <ol>
+      <li>固定数域，求 $f_A(\lambda)=\det(\lambda I-A)$，标注每根的代数重数。</li>
+      <li>逐根解 $(A-\lambda I)x=0$，写全部特征子空间的一组基，计几何重数。</li>
+      <li>若独立方向不足$n$，指出哪个根缺方向；若足够，按列组成$P$。</li>
+      <li>按同一列顺序写 $D$，检查 $AP=PD$，再写 $P^{-1}AP=D$。</li>
+    </ol>
+    <p>例如 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$ 的两个特征方向为 $(1,0)^{\mathsf T}$ 与 $(1,1)^{\mathsf T}$，取 $P=\begin{bmatrix}1&1\\0&1\end{bmatrix}$，则 $AP=\begin{bmatrix}2&3\\0&3\end{bmatrix}=P\operatorname{diag}(2,3)$。有两个独立方向，就能换成只分别伸缩的新轴。</p>
+
+    <h2 id="orthogonal">六、第四条串联：不变子空间 → 分块 → 正交变换</h2>
+    <div class="callout tip">
+      <p><strong>标准定理及边界：</strong>若$W$对$T$不变，适配基下矩阵为 $\begin{bmatrix}A_{11}&A_{12}\\0&A_{22}\end{bmatrix}$。若另一个补空间也不变，则可得块对角形式。正交变换保持内积，等价于保持长度；其在标准正交基下矩阵$Q$满足$Q^{\mathsf T}Q=I$。复内积空间的酉矩阵使用$U^{\mathsf H}U=I$。</p>
+    </div>
+    <p><strong>具体数字：</strong>对 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$，$\operatorname{span}\{e_1\}$ 不变，但 $Ae_2=(1,3)^{\mathsf T}$ 跑出了 $\operatorname{span}\{e_2\}$，所以右上1不能删。对正交矩阵 $Q=\operatorname{diag}(-1,1)$，两个坐标轴均不变，分块为两个 $1\times1$ 对角块；$\|(3,4)\|=\|Q(3,4)\|=5$。</p>
+    <p><strong>通俗解释：</strong>不变性约束“能不能流出这个房间”；正交性约束“长度和角度有没有被扭曲”。它们回答不同问题。正交变换还保证不变子空间的正交补不变；第6题写完整证明。</p>
+    <div class="callout warn">
+      <p><strong>两个常见混淆：</strong>只保持夹角不足以推出正交，$2I$ 就是反例；把正交变换换到非标准正交基后，表示矩阵也未必满足普通的 $M^{\mathsf T}M=I$，必须同时考虑这组基的度量矩阵。</p>
+    </div>
+    <p><strong>非标准基的数字检查：</strong>标准基中交换坐标的 $Q=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ 正交。若基矩阵为 $E=\operatorname{diag}(2,1)$，则</p>
+    <div class="math-block">$$M=E^{-1}QE=\begin{bmatrix}0&1/2\\2&0\end{bmatrix},\quad M^{\mathsf T}M=\operatorname{diag}(4,1/4)\ne I,$$
+      $$G=E^{\mathsf T}E=\operatorname{diag}(4,1),\qquad M^{\mathsf T}GM=G.$$</div>
+    <p>变换仍保内积，只是新坐标轴本来长度不同；保留下来的是带度量$G$的内积。因为 $EM=QE$，两端取转置并相乘即得 $M^{\mathsf T}GM=(EM)^{\mathsf T}(EM)=(QE)^{\mathsf T}(QE)=E^{\mathsf T}E=G$。</p>
+
+    <h2 id="exam-map">七、遇到综合题，先识别它要你做哪个动作</h2>
+    <table>
+      <thead><tr><th>触发词</th><th>使用路线</th><th>检查与失分点</th></tr></thead>
+      <tbody>
+        <tr><td>“写空间的一组基”</td><td>参数化对象 → 分离系数 → 验无关与张成</td><td>对象是矩阵或多项式时，先确定空间维数</td></tr>
+        <tr><td>“变换在该基下的矩阵”</td><td>基像 → 基像坐标 → 作列</td><td>不能把基像的标准坐标直接当成任何基的坐标</td></tr>
+        <tr><td>“值域与核”</td><td>原矩阵列空间 → 齐次方程 → 还原对象</td><td>核与值域所处空间不同；维数相加看定义域</td></tr>
+        <tr><td>“一组标准正交基”</td><td>按题设内积逐项积分或求迹 → 减投影 → 归一化</td><td>2012题不能跳过 $x^2$ 对常数的投影；2008题须归一化对称非对角基</td></tr>
+        <tr><td>“何时可对角化”</td><td>根与代数重数 → 核与几何重数 → 独立方向总数</td><td>重根并不禁止对角化，方向不足才禁止</td></tr>
+      </tbody>
+    </table>
+    <p>第7题是2012原卷完整20分题，第8题是2008原卷完整20分题；本复习卷将后者折算为15分以凑成100分。第1–5题是自编，第6题来自教材习题；这些分值与时间只用于本次自测。第8题的特征分解与投影延伸没有混入原卷题面或原卷分值。</p>
+
+    <h2 id="questions">八、100分钟复习卷：8题，100分</h2>
+    <p>前6题共65分，后两题共35分。先闭卷完成，必要时只看“最小提示”；全部作答后再看完整答案。题面中的对象、基、内积和数域都需要写进解答，不能只抄最后一个矩阵。</p>
+    <section id="question-q01" data-question-id="lesson07-q01">
+      <h3>1. 概念辨析：条件少一个，结论还成立吗</h3>
+      <p>建议用时：8分钟；本卷10分。</p>
+      <p>在实数域上判断并给出理由或反例：（1）集合含零向量就一定是子空间；（2）$n$ 维空间中任意 $n$ 个向量都是一组基；（3）$U\cap W=\{0\}$ 就能断言 $V=U\dotplus W$；（4）$n$ 阶矩阵的特征多项式有 $n$ 个根（按重数计），就可对角化；（5）保持非零向量夹角的线性变换一定正交。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>分别检查封闭性、线性无关、是否铺满 $V$、几何重数、是否保持长度。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>每条先写缺失条件，再找最小维数的反例；不能只写“错”。</p>
+          <p class="details-label">完整解答</p>
+          <p>五条均不成立。（1）$\{(0,0),(1,0)\}$ 含零，但 $(1,0)+(1,0)=(2,0)$ 不在集合内。（2）在 $\mathbb R^2$ 取 $(1,0),(2,0)$，两向量相关。（3）在 $\mathbb R^3$ 取 $U=\operatorname{span}\{e_1\}$、$W=\operatorname{span}\{e_2\}$，交为零而和只是平面，未铺满 $V$；只能先说 $U+W$ 是直和。（4）$J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ 有二重根2，但 $E_2=\operatorname{span}\{e_1\}$，几何重数1，不可对角化。（5）$2I_2$ 保持夹角，却把每个非零向量的长度乘2，且 $(2I_2)^{\mathsf T}(2I_2)=4I_2\ne I_2$。正交要求保持内积，等价于保持长度；仅保持夹角不够。</p><p>建议每条2分：判断1分，说明缺失条件并给有效反例1分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson07-q02">
+      <h3>2. 坐标综合：为什么必须写成 εAx</h3>
+      <p>建议用时：12分钟；本卷15分。</p>
+      <p>在 $\mathbb R^2$ 中，$\mathcal T(s,t)=(2s,3t)^{\mathsf T}$。取基 $\varepsilon=(\varepsilon_1,\varepsilon_2)$，其中 $\varepsilon_1=(1,0)^{\mathsf T}$、$\varepsilon_2=(1,1)^{\mathsf T}$。（1）按基像求 $A=[\mathcal T]_\varepsilon$；（2）若 $[v]_\varepsilon=x=(1,2)^{\mathsf T}$，求 $v$、$[\mathcal T(v)]_\varepsilon$ 和 $\mathcal T(v)$；（3）令 $E=(\varepsilon_1,\varepsilon_2)$ 为以标准坐标写出的基矩阵，$B$ 为标准基下矩阵，验证 $BE=EA$；（4）直接计算 $AEx$，说明它为何不能代替 $\mathcal T(v)$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$\mathcal T(\varepsilon_2)=(2,3)^{\mathsf T}=-\varepsilon_1+3\varepsilon_2$。先“做基像”，再“换成该基的坐标”。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>基像坐标作列 → $Ax$ 是输出坐标 → $E(Ax)$ 还原对象 → 用标准矩阵 $B$ 交叉核对。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）$\mathcal T(\varepsilon_1)=2\varepsilon_1$，$\mathcal T(\varepsilon_2)=-\varepsilon_1+3\varepsilon_2$，故</p><div class="math-block">$$A=\begin{bmatrix}2&-1\\0&3\end{bmatrix},\quad E=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad B=\operatorname{diag}(2,3).$$</div><p>（2）</p><div class="math-block">$$v=Ex=\begin{bmatrix}3\\2\end{bmatrix},\quad [\mathcal T(v)]_\varepsilon=Ax=\begin{bmatrix}0\\6\end{bmatrix},\quad \mathcal T(v)=EAx=\begin{bmatrix}6\\6\end{bmatrix}.$$</div><p>直接按变换定义算 $\mathcal T(3,2)=(6,6)^{\mathsf T}$，一致。（3）$BE=EA=\begin{bmatrix}2&2\\0&3\end{bmatrix}$，故 $A=E^{-1}BE$。（4）</p><div class="math-block">$$AEx=A\begin{bmatrix}3\\2\end{bmatrix}=\begin{bmatrix}4\\6\end{bmatrix}\ne\begin{bmatrix}6\\6\end{bmatrix}.$$</div><p>数值乘法能做，不代表坐标含义匹配。$A$ 接收的是 $\varepsilon$ 坐标；$Ex$ 已是标准坐标，若要对它作用，应乘 $B$。因此 $\mathcal T(v)=BE x=EAx$。一般空间里 $\varepsilon$ 是一排基对象，甚至不必是数值矩阵；始终从 $\mathcal T(\varepsilon_i)$ 及线性性理解 $\varepsilon Ax$。</p><p>评分建议：基像与矩阵5分，坐标/对象4分，$BE=EA$ 3分，错误乘法解释3分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson07-q03">
+      <h3>3. 子空间综合：交、和、直和与唯一分解</h3>
+      <p>建议用时：10分钟；本卷10分。</p>
+      <p>设 $U=\operatorname{span}\{(1,0,1)^{\mathsf T},(0,1,1)^{\mathsf T}\}$，$W=\operatorname{span}\{(1,1,0)^{\mathsf T}\}$。（1）求 $U\cap W$、$U+W$ 及维数；（2）判断 $\mathbb R^3=U\dotplus W$ 是否成立；（3）将 $v=(1,2,0)^{\mathsf T}$ 唯一写成 $u+w$，$u\in U,w\in W$；（4）$U,W$ 是否构成正交直和？本次得到的 $u,w$ 是否垂直？说明这两个判断的区别。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>比较 $(a,b,a+b)^{\mathsf T}=c(1,1,0)^{\mathsf T}$。唯一分解还要核对三个分量。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先解交集，再用维数公式判断是否铺满；解 $v=(a,b,a+b)+c(1,1,0)$。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）比较分量得 $a=b=c$、$a+b=0$，所以 $c=0$，$U\cap W=\{0\}$。$U$ 的两生成元无关，维数2；$\dim W=1$。因此 $\dim(U+W)=2+1-0=3$，故 $U+W=\mathbb R^3$。（2）交为零且和铺满全空间，所以 $\mathbb R^3=U\dotplus W$。</p><p>（3）方程为 $a+c=1,b+c=2,a+b=0$，解出 $c=3/2,a=-1/2,b=1/2$，故</p><div class="math-block">$$u=(-1/2,1/2,0)^{\mathsf T},\quad w=(3/2,3/2,0)^{\mathsf T},\quad u+w=v.$$</div><p>若另有 $v=u'+w'$，则 $u-u'=w'-w\in U\cap W=\{0\}$，故分解唯一。（4）这对具体 $u,w$ 恰好内积为0，但 $U,W$ 两个子空间并不正交：$(1,0,1)\cdot(1,1,0)=1$。因此不能把整个直和称为正交直和。某一次分解垂直，并不能证明对所有 $u\in U,w\in W$ 都垂直。</p><p>评分建议：交集3分、和/直和3分、分解2分、正交辨析2分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson07-q04">
+      <h3>4. 值域与核：矩形矩阵该怎样做</h3>
+      <p>建议用时：8分钟；本卷10分。</p>
+      <p>设 $\mathcal L:\mathbb R^3\to\mathbb R^2$，$\mathcal L(s,t,u)=(s+t,t+u)^{\mathsf T}$。（1）写标准矩阵；（2）求值域和核的基及维数；（3）判定单射、满射；（4）能否对它直接使用“特征值—相似对角化”算法？</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>值域看原矩阵列，核解 $Ax=0$。维数定理右边是定义域维数3。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>列向量张成像空间；以自由变量写出核；矩形映射的输入输出空间不同。</p>
+          <p class="details-label">完整解答</p>
+          <div class="math-block">$$C=\begin{bmatrix}1&1&0\\0&1&1\end{bmatrix}.$$</div><p>第一、三列是 $\mathbb R^2$ 的标准基，所以 $R(\mathcal L)=\mathbb R^2$，可取基 $\{(1,0)^{\mathsf T},(0,1)^{\mathsf T}\}$，秩为2。核方程 $s+t=0,t+u=0$ 给出</p><div class="math-block">$$\ker\mathcal L=\operatorname{span}\{(1,-1,1)^{\mathsf T}\},\quad \dim\ker\mathcal L=1.$$</div><p>检查 $2+1=3$。核非零，故不单射；值域等于整个 $\mathbb R^2$，故满射。$\mathcal L$ 不是同一空间上的线性变换，不能直接将输出与原输入相比较来写 $\mathcal L(v)=\lambda v$，$C$ 也非方阵，通常的相似对角化不适用。</p><p>评分建议：矩阵2分、值域与核各3分、单满射及边界2分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson07-q05">
+      <h3>5. 重根参数题：根数够了，方向够不够</h3>
+      <p>建议用时：10分钟；本卷10分。</p>
+      <p>设 $A_t=\begin{bmatrix}2&t&0\\0&2&0\\0&0&3\end{bmatrix}$，$t\in\mathbb R$。求全部特征值、每个特征子空间及代数/几何重数，判断可对角化的参数条件。参数允许对角化时写出 $P,D$ 并验 $A_tP=PD$；不能对角化时说明缺几个独立特征方向。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>特征多项式与 $t$ 无关；$(A_t-2I)x=0$ 中的 $t x_2=0$ 才决定答案。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先求根，再按 $t=0$ 与 $t\ne0$ 分别解核，比较每个根的两种重数。</p>
+          <p class="details-label">完整解答</p>
+          <div class="math-block">$$f_{A_t}(\lambda)=(\lambda-2)^2(\lambda-3),\quad m_2=2,\quad m_3=1.$$</div><p>对2，方程为 $t x_2=0,x_3=0$。当 $t=0$，$E_2=\operatorname{span}\{e_1,e_2\}$，$g_2=2$；当 $t\ne0$，$E_2=\operatorname{span}\{e_1\}$，$g_2=1$。对3，方程强制 $x_1=x_2=0$，始终有 $E_3=\operatorname{span}\{e_3\}$，$g_3=1$。</p><p>故 $A_t$ 可对角化当且仅当 $t=0$。此时取 $P=I_3,D=\operatorname{diag}(2,2,3)$，直接得 $A_0P=PD$。$t\ne0$ 时独立特征向量总数为2，缺1个方向；再写多个 $e_1$ 的倍数不会增加独立方向数。全部特征向量分别是上述特征子空间去掉零向量。</p><p>评分建议：根/代数重数2分，两个核及参数讨论5分，判据及验证3分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson07-q06">
+      <h3>6. 证明：正交变换的不变子空间为何可正交分块</h3>
+      <p>建议用时：12分钟；本卷10分。</p>
+      <p>设 $V$ 是有限维实内积空间，$\mathcal Q$ 为正交变换，$W$ 为其不变子空间。（1）证明 $W^\perp$ 也不变；（2）说明适配标准正交基下的矩阵为何是块对角阵；（3）以 $A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$、$W=\operatorname{span}\{e_1\}$ 说明一般线性变换不能照搬结论。此题对应教材第2章习题27（印刷81页 / PDF88页），扩展了分块解释。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先利用有限维和正交变换的单射性推出 $\mathcal Q(W)=W$，再对 $u\in W^\perp,w\in W$ 写 $w=\mathcal Q(z)$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>保持内积 + $W$ 上满射 → 像仍与 $W$ 垂直 → 两个子空间均不变 → 两个非对角块都为零。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）正交变换保持长度，故 $\mathcal Q(v)=0$ 推出 $\|v\|=0$，所以单射。限制到 $W$ 后仍单射，有限维给出 $\dim\mathcal Q(W)=\dim W$。结合 $\mathcal Q(W)\subseteq W$，得 $\mathcal Q(W)=W$。任取 $u\in W^\perp,w\in W$，存在 $z\in W$ 使 $w=\mathcal Q(z)$，于是</p><div class="math-block">$$\langle\mathcal Q(u),w\rangle=\langle\mathcal Q(u),\mathcal Q(z)\rangle=\langle u,z\rangle=0.$$</div><p>故 $\mathcal Q(u)\in W^\perp$，即 $W^\perp$ 不变。（2）取 $W$ 和 $W^\perp$ 各自的标准正交基，合为 $V=W\oplus W^\perp$ 的标准正交基。两部分都不流向另一部分，故矩阵为 $\operatorname{diag}(Q_1,Q_2)$；整体正交进一步给出 $Q_i^{\mathsf T}Q_i=I$。（3）$Ae_1=2e_1$，所以 $W$ 不变；但 $W^\perp=\operatorname{span}\{e_2\}$，$Ae_2=e_1+3e_2\notin W^\perp$。此时只能保证左下块为0，右上1不能删掉。</p><p>数字正例：$Q=\operatorname{diag}(-1,1)$、$W=\operatorname{span}\{e_1\}$，$W^\perp=\operatorname{span}\{e_2\}$；两个方向分别反向和不动。评分建议：$\mathcal Q(W)=W$ 3分，内积论证4分，分块及反例3分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson07-q07">
+      <h3>7. 原卷综合：多项式对象、值域核与正交化</h3>
+      <p>建议用时：20分钟；本卷20分。</p>
+      <p><strong>2011–2012学年第1学期，2012-01-09，汇编PDF99页，第五题20分，四问完整展示。</strong>设 $\mathbb R[x]_3$ 表示次数小于3的实多项式及零多项式构成的空间。（1）确定维数并写一组基；（2）对 $f(x)=a_0+a_1x+a_2x^2$，给定</p><div class="math-block">$$T(f)=(a_0-a_1)+(a_1-a_2)x+(a_2-a_0)x^2,$$</div><p>求 $T$ 在所取基下的矩阵；（3）求 $R(T)$、$\ker T$ 及维数；（4）在内积 $\langle f,g\rangle=\int_{-1}^1f(x)g(x)\,dx$ 下求一组标准正交基，写出正交化中间步骤。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>用基 $(1,x,x^2)$ 求三个基像。正交化时 $x$ 与偶函数内积为0，但 $1$ 和 $x^2$ 不正交。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先处理代数基和坐标矩阵，再处理积分内积。两种任务共享同一空间，但“基”不等于“标准正交基”。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）每个多项式唯一写成 $a_0\cdot1+a_1x+a_2x^2$，故基取 $(1,x,x^2)$，维数3。</p><p>（2）$T(1)=1-x^2,T(x)=-1+x,T(x^2)=-x+x^2$，按列排列：</p><div class="math-block">$$M=\begin{bmatrix}1&-1&0\\0&1&-1\\-1&0&1\end{bmatrix}.$$</div><p>（3）三列之和为0，前两列独立，所以秩2。于是</p><div class="math-block">$$R(T)=\operatorname{span}\{1-x^2,-1+x\},\quad \dim R(T)=2.$$</div><p>由 $Ma=0$ 得 $a_0=a_1=a_2$，故 $\ker T=\operatorname{span}\{1+x+x^2\}$，维数1。检查 $T(1+x+x^2)=0$、$2+1=3$。核里的对象是多项式，不能停在坐标列 $(1,1,1)^{\mathsf T}$。</p><p>（4）Gram–Schmidt从 $1,x,x^2$ 开始。$u_1=1$，$\|u_1\|^2=2$。因 $\langle x,1\rangle=0$，$u_2=x$，$\|u_2\|^2=2/3$。最后</p><div class="math-block">$$u_3=x^2-\frac{\langle x^2,1\rangle}{\langle1,1\rangle}\,1-\frac{\langle x^2,x\rangle}{\langle x,x\rangle}\,x=x^2-\frac{2/3}{2}=x^2-\frac13.$$</div><p>计算范数：</p><div class="math-block">$$\|u_3\|^2=\int_{-1}^1(x^2-\tfrac13)^2dx=\frac25-\frac49+\frac29=\frac8{45}.$$</div><p>故可取</p><div class="math-block">$$q_1=\frac1{\sqrt2},\quad q_2=\sqrt{\frac32}\,x,\quad q_3=\sqrt{\frac{45}8}\,(x^2-\tfrac13).$$</div><p>核对 $\langle u_3,1\rangle=2/3-(1/3)2=0$、$\langle u_3,x\rangle=0$，归一化后 $\langle q_i,q_j\rangle=\delta_{ij}$。这就是原卷末问的完整推导；其系数 $\sqrt{45/8}=3\sqrt5/(2\sqrt2)$ 与原答案一致。原卷评分合计20分：第（1）5分、第（2）6分、第（3）4分、第（4）5分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson07-q08">
+      <h3>8. 原卷综合：矩阵本身作向量时如何运算</h3>
+      <p>建议用时：20分钟；本卷15分。</p>
+      <p><strong>2007–2008学年第1学期，2008-01-16，汇编PDF63页，第二题20分，四问完整展示；本复习卷权重15分。</strong>设 $V=\mathbb R^{2\times2}$，使用通常的加法和数乘。（1）求维数和一组基；（2）设 $W$ 为所有实对称矩阵组成的集合，证明 $W$ 是子空间，求其维数和基；（3）在 $W$ 上定义 $\langle X,Y\rangle=\operatorname{tr}(YX)$，求一组标准正交基；（4）定义 $T(X)=X+X^{\mathsf T}$，写出 $T$ 在第（1）问基下的矩阵，求核与值域。</p><p><strong>完成原卷后的延伸（不属于原卷分值）：</strong>求 $T$ 的特征值、特征子空间及一组特征向量基；解释 $T/2$ 为什么是投影。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="先说明对象、基和条件，再写算法、中间式及检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>依次用基 $(E_{11},E_{12},E_{21},E_{22})$。$T$ 的表示矩阵是 $4\times4$，因为输入对象虽是 $2\times2$ 矩阵，空间维数却为4。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>将对称矩阵写成三个参数；基像作列；对称部分和反对称部分给出值域、核及特征方向。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）$V$ 的维数4，基取 $\mathcal E=(E_{11},E_{12},E_{21},E_{22})$，其中 $E_{ij}$ 仅第 $(i,j)$ 元为1。</p><p>（2）零矩阵对称；若 $X,Y$ 对称，则 $(aX+bY)^{\mathsf T}=aX+bY$，故 $W$ 是子空间。任意对称矩阵为 $aE_{11}+b(E_{12}+E_{21})+dE_{22}$，此三向量独立，故维数3。</p><p>（3）在实对称矩阵上 $\operatorname{tr}(YX)=\sum_{i,j}x_{ij}y_{ij}$，是对称双线性型，且 $\operatorname{tr}(X^2)=a^2+2b^2+d^2>0$（$X\ne0$）。三基向量彼此正交，平方范数分别1、2、1，所以标准正交基为</p><div class="math-block">$$E_{11},\quad \frac{E_{12}+E_{21}}{\sqrt2},\quad E_{22}.$$</div><p>（4）$T(E_{11})=2E_{11},T(E_{12})=E_{12}+E_{21},T(E_{21})=E_{12}+E_{21},T(E_{22})=2E_{22}$，故</p><div class="math-block">$$[T]_{\mathcal E}=\begin{bmatrix}2&0&0&0\\0&1&1&0\\0&1&1&0\\0&0&0&2\end{bmatrix}.$$</div><p>$T(X)=0$ 当且仅当 $X^{\mathsf T}=-X$，故 $\ker T=\operatorname{span}\{E_{12}-E_{21}\}$，维数1。$T(X)$ 必对称；反过来任意 $S\in W$ 满足 $T(S/2)=S$，故 $R(T)=W$，维数3，检查 $3+1=4$。</p><p><strong>延伸解答：</strong>$W$ 中向量满足 $T(S)=2S$，反对称子空间满足 $T(K)=0$，因此特征值为2、0，特征子空间分别为 $W$ 和 $\ker T$。特征向量基取 $(E_{11},E_{12}+E_{21},E_{22},E_{12}-E_{21})$，变换在此基下为 $\operatorname{diag}(2,2,2,0)$。任意 $X$ 唯一分解为</p><div class="math-block">$$X=\frac{X+X^{\mathsf T}}2+\frac{X-X^{\mathsf T}}2=S+K.$$</div><p>令 $\Pi=T/2$，则 $\Pi(X)=S$，对 $S$ 不动、对 $K$ 归零，所以 $\Pi^2=\Pi$。若在整个矩阵空间使用 Frobenius 内积 $\langle X,Y\rangle_F=\operatorname{tr}(Y^{\mathsf T}X)$，对称与反对称子空间正交，$\Pi$ 是到 $W$ 的正交投影。不要把原卷仅在 $W$ 上的 $\operatorname{tr}(YX)$ 无条件搬到全空间：对反对称 $K=\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ 有 $\operatorname{tr}(K^2)=-2$，不满足正定性。</p><p>复习卷评分建议：前两问4分，内积/正交基4分，表示矩阵4分，核与值域3分；延伸另作自检。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">九、回忆、纠错与下一步</h2>
+    <div class="callout tip">
+      <p><strong>闭环检查：</strong>合上讲义，独立写出 $T(v)=\eta Ax$、一般换基公式、秩—零度等式、投影公式、可对角化的充要条件，以及不变子空间对应哪一块为0。每个公式都说出对象、基、数域或维数条件。</p>
+    </div>
+    <table>
+      <thead><tr><th>错因</th><th>本卷常见信号</th><th>重做任务</th></tr></thead>
+      <tbody>
+        <tr><td>概念</td><td>把多项式当坐标，把矩阵尺寸当空间维数</td><td>重做第2、8题，标注对象与坐标</td></tr>
+        <tr><td>条件</td><td>漏“铺满”、漏“标准正交”、只看根数</td><td>重做第1、3、5、6题，先补条件再计算</td></tr>
+        <tr><td>算法</td><td>基像作行、先归一化后漏减投影</td><td>重做第7题，写出每一步所用公式</td></tr>
+        <tr><td>计算/表达</td><td>漏参数、少一个核方向、不验维数</td><td>用代回、内积和维数三种检查交叉核对</td></tr>
+      </tbody>
+    </table>
+    <p><strong>课后任务：</strong>记录题号、第一次未提示得分、错误发生的第一步和重做日期；24–48小时后重做两道最薄弱题。分数只作定位：即使总分较高，第2题对象/坐标、第5题重数、第7题正交化若未建立，仍应先补相应基础。讲义制作与课程登记不代表已经掌握，个人进度仅随真实学习反馈更新。</p>
+    <p>Day8将按计划进入第3章3.1–3.2的一元多项式与$\lambda$-矩阵。在第1–2章中相似变换保护同一算子的结构；下一章会研究怎样从多项式矩阵识别这种结构。本日不需要提前使用 Jordan 形或最小多项式。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson06-diagonalization-invariant-orthogonal/lesson06.html">← 第6日：对角化、不变子空间与正交变换</a>
+      <a href="../lesson08-polynomial-lambda-smith/lesson08.html">第8日：多项式、λ-矩阵与相抵标准形 →</a>
+    </nav>
+  </main>
+
+  <script>
+    window.LESSON_META = { lessonId: "lesson07-chapters01-02-review", chapterId: "chapter-02", day: 7 };
+  </script>
+</body>
+</html>

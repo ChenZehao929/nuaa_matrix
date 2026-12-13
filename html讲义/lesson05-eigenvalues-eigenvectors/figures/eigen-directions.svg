@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 345" role="img" aria-labelledby="title desc">
+  <title id="title">特征方向与普通方向的区别</title>
+  <desc id="desc">矩阵diag(2,-1)把e1变成2e1，把e2变成负e2，把(1,1)变成(2,-1)。前两者保留同一条直线，第三个不共线。</desc>
+  <defs>
+    <marker id="blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#2563eb"/></marker>
+    <marker id="green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#166534"/></marker>
+  </defs>
+  <rect width="900" height="345" rx="12" fill="#f8fafc"/>
+  <g fill="white" stroke="#dbe3ef"><rect x="12" y="15" width="280" height="315" rx="10"/><rect x="310" y="15" width="280" height="315" rx="10"/><rect x="608" y="15" width="280" height="315" rx="10"/></g>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" text-anchor="middle" fill="#1f2937" font-size="19">
+    <text x="152" y="48">正倍数：拉长</text><text x="450" y="48">负倍数：反向</text><text x="748" y="48">一般输入：偏离原直线</text>
+    <text x="152" y="275">输入 e₁，输出 2e₁</text><text x="450" y="275">输入 e₂，输出 −e₂</text><text x="748" y="275">(1,1) → (2,−1)</text>
+    <text x="152" y="307" fill="#166534">λ = 2，特征方向</text><text x="450" y="307" fill="#166534">λ = −1，特征方向</text><text x="748" y="307" fill="#92400e">不是特征向量</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.2"><path d="M40 170H260M60 80V230M335 170H560M380 70V235M630 170H860M650 70V235"/></g>
+  <g stroke="#166534" stroke-width="4" marker-end="url(#green)"><path d="M60 170H180"/><path d="M380 170V230"/><path d="M650 170L770 230"/></g>
+  <g stroke="#2563eb" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#blue)"><path d="M60 170H120"/><path d="M380 170V110"/><path d="M650 170L710 110"/></g>
+  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="17"><text x="108" y="150" fill="#2563eb">e₁</text><text x="185" y="157" fill="#166534">2e₁</text><text x="395" y="105" fill="#2563eb">e₂</text><text x="398" y="228" fill="#166534">−e₂</text><text x="710" y="96" fill="#2563eb">输入</text><text x="778" y="230" fill="#166534">输出</text></g>
+  <g fill="#475569"><circle cx="60" cy="170" r="3"/><circle cx="380" cy="170" r="3"/><circle cx="650" cy="170" r="3"/></g>
+</svg>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第8日：多项式、λ-矩阵与相抵标准形</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第3章3.1–3.2 · 第8日</div>
+    <h1>多项式、λ-矩阵与相抵标准形</h1>
+    <p class="subtitle">保留整个特征矩阵，用可撤销的行列变换求 Smith 标准形</p>
+    <ul class="goals">
+      <li>能做多项式带余除法，判断整除，求首一最大公因式与最小公倍式。</li>
+      <li>分清 λ-矩阵的秩、代入某个数后的秩，以及多项式矩阵的可逆性。</li>
+      <li>能判断三类初等变换是否合法，并解释相抵与相似的不同。</li>
+      <li>能逐步化出低阶 Smith 标准形，检查首一、整除链、秩与行列式。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>来源卡片</strong>
+      <ul>
+        <li>戴华《矩阵论》第3章3.1：印刷82–85页 / PDF89–92页。定义3.1.1–3.1.4、定理3.1.1–3.1.2：多项式、带余除法、整除、公因式与公倍式。</li>
+        <li>3.2：印刷85–93页上半部 / PDF92–100页上半部。定义3.2.1–3.2.6、定理3.2.1–3.2.3、引理3.2.1；教材例3.2.2在印刷91页 / PDF98页，例3.2.3在印刷91–93页 / PDF98–100页。已重新核对本章双页码。</li>
+        <li>教师课件《矩阵论3》第1–27张：2–8张多项式，10–15张 λ-矩阵与可逆性，16–22张初等变换与相抵，23–27张 Smith 标准形。课件第26张的矩阵与教材例3.2.2不同，不能混抄。</li>
+        <li>历年题：2007–2008学年第1学期A卷，考试日期2008-01-16，试卷汇编PDF62页第一题；参考答案PDF55页。下文区分原卷小问与自编衔接问，不把答案制定日期当考试日期。</li>
+        <li>本日只讲3.1–3.2；行列式因子及用它们快速求不变因子的方法安排在第9日。知识点PNG未作为定义与证明的替代来源。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、同一个特征多项式，能对应怎样不同的矩阵？</h2>
+    <ol>
+      <li>什么叫 $\lambda I-A$，它与标量 $\det(\lambda I-A)$ 有什么不同？</li>
+      <li>第4日的相似变换为什么写成 $P^{-1}AP$？</li>
+      <li>二阶数字矩阵的行列式为0时，秩可能是多少？</li>
+    </ol>
+    <details>
+      <summary>前置回顾：提示与核对</summary>
+      <p><strong>提示：</strong>先看对象的类型，再看行列式或变换条件。</p>
+      <p><strong>核对：</strong>$\lambda I-A$ 是矩阵，行列式才是一个多项式；相似源于同一线性变换输入输出同步换基，左右矩阵互为逆；行列式0仅表示不满秩，例如 $\operatorname{diag}(1,0)$ 仍非零。今天“恒为零多项式”还要与“只在某个数处等于0”区分开。</p>
+    </details>
+    <div class="intuition-box">
+      <p>第5–7日用 $\det(\lambda I-A)=0$ 找特征值，再解 $(\lambda I-A)x=0$ 数独立特征向量。取 $A_1=0_{2\times2}$ 与 $A_2=\begin{bmatrix}0&-1\\0&0\end{bmatrix}$。两者的特征多项式都是 $\lambda^2$。对特征值0，$A_1x=0$ 有两个自由分量，$A_2x=0$ 却要求 $x_2=0$，只有一个自由分量。这个差别在展开行列式时丢掉了。</p>
+      <p>把 $\lambda$ 留在矩阵里。$A_1$ 的特征矩阵是 $\lambda I_2$，$A_2$ 的是 $H(\lambda)=\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$。$H(\lambda)$ 自带一个常数1，可以用它消去同一行、同一列的其他项，这样的元素叫主元。$\lambda I_2$ 的每个元素都是 $\lambda$ 的倍式。化简这两个矩阵，就会看到同一个乘积 $\lambda^2$ 在对角线上的两种分布。</p>
+    </div>
+    <ul>
+      <li><a href="#polynomials">多项式整除</a>给出消元的商和余式，也给下一讲求子式公因式准备工具。</li>
+      <li><a href="#lambda-matrix">λ-矩阵与秩</a>明确要化简的对象，并确定对角线上有几个非零位置。</li>
+      <li><a href="#inverse">多项式逆</a>给出“可以撤销”的标准，随后把这个标准落实为<a href="#elementary">三类操作与相抵</a>。</li>
+      <li><a href="#smith">Smith 标准形</a>规定化简的终点。跟着<a href="#textbook-example">教材例题</a>完整做一次，再到<a href="#exam-map">原卷</a>判断该用哪一步。</li>
+    </ul>
+
+    <h2 id="polynomials">二、多项式除法怎样用来消元？</h2>
+    <p>看到 $H(\lambda)$ 中的 $\lambda$ 和1，可以直接用1消掉 $\lambda$。如果主元变成 $\lambda+1$，目标项是 $\lambda^2$，就得先判断能消掉多少。为此要先把 $\lambda$ 保留为形式变量，再用带余除法找出商与余式。</p>
+    <div class="callout tip">
+      <p><strong>教材定义3.1.1：</strong>设 $P$ 为数域，$n$为非负整数，系数 $a_i\in P$，则 $f(\lambda)=a_n\lambda^n+\cdots+a_1\lambda+a_0$ 是 $P$ 上一元多项式，全体记为 $P[\lambda]$。当 $a_n\ne0$ 时，次数为$n$，$a_n$为首项系数；首项系数为1称<strong>首一</strong>。零多项式的所有系数为0，教材不定义它的次数。</p>
+    </div>
+    <p><strong>数字例子：</strong>$f(\lambda)=2\lambda^2-2$ 的次数为2，首项系数2，除以常数2后得到首一多项式 $\lambda^2-1$。虽然 $f(1)=0$，$f$ 本身并不是零多项式，因为其 $\lambda^2$ 项系数是2。</p>
+    <p><strong>通俗解释：</strong>把 λ 当作一个留空的位置，先研究整条表达式。只有写成 $f(1)$ 时，才把这个位置填上1。“某一处值为0”和“整条表达式恒为0”是两件事。同一个字母 λ 在特征方程中最终会取特征值，在本日推导中先是形式变量。</p>
+    <div class="callout warn">
+      <p>$P[\lambda]$ 对加、减、乘封闭，却不能像数域那样任意相除。例如 $1/\lambda$ 不在 $P[\lambda]$。非零常数$2$的倒数$1/2$仍是多项式，$\lambda$的倒数不是。这个区别将决定行列变换的合法性。</p>
+    </div>
+
+    <h3 id="division">带余除法：把“除不尽”变成“余下一项次数更低的东西”</h3>
+    <div class="callout tip">
+      <p><strong>定理3.1.1：</strong>对 $f,g\in P[\lambda]$ 且 $g\ne0$，存在唯一的 $q,r\in P[\lambda]$，使</p>
+      <div class="math-block">$$f=qg+r,\qquad r=0\ \text{或}\ \deg r&lt;\deg g.$$</div>
+      <p><strong>定义3.1.2与定理3.1.2：</strong>若存在多项式$h$使$f=hg$，记$g\mid f$，读作“$g$整除$f$”。当$g\ne0$时，这等价于上面的余式$r=0$。</p>
+    </div>
+    <p><strong>数字例子：</strong>用 $g=\lambda^2-1$ 除 $f=\lambda^3-1$。首项相除为$\lambda$，减掉$\lambda g$：</p>
+    <div class="math-block">$$\lambda^3-1-\lambda(\lambda^2-1)=\lambda-1,$$
+      $$\lambda^3-1=\lambda(\lambda^2-1)+(\lambda-1).$$</div>
+    <p>商为$\lambda$，余式为$\lambda-1$，次数1小于2，所以停止；$g$不能整除$f$。反过来，$\lambda^2-1=(\lambda+1)(\lambda-1)$，所以 $\lambda-1\mid\lambda^2-1$。</p>
+    <p><strong>通俗解释：</strong>先消最高次项，再消新的最高次项，直到余下的东西比除式低次。整除符号左边是“拿来除的”，不能把方向写反。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架与决定性一步：</strong>存在性：若$f=0$，取$q=r=0$；以下设$f\ne0$。若$\deg f&lt;\deg g$，取$q=0,r=f$；否则减去首项商乘$g$，最高次项消失，余式若为0便停止，否则次数严格下降，反复进行，有限次结束。这里首项系数能相除，依赖$P$是数域。</p>
+      <p>唯一性：若$f=qg+r=q'g+r'$，则$(q-q')g=r'-r$。若$q\ne q'$，左边次数至少$\deg g$，右边非零时次数小于$\deg g$，矛盾；右边为零时也与非零多项式乘积非零矛盾。因此$q=q'$，进而$r=r'$。余式为零与整除等价，直接由这个表示式及其唯一性得到。</p>
+    </div>
+
+    <h3 id="gcd">怎样提取几项共有的因子？</h3>
+    <p>每做一次带余除法，原来两项的共同因子就转移到了除式和余式上。本节用它找最大公因式。第9日会把“两个多项式”的问题换成“一整组子式”的问题。最小公倍式则回答反向问题：哪一个多项式足以包含每一项所需的因子？</p>
+    <div class="callout tip">
+      <p><strong>定义3.1.3–3.1.4：</strong>以下设$f,g$均非零。最大公因式$d$同时整除$f,g$，并且任意公因式都整除$d$；最小公倍式$l$同时是$f,g$的倍式，并且$l$整除任意公倍式。教材用 $(f,g)$、$[f,g]$ 表示其中首一的代表；$(f,g)=1$时称$f,g$互素。</p>
+    </div>
+    <p><strong>数字例子：</strong>取 $f=(\lambda-1)^2(\lambda+2)$、$g=(\lambda-1)(\lambda+2)^2$，则</p>
+    <div class="math-block">$$d=(f,g)=(\lambda-1)(\lambda+2),$$
+      $$l=[f,g]=(\lambda-1)^2(\lambda+2)^2.$$</div>
+    <p>检查：$f/d=\lambda-1$、$g/d=\lambda+2$，确实都除尽；$l/f=\lambda+2$、$l/g=\lambda-1$，也都在$P[\lambda]$。相同因子的指数，公因式取较小值，公倍式取较大值。$2d$也是一个最大公因式，但教材的记号$(f,g)$选首一的$d$。</p>
+    <p><strong>通俗解释：</strong>“最大”不是比较数值大小，而是尽量保留两者共有的因子；“最小”是刚好容纳两者所需的全部因子。首一只是把非零常数倍的不同写法统一起来。</p>
+    <p><strong>不会分解怎么办？用带余除法：</strong>对$f=\lambda^3-1,g=\lambda^2-1$，上一步余式为$\lambda-1$，再算 $g=(\lambda+1)(\lambda-1)+0$。最后一个非零余式首一化，得到 $(f,g)=\lambda-1$。</p>
+    <div class="proof-box">
+      <p><strong>为什么欧几里得算法有效：</strong>若$f=qg+r$，一个多项式同时整除$f,g$，当且仅当它同时整除$g,r$：正向用$r=f-qg$，反向用$f=qg+r$。因此每次除法都保留同一批公因式。非零余式次数严格下降，最后非零余式整除前面所有式子，而每个公因式也整除它；这正是最大公因式的两个条件。最后除以首项系数即可首一化。</p>
+    </div>
+
+    <h2 id="lambda-matrix">三、怎样判断 λ-矩阵有几个非零位置可留下？</h2>
+    <p>前一节处理的是单个格子里的多项式。现在保留整个矩阵，并用其中的子式定义秩。等到把矩阵化成对角形，秩就会告诉我们应留下几个非零对角元。</p>
+    <div class="callout tip">
+      <p><strong>定义3.2.1：</strong>元素$a_{ij}(\lambda)$均属于$P[\lambda]$的$m\times n$矩阵称为λ-矩阵，也称多项式矩阵，记为$A(\lambda)\in P[\lambda]^{m\times n}$。非零λ-矩阵的次数是所有元素次数的最大值，可写为 $A_k\lambda^k+\cdots+A_0$，其中$A_i$是数字矩阵且$A_k\ne0$。</p>
+    </div>
+    <p><strong>数字例子：</strong></p>
+    <div class="math-block">$$F(\lambda)=\begin{bmatrix}\lambda^2+1&2\lambda\\0&\lambda-3\end{bmatrix}
+      =\begin{bmatrix}1&0\\0&0\end{bmatrix}\lambda^2
+      +\begin{bmatrix}0&2\\0&1\end{bmatrix}\lambda
+      +\begin{bmatrix}1&0\\0&-3\end{bmatrix}.$$</div>
+    <p>它是二阶、二次λ-矩阵；行列式是标量多项式 $(\lambda^2+1)(\lambda-3)$，代入$\lambda=0$才得到数字矩阵$\operatorname{diag}(1,-3)$。</p>
+    <p><strong>通俗解释：</strong>“二阶”说有几行几列，“二次”说元素中最高次幂有多高。系数矩阵$A_2$不要求可逆，只要求不是零矩阵。数字矩阵、λ-矩阵、它的行列式三者不能混称。</p>
+    <p>矩阵加法与乘法仍按通常规则，但元素改用多项式运算。例如 $\begin{bmatrix}1&\lambda\\0&1\end{bmatrix}\begin{bmatrix}1&0\\\lambda&1\end{bmatrix}=\begin{bmatrix}1+\lambda^2&\lambda\\\lambda&1\end{bmatrix}$；矩阵乘法仍须注意次序，并非因为元素可交换，整个矩阵就可交换。</p>
+
+    <h3 id="rank">λ-矩阵的秩，不是随便代一个数再算的秩</h3>
+    <p>先记住<strong>子式</strong>的选法。在矩阵里各选 $k$ 行和 $k$ 列，取交叉位置组成的方阵，再算它的行列式，所得就是一个 $k$ 阶子式。例如一阶子式就是任一个元素。秩只问最高到哪一阶还有非零多项式子式。</p>
+    <div class="callout tip">
+      <p><strong>定义3.2.2：</strong>若存在一个$r$阶子式不是零多项式，而所有$r+1$阶子式（若有）均为零多项式，则$\operatorname{rank}A(\lambda)=r$；零矩阵的秩为0。</p>
+    </div>
+    <p><strong>数字例子：</strong>$H(\lambda)=\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$ 的行列式为$\lambda^2\not\equiv0$，所以λ-矩阵的秩为2；但$H(0)=\begin{bmatrix}0&1\\0&0\end{bmatrix}$秩为1，$H(1)$秩为2。</p>
+    <p><strong>通俗解释：</strong>秩的定义问“这个子式整条表达式是否为零”，特殊代入值可能恰好让非零多项式取0。高阶子式若恒为0，代任何数仍为0，因此代入后的秩不会超过λ-矩阵的秩。计算时应保留λ，先判是否为零多项式。</p>
+    <p><strong>与前几日相接：</strong>任何$n$阶数字矩阵$A$的特征矩阵$\lambda I-A$都有秩$n$，因为 $\det(\lambda I-A)$ 的首项为$\lambda^n$，不是零多项式；即使代入特征值后秩下降，也不矛盾。</p>
+
+    <h2 id="inverse">四、什么时候可以在多项式里撤销一步操作？</h2>
+    <p>如果给某行乘 $\lambda$，撤销它需要乘 $1/\lambda$。这一步虽然能把式子改简单或改复杂，却可能改变后续要比较的因子。用矩阵乘法表示操作时，就要检查负责这一步的矩阵是否有多项式逆。</p>
+    <div class="callout tip">
+      <p><strong>定义3.2.3与定理3.2.1：</strong>对方阵$A(\lambda)$，若存在同阶<strong>多项式矩阵</strong>$B(\lambda)$，使$AB=BA=I$，则称$A$可逆。充要条件是</p>
+      <div class="math-block">$$\det A(\lambda)=c,\qquad c\in P,\quad c\ne0.$$</div>
+      <p>满足该条件的矩阵也常称幺模矩阵；本日用它强调“逆仍为多项式矩阵”。</p>
+    </div>
+    <p><strong>数字正例：</strong>$U=\begin{bmatrix}1&\lambda\\0&1\end{bmatrix}$，$\det U=1$，而 $U^{-1}=\begin{bmatrix}1&-\lambda\\0&1\end{bmatrix}$，直接相乘得$I$。$\operatorname{diag}(2,1)$的行列式2也符合要求，不必非得等于1。</p>
+    <p><strong>数字反例：</strong>$V=\operatorname{diag}(\lambda,1)$ 虽然行列式$\lambda\ne0$，其形式上的逆却含$1/\lambda$，不在$P[\lambda]^{2\times2}$，因此不是教材所说的可逆λ-矩阵。</p>
+    <p><strong>通俗解释：</strong>“行列式不恒为零”只够说明满秩；要在本章允许的运算体系内撤销，不能留下含λ的分母。这比普通数字矩阵的可逆条件严格。</p>
+    <div class="proof-box">
+      <p><strong>必要性：</strong>$AB=I$给出$\det A\det B=1$。两个非零多项式乘积次数等于次数之和，结果为次数0，所以两者都是非零常数。</p>
+      <p><strong>充分性：</strong>若$\det A=c\ne0$为常数，伴随矩阵$\operatorname{adj}A$的元素仍是多项式；$c^{-1}\operatorname{adj}A$也是多项式矩阵，并由伴随恒等式给出左右乘积$I$。这证明的是一般情形，上面的数字例子仅帮助理解。</p>
+    </div>
+    <p>所以$n\ge1$时$\lambda I-A$虽然总是满秩，却不可逆为λ-矩阵：它的行列式次数为$n$，不是常数。若允许有理函数作元素，可以写另一种逆；那是不同的运算范围。</p>
+
+    <h2 id="elementary">五、用哪些行列变换来化简矩阵？</h2>
+    <p>上一节给了可撤销的标准。现在把标准变成消元时能直接用的操作，并给能靠这些操作互相化出的矩阵起名“相抵”。记 $R_i$ 为第 $i$ 行，$C_j$ 为第 $j$ 列。</p>
+    <table>
+      <thead><tr><th>定义3.2.4：允许的操作</th><th>具体数字/多项式</th><th>怎么撤销</th></tr></thead>
+      <tbody>
+        <tr><td>交换两行或两列</td><td>$R_1\leftrightarrow R_2$</td><td>再交换一次</td></tr>
+        <tr><td>一行或一列乘非零常数$k$</td><td>$R_1\leftarrow2R_1$</td><td>乘常数$1/2$</td></tr>
+        <tr><td>一行/列的多项式倍加到另一行/列</td><td>$R_2\leftarrow R_2+(\lambda^2+1)R_1$</td><td>加$-(\lambda^2+1)$倍</td></tr>
+      </tbody>
+    </table>
+    <p><strong>通俗解释：</strong>规则要求每一步都能在多项式里撤销。加上一个多项式倍，反向减掉即可；整行乘$\lambda$，反向却要除以$\lambda$，所以不属于允许的初等变换。整行“除以$\lambda-1$”同样不允许；即使当前每项都能除尽，也不能据此认定为相抵变换。</p>
+    <div class="math-block">$$R_2\leftarrow R_2+\lambda R_1
+      \quad\Longleftrightarrow\quad
+      \begin{bmatrix}1&0\\\lambda&1\end{bmatrix}A,$$
+      $$C_2\leftarrow C_2+\lambda C_1
+      \quad\Longleftrightarrow\quad
+      A\begin{bmatrix}1&\lambda\\0&1\end{bmatrix}.$$</div>
+    <p>例如$A=\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$，第一种得到$\begin{bmatrix}\lambda&1\\\lambda^2&2\lambda\end{bmatrix}$，第二种得到$\begin{bmatrix}\lambda&\lambda^2+1\\0&\lambda\end{bmatrix}$。行变换左乘、列变换右乘，不能把方向颠倒。两个初等矩阵的行列式均为1，逆矩阵只需把$\lambda$改为$-\lambda$。</p>
+
+    <h3 id="equivalence">相抵：允许左右分别作初等变换</h3>
+    <p>有了单步规则，就可以把一串变换当成一个整体。若每一步都合法，算到最后还可以沿原路返回，所以化简后的矩阵可以用来研究原来的矩阵。</p>
+    <div class="callout tip">
+      <p><strong>定义3.2.5与定理3.2.2：</strong>同型λ-矩阵$A,B$若能经过有限次上述初等变换互相化出，称为相抵，记$A\cong B$。等价地，存在若干初等矩阵之积$U,V$使$B=UAV$；$U$是$m$阶，$V$是$n$阶。它们的逆仍为多项式矩阵。</p>
+    </div>
+    <p><strong>数字例子：</strong>$A=\begin{bmatrix}\lambda&1\\0&\lambda\end{bmatrix}$，依次执行</p>
+    <div class="math-block">$$A\xrightarrow{C_1\leftrightarrow C_2}
+      \begin{bmatrix}1&\lambda\\\lambda&0\end{bmatrix}
+      \xrightarrow{R_2-\lambda R_1}
+      \begin{bmatrix}1&\lambda\\0&-\lambda^2\end{bmatrix},$$
+      $$\xrightarrow{C_2-\lambda C_1}
+      \begin{bmatrix}1&0\\0&-\lambda^2\end{bmatrix}
+      \xrightarrow{R_2\mapsto-R_2}
+      \operatorname{diag}(1,\lambda^2).$$</div>
+    <p><strong>通俗解释：</strong>行列可以分别整理，左边和右边没有“必须互为逆”的要求。与相似不同，相抵允许矩形矩阵；即使数字矩阵相抵，也不保证它们特征值相同，例如$I_2$与$\operatorname{diag}(2,1)$相抵却不相似。</p>
+    <table>
+      <thead><tr><th>比较</th><th>相似</th><th>λ-矩阵相抵</th></tr></thead>
+      <tbody>
+        <tr><td>典型表达</td><td>$P^{-1}AP$</td><td>$U(\lambda)A(\lambda)V(\lambda)$，本日$U,V$由初等矩阵组成</td></tr>
+        <tr><td>左右关系</td><td>同步换基，互为逆</td><td>行、列独立操作</td></tr>
+        <tr><td>适用尺寸</td><td>方阵</td><td>同型的方阵或矩形矩阵</td></tr>
+        <tr><td>可立即检查的量</td><td>特征多项式保持相同</td><td>秩保持；方阵行列式只差非零常数倍</td></tr>
+      </tbody>
+    </table>
+    <div class="proof-box">
+      <p><strong>为什么这些检查成立：</strong>初等行列变换后的任意$k$阶子式，都能写成原矩阵$k$阶子式的多项式线性组合，因此秩不增加；对合法逆变换同理，所以秩相等。对方阵，交换使行列式变号、常数倍操作使行列式乘非零常数、加倍不变，所以相抵前后的行列式只差非零常数因子。定理3.2.2由逐步左/右乘对应初等矩阵得到，反过来逐个实施这些变换即可。</p>
+    </div>
+    <p><strong>边界：</strong>同秩不保证相抵，例如教材的 $\begin{bmatrix}\lambda&2\\0&\lambda\end{bmatrix}$ 与 $\begin{bmatrix}\lambda&-2\\\lambda&2\end{bmatrix}$ 都秩2，行列式却分别为$\lambda^2$和$4\lambda$，不是常数倍。甚至“同秩且行列式相同”也不充分，第7题给出更强的反例。</p>
+
+    <h2 id="smith">六、怎样的对角形才算化简完成？</h2>
+    <p>上一节把开头的 $H(\lambda)$ 化成了 $\operatorname{diag}(1,\lambda^2)$。另一个特征矩阵 $\lambda I_2=\operatorname{diag}(\lambda,\lambda)$ 已经是对角形。这两个结果都可以接受，因为它们各自满足下面的条件。本节要说明这些条件是什么，以及一般矩阵怎样达到它们。</p>
+    <div class="callout tip">
+      <p><strong>定理3.2.3与定义3.2.6：</strong>若$A(\lambda)\in P[\lambda]^{m\times n}$，秩为$r$，则它相抵于同尺寸对角形矩阵</p>
+      <div class="math-block">$$S(\lambda)=\operatorname{diag}(d_1,\ldots,d_r,0,\ldots,0),$$
+        $$d_i\ne0,\quad d_i\text{首一},\quad d_i\mid d_{i+1}\quad(1\le i&lt;r).$$</div>
+      <p>称$S$为相抵下的标准形或<strong>Smith标准形</strong>。非零对角元$d_1,\ldots,d_r$称<strong>不变因子</strong>。矩形时“diag”表示只在主对角线放这些元素，其余位置为0，行列数不变。</p>
+    </div>
+    <p><strong>数字例子：</strong>上一节得到$\operatorname{diag}(1,\lambda^2)$，两项首一、$1\mid\lambda^2$、无须补零，确为Smith形。$\begin{bmatrix}1&0&0\\0&\lambda&0\end{bmatrix}$则是$2\times3$、秩2的Smith形。不变因子中的常数1也要保留；尾部零不算不变因子。</p>
+    <p><strong>通俗解释：</strong>普通对角形只说“非对角位置归零”；Smith形还要把因子按“前一个能整除后一个”排列。$\operatorname{diag}(\lambda,\lambda+1)$虽然对角，却不是Smith形，因为$\lambda$不能整除$\lambda+1$。不能把两项排序一下就解决。</p>
+    <p>这里先证明<strong>存在性</strong>，也就是总有一条合法的操作路线能达到这种形状。还剩另一个问题：用不同的主元走到终点，得到的对角元会不会变？第9日将用行列式因子证明结果唯一，再用它区分开头的两个特征矩阵。</p>
+
+    <h3 id="algorithm">用余式降次，逐个固定对角元</h3>
+    <p>这里把第2节的带余除法变成第5节的倍加操作。商告诉我们减去多少倍，余式若为0，当前格就被消掉。余式若非零，它比当前主元次数低，可以换上来继续做。</p>
+    <ol>
+      <li>把一个非零元素移到当前子块左上角，记为 $p$。下面的行列编号从这个子块的左上角开始。</li>
+      <li>对同列元素 $a$ 作 $a=qp+s$，执行 $R_i\leftarrow R_i-qR_1$，同一行则用列变换。若余式 $s\ne0$，把它换到主元位置，主元次数严格下降，继续。</li>
+      <li>若主元能整除本行本列元素，将它们消成0；还要检查剩余子块的每个元素是否都被$p$整除。</li>
+      <li>若剩余子块有元素不被$p$整除，把该列加到第一列，将它送入第一列，再用带余除法降次。不能跳过此检查。</li>
+      <li>当 $p$ 整除整个当前子块时，把主元行除以 $p$ 的非零首项系数，使主元首一。第一轮固定 $d_1$，下一轮只处理右下子块，得到下一个 $d_i$。</li>
+    </ol>
+    <p><strong>一个降次的数字演示：</strong>第一列若为$(\lambda^2,\lambda+1)^{\mathsf T}$，利用</p>
+    <div class="math-block">$$\lambda^2=(\lambda-1)(\lambda+1)+1,$$</div>
+    <p>做$R_1\leftarrow R_1-(\lambda-1)R_2$，新左上角变成1。没有除以$\lambda+1$去乘整行，而是减去一个多项式倍；合法性与降次同时满足。第4题给出整个矩阵的完整计算。</p>
+    <div class="proof-box">
+      <p><strong>引理3.2.1与存在性证明：</strong>若$A=0$，它本身就是标准形；以下设矩阵非零。若$p$不能整除同列/同行某项，带余除法给出次数小于$\deg p$的非零余式，交换后成为新主元。若不整除的$b$在内部，而首行首列已清零，先做$C_1\leftarrow C_1+C_j$，即可把$b$送入第一列，回到上一种情形。每次失败都严格降次，非负整数不能无限下降，最终主元整除全部元素。</p>
+      <p>此时清零首行首列并首一化，得到$\operatorname{diag}(d_1,A_1)$，且$d_1$整除$A_1$的每项。对子块继续初等变换，其每项始终是原项的多项式线性组合，仍被$d_1$整除，故下一非零主元$d_2$满足$d_1\mid d_2$。依次处理，子块尺寸递减；遇零块即停止，得到整除链和尾部零。相抵保持秩，所以非零对角元恰有$r$个。</p>
+    </div>
+
+    <h3 id="textbook-example">标准例题：教材例3.2.2，每一步都写明行还是列</h3>
+    <p>题面：用初等变换将下列λ-矩阵化为Smith标准形，并写出不变因子。来源：印刷91页 / PDF98页。</p>
+    <div class="math-block">$$A(\lambda)=\begin{bmatrix}1-\lambda&\lambda^2&\lambda\\
+      \lambda&\lambda&-\lambda\\\lambda^2+1&\lambda^2&-\lambda^2\end{bmatrix}.$$</div>
+    <p>这题练习在“制造主元、清出一行一列、缩到右下子块”三步之间往返。第一列的 $1-\lambda$ 与 $\lambda$ 相加就能得到1，所以先把最容易用的主元做出来。</p>
+    <div class="math-block">$$R_1\leftarrow R_1+R_2:\quad
+      \begin{bmatrix}1&\lambda^2+\lambda&0\\\lambda&\lambda&-\lambda\\
+      \lambda^2+1&\lambda^2&-\lambda^2\end{bmatrix}.$$</div>
+    <p>消第一列：$R_2\leftarrow R_2-\lambda R_1$，$R_3\leftarrow R_3-(\lambda^2+1)R_1$；再做$C_2\leftarrow C_2-(\lambda^2+\lambda)C_1$，得到</p>
+    <div class="math-block">$$\begin{bmatrix}1&0&0\\
+      0&\lambda-\lambda^3-\lambda^2&-\lambda\\
+      0&-\lambda^4-\lambda^3-\lambda&-\lambda^2\end{bmatrix}.$$</div>
+    <p>右下块都有$\lambda$，第三列更简单：交换$C_2,C_3$，再令$R_2\leftarrow-R_2$：</p>
+    <div class="math-block">$$\begin{bmatrix}1&0&0\\
+      0&\lambda&\lambda^3+\lambda^2-\lambda\\
+      0&-\lambda^2&-\lambda^4-\lambda^3-\lambda\end{bmatrix}.$$</div>
+    <p>做$R_3\leftarrow R_3+\lambda R_2$，最后一项变成$-\lambda^2-\lambda$；做$C_3\leftarrow C_3-(\lambda^2+\lambda-1)C_2$清零第二行第三列；最后令$R_3\leftarrow-R_3$：</p>
+    <div class="math-block">$$A(\lambda)\cong\operatorname{diag}(1,\lambda,\lambda^2+\lambda).$$</div>
+    <p><strong>结果检查：</strong>三项首一且$1\mid\lambda\mid\lambda(\lambda+1)$，所以不变因子为$1,\lambda,\lambda(\lambda+1)$。原矩阵行列式为$-\lambda^2(\lambda+1)$，标准形行列式为$\lambda^2(\lambda+1)$，相差常数$-1$，与交换列、变号操作吻合；二者秩均为3。</p>
+    <p><strong>通俗解释：</strong>第一步取到1，就能合法地清掉它所在行列；下一块不用把$\lambda$除掉，而是把它保留为一个因子。若把第二行直接除以$\lambda$，就会把应当保留的结构抹掉。课件第26张有另一道矩阵题，不能将它的答案$\lambda(\lambda^2+1)$移到本题。</p>
+    <p>回看开头的两个矩阵，化简后分别留下 $(\lambda,\lambda)$ 和 $(1,\lambda^2)$。相同的行列式给出了相同总乘积，而两条链把它分到了不同位置。<a href="../lesson09-determinantal-elementary-divisors/lesson09.html#textbook-example">第9日的教材例3.3.1</a>会重算本节的三阶矩阵，届时可以用子式直接解释为什么第一个位置是1、第二个位置是 $\lambda$。</p>
+
+    <h2 id="exam-map">七、从特征多项式题接到 Smith 计算</h2>
+    <p>先做2008原卷第（1）问，复习如何构造特征矩阵，再在同一个矩阵上做行列化简。到了第9日，这张卷子的第（2）问会要求写出三种因子，可以直接对照这次的对角元。</p>
+    <h3>2008原卷小问与自编衔接：用同一个矩阵看两种任务</h3>
+    <p><strong>原卷题面：</strong>2007–2008学年第1学期A卷，2008-01-16，汇编PDF62页第一题第（1）问：设</p>
+    <div class="math-block">$$A=\begin{bmatrix}1&1&-2\\-2&-2&3\\-1&-1&1\end{bmatrix},$$</div>
+    <p>求$A$的特征多项式和全部特征值。原第一大题20分，该小问按PDF55页评分标准为6分。以下完整解答该小问。</p>
+    <details>
+      <summary>查看原卷题面截图（本小问）</summary>
+      <figure class="figure source">
+        <img src="figures/source/exam-2008-p62-part1-question.png" alt="2008年1月16日矩阵论A卷第一题第1问：给定三阶矩阵，求特征多项式及全部特征值">
+        <figcaption class="caption">原卷汇编PDF62页；20分是整个第一大题分值，第（1）问按PDF55页评分标准为6分。上方已完整转写本小问题面。</figcaption>
+      </figure>
+    </details>
+    <details>
+      <summary>最小提示、思路与完整解答：原卷第（1）问</summary>
+      <p><strong>最小提示：</strong>先写$\lambda I-A$，注意非对角元取负号。</p>
+      <p><strong>思路：</strong>按第一行展开行列式，再合并同类项；不要把原矩阵的对角元当特征值。</p>
+      <div class="math-block">$$M(\lambda)=\lambda I-A=
+        \begin{bmatrix}\lambda-1&-1&2\\2&\lambda+2&-3\\1&1&\lambda-1\end{bmatrix}.$$</div>
+      <p><strong>完整计算：</strong>第一行展开为</p>
+      <div class="math-block">$$\det M=(\lambda-1)[(\lambda+2)(\lambda-1)+3]$$
+        $$\qquad+[2(\lambda-1)+3]+2[2-(\lambda+2)]$$
+        $$=(\lambda-1)(\lambda^2+\lambda+1)+(2\lambda+1)-2\lambda=\lambda^3.$$</div>
+      <p>所以$f_A(\lambda)=\lambda^3$，唯一不同的特征值为0，代数重数3，按重数列出为$0,0,0$。检查$\operatorname{tr}A=0$、$\det A=0$，与特征值的和与积吻合；这些检查本身不足以代替计算。</p>
+    </details>
+    <p><strong>自编衔接附问（不属于原卷第（1）问，也不占其6分）：</strong>不用行列式因子法，仅用本日初等变换求$M(\lambda)$的Smith标准形及不变因子。先独立尝试寻找常数主元。</p>
+    <details>
+      <summary>最小提示、思路与完整解答：相抵标准形附问</summary>
+      <p><strong>最小提示：</strong>第三行第一列已经是1；先交换到左上角。后面的$-2\lambda-1$可用另一个$\lambda$消出常数$-1$。</p>
+      <p><strong>思路：</strong>找1 → 消首行首列 → 右下块制造第二个1 → 清零 → 检查整除链。不得直接把某一行除以$\lambda$。</p>
+      <p>先交换$R_1,R_3$：</p>
+      <div class="math-block">$$\begin{bmatrix}1&1&\lambda-1\\2&\lambda+2&-3\\
+        \lambda-1&-1&2\end{bmatrix}.$$</div>
+      <p>做$R_2\leftarrow R_2-2R_1$、$R_3\leftarrow R_3-(\lambda-1)R_1$，再做$C_2\leftarrow C_2-C_1$、$C_3\leftarrow C_3-(\lambda-1)C_1$：</p>
+      <div class="math-block">$$\begin{bmatrix}1&0&0\\
+        0&\lambda&-2\lambda-1\\0&-\lambda&-\lambda^2+2\lambda+1\end{bmatrix}.$$</div>
+      <p>做$R_3\leftarrow R_3+R_2$，再做$C_3\leftarrow C_3+2C_2$：</p>
+      <div class="math-block">$$\begin{bmatrix}1&0&0\\0&\lambda&-1\\0&0&-\lambda^2\end{bmatrix}.$$</div>
+      <p>交换$C_2,C_3$，令$R_2\leftarrow-R_2$：</p>
+      <div class="math-block">$$\begin{bmatrix}1&0&0\\0&1&-\lambda\\0&-\lambda^2&0\end{bmatrix}.$$</div>
+      <p>最后做$R_3\leftarrow R_3+\lambda^2R_2$、$C_3\leftarrow C_3+\lambda C_2$、$R_3\leftarrow-R_3$，得到</p>
+      <div class="math-block">$$M(\lambda)\cong\operatorname{diag}(1,1,\lambda^3).$$</div>
+      <p>所以不变因子为$1,1,\lambda^3$。三项首一且$1\mid1\mid\lambda^3$；两边行列式都是$\lambda^3$，秩均为3。原卷其余小问涉及三类因子、最小多项式与Jordan形，分别在后续3.3–3.6建立方法，本日的附问已经给出完整题面和解答。</p>
+    </details>
+
+    <table>
+      <thead><tr><th>题目触发词</th><th>本日能做什么</th><th>后续接在哪里</th></tr></thead>
+      <tbody>
+        <tr><td>多项式整除、互素</td><td>带余除法、欧几里得算法、首一化</td><td>第9日对子式求最大公因式</td></tr>
+        <tr><td>λ-矩阵标准形</td><td>三类合法操作，清零、降次、检查整除链</td><td>第9日用行列式因子更快计算</td></tr>
+        <tr><td>数字矩阵的结构</td><td>先构造$\lambda I-A$，不把它当已经代值的矩阵</td><td>第10–12日连接相似条件、Jordan形与最小多项式</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <p><strong>易错点总检：</strong>零多项式无教材定义的次数；“不恒为零”不等于“处处非零”；满秩不等于可逆λ-矩阵；乘非零多项式不属于第二类初等变换；对角形不自动是Smith形；同秩、同行列式都不能代替初等变换证据。</p>
+    </div>
+
+    <h2 id="questions">八、即时练习与课后问答</h2>
+    <p>先做<a href="#question-q04">第4题</a>的第一步。已知矩阵的第一列为 $(\lambda^2,\lambda+1)^{\mathsf T}$，写出能把左上角改成1的一步行变换。随后完成题组，把同一个动作放回整道 Smith 化简题。</p>
+    <details>
+      <summary>核对这一步主元选择</summary>
+      <p>第4题的第一列是 $(\lambda^2,\lambda+1)^{\mathsf T}$。因为 $\lambda^2-(\lambda-1)(\lambda+1)=1$，执行 $R_1\leftarrow R_1-(\lambda-1)R_2$。这是倍加，可以通过加回 $(\lambda-1)R_2$ 撤销。</p>
+    </details>
+    <p>第1–3题检查基础，第4–5题练计算，第6题练证明，第7题练反例，第8题串联特征矩阵与标准形。所有题面直接显示；答案依次提供最小提示、解题思路和完整解答。</p>
+    <section id="question-q01" data-question-id="lesson08-q01">
+      <h3>1. 带余除法与首一最大公因式、最小公倍式</h3>
+      <p>建议用时：12分钟。</p>
+      <p>在 $P[\lambda]$ 中，设 $f(\lambda)=\lambda^3-1$、$g(\lambda)=\lambda^2-1$。求 $g$ 除 $f$ 的商和余式，判断 $g\mid f$ 是否成立，再求首一最大公因式 $(f,g)$ 与首一最小公倍式 $[f,g]$。写出次数检查和结果核对。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先消去 $\lambda^3$，再把余式与 $g$ 继续做带余除法。最大公因式、最小公倍式都要规范为首项系数 $1$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先写出 $f=qg+r$，检查 $\deg r&lt;\deg g$；余式不为零就不能整除。再用 $g$ 除以 $r$，找首一最大公因式。最小公倍式可由 $fg/(f,g)$ 候选，并核查它确为公倍式且整除任一公倍式。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>第一步：长除法。</strong>用首项相除，$\lambda^3/\lambda^2=\lambda$，所以</p>
+<div class="math-block">$$\lambda^3-1-\lambda(\lambda^2-1)=\lambda-1.$$</div>
+<p>因此</p>
+<div class="math-block">$$f(\lambda)=\lambda g(\lambda)+(\lambda-1).$$</div>
+<p>商 $q(\lambda)=\lambda$，余式 $r(\lambda)=\lambda-1$。次数检查：$\deg r=1&lt;2=\deg g$。因为余式不为零，故 $g\nmid f$。回代检查：$\lambda(\lambda^2-1)+(\lambda-1)=\lambda^3-1$。</p>
+<p><strong>第二步：最大公因式。</strong>继续相除：</p>
+<div class="math-block">$$g(\lambda)=(\lambda+1)(\lambda-1)+0.$$</div>
+<p>$\lambda-1$ 同时整除 $f$ 与 $g$；若 $d$ 是二者任一公因式，则 $d\mid(f-\lambda g)=\lambda-1$。这恰好满足最大公因式的两个条件，且 $\lambda-1$ 首一，故</p>
+<div class="math-block">$$\boxed{(f,g)=\lambda-1}.$$</div>
+<p><strong>第三步：最小公倍式。</strong>取</p>
+<div class="math-block">$$L(\lambda)=\frac{f(\lambda)g(\lambda)}{\lambda-1}=(\lambda^3-1)(\lambda+1).$$</div>
+<p>它首一，并且</p>
+<div class="math-block">$$\frac{L}{f}=\lambda+1,\qquad \frac{L}{g}=\lambda^2+\lambda+1,$$</div>
+<p>故为公倍式。为核对“最小”的整除意义，令任一公倍式 $m=fa=gb$。消去非零因子 $\lambda-1$ 后，有</p>
+<div class="math-block">$$ (\lambda^2+\lambda+1)a=(\lambda+1)b. $$</div>
+<p>因为 $\lambda^2+\lambda+1=\lambda(\lambda+1)+1$，上式给出</p>
+<div class="math-block">$$a=(\lambda+1)(b-\lambda a).$$</div>
+<p>所以 $\lambda+1\mid a$，进而 $L=f(\lambda+1)\mid m$。因此</p>
+<div class="math-block">$$\boxed{[f,g]=(\lambda^3-1)(\lambda+1)}.$$</div>
+<p>还可展开为 $\lambda^4+\lambda^3-\lambda-1$，并检查 $\deg(f,g)+\deg[f,g]=1+4=3+2$。这里“最小”指它整除任一公倍式，不能只凭次数较小下结论。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson08-q02">
+      <h3>2. 多项式矩阵的秩与代入后的秩</h3>
+      <p>建议用时：10分钟。</p>
+      <p>设 $A(\lambda)=\begin{pmatrix}\lambda&amp;1\\0&amp;\lambda\end{pmatrix}$。（1）按多项式矩阵的秩定义求 $\operatorname{rank}A(\lambda)$，并求数字矩阵 $A(0)$ 的秩；（2）求它在有理函数中形式上得到的逆，判断它是否在 $P[\lambda]$ 中可逆；（3）对任意 $n\ge1$ 阶数字矩阵 $B$，说明特征矩阵 $\lambda I-B$ 为什么满秩，却在多项式矩阵意义下不可逆。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>“子式不为零”是指它不是零多项式。另一个问题是：逆矩阵的每个元素能否仍是多项式？</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先检查 $\det A(\lambda)$ 是否恒为零，再单独代入 $\lambda=0$。用三角矩阵公式或直接乘法求有理函数逆，并检查元素。最后利用 $\det(\lambda I-B)$ 的最高次项与多项式逆的判据。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>（1）先把 $\lambda$ 当文字。</strong></p>
+<div class="math-block">$$\det A(\lambda)=\lambda^2.$$</div>
+<p>$\lambda^2$ 不是零多项式，所以存在非零二阶子式；矩阵只有二阶，故 $\operatorname{rank}A(\lambda)=2$。代入 $\lambda=0$ 后，</p>
+<div class="math-block">$$A(0)=\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix},\qquad \operatorname{rank}A(0)=1.$$</div>
+<p>二者回答的问题不同：前者问子式是否恒等于零，后者问某个固定数字矩阵的秩。</p>
+<p><strong>（2）在有理函数中计算。</strong>设逆的形式为上三角阵。解 $A(\lambda)X(\lambda)=I$ 得</p>
+<div class="math-block">$$X(\lambda)=\begin{pmatrix}\lambda^{-1}&amp;-\lambda^{-2}\\0&amp;\lambda^{-1}\end{pmatrix}.$$</div>
+<p>例如乘积的右上角为 $\lambda(-\lambda^{-2})+\lambda^{-1}=0$，其余对角元均为 $1$，故 $AX=XA=I$。但 $1/\lambda$ 和 $1/\lambda^2$ 都不是多项式，$X\notin P[\lambda]^{2\times2}$。又因为 $\det A=\lambda^2$ 不是非零常数，由教材定理3.2.1，$A(\lambda)$ 在多项式矩阵意义下不可逆。满秩不保证存在多项式逆。</p>
+<p><strong>（3）一般特征矩阵。</strong>行列式展开中，只有选取每个对角元中的 $\lambda$ 才会出现 $\lambda^n$，其系数为 $1$，所以</p>
+<div class="math-block">$$\det(\lambda I-B)=\lambda^n+\text{次数低于 }n\text{ 的项}.$$</div>
+<p>它是 $n$ 次首一多项式，因而不是零多项式，$\operatorname{rank}(\lambda I-B)=n$；由于 $n\ge1$，它也不是常数，所以 $\lambda I-B$ 没有多项式逆。这个满秩结论没有声称每次把 $\lambda$ 代成数字后都满秩。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson08-q03">
+      <h3>3. 哪些初等变换合法：左乘、右乘与逆</h3>
+      <p>建议用时：12分钟。</p>
+      <p>对至少有两行、两列的 $\lambda$ 矩阵，判断以下操作是否属于教材定义的初等变换，并说明理由：</p><ol><li>$R_1\leftarrow\lambda R_1$；</li><li>$R_2\leftarrow R_2+(\lambda^2+1)R_1$；</li><li>$R_1\leftarrow R_1/(\lambda-1)$；</li><li>$C_1\leftrightarrow C_2$；</li><li>$R_1\leftarrow2R_1$。</li></ol><p>再对二阶矩阵，写出操作（2）、（4）、（5）的初等矩阵及其逆；另外写出 $C_2\leftarrow C_2+(\lambda^2+1)C_1$ 的右乘矩阵，并用一般二阶矩阵验证行、列操作对应的乘法方向。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>单独乘一行只能乘非零常数；把一行加到另一行时，系数可以是任意多项式。行变换左乘，列变换右乘。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>逐项对照三类操作，不以“碰巧算得出”替代合法性判断。取 $p=\lambda^2+1$，分别在单位矩阵上施行相应操作，再把 $p$ 换成 $-p$、把 $2$ 换成 $1/2$ 得到逆。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>合法性：</strong>（1）不合法，$\lambda$ 不是非零常数；逆操作需除以 $\lambda$，不能作为多项式矩阵的初等变换。（2）合法，因为 $\lambda^2+1\in P[\lambda]$，它是把一行的多项式倍加到另一行。（3）不合法，$1/(\lambda-1)$ 不是多项式，也不是非零常数；即使某个具体矩阵这一行恰好每项都能整除 $\lambda-1$，也不能把它当作保持相抵的初等操作。（4）合法，是两列互换。（5）合法，因为 $2\in P$ 是非零常数，逆操作为乘 $1/2$。</p>
+<p><strong>初等矩阵及其逆。</strong>令 $p=\lambda^2+1$。操作（2）为左乘</p>
+<div class="math-block">$$E=\begin{pmatrix}1&amp;0\\p&amp;1\end{pmatrix},\qquad E^{-1}=\begin{pmatrix}1&amp;0\\-p&amp;1\end{pmatrix}.$$</div>
+<p>操作（4）为右乘</p>
+<div class="math-block">$$S=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix},\qquad S^{-1}=S.$$</div>
+<p>操作（5）为左乘</p>
+<div class="math-block">$$D=\begin{pmatrix}2&amp;0\\0&amp;1\end{pmatrix},\qquad D^{-1}=\begin{pmatrix}1/2&amp;0\\0&amp;1\end{pmatrix}.$$</div>
+<p>它们的行列式依次为 $1,-1,2$，都是非零常数。直接相乘可检查 $EE^{-1}=SS^{-1}=DD^{-1}=I$。</p>
+<p><strong>验证乘法方向。</strong>对 $M=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}$，有</p>
+<div class="math-block">$$EM=\begin{pmatrix}a&amp;b\\c+pa&amp;d+pb\end{pmatrix}.$$</div>
+<p>这正是 $R_2\leftarrow R_2+pR_1$。要实现 $C_2\leftarrow C_2+pC_1$，应右乘</p>
+<div class="math-block">$$Q=\begin{pmatrix}1&amp;p\\0&amp;1\end{pmatrix},\qquad Q^{-1}=\begin{pmatrix}1&amp;-p\\0&amp;1\end{pmatrix},$$</div>
+<div class="math-block">$$MQ=\begin{pmatrix}a&amp;b+pa\\c&amp;d+pc\end{pmatrix}.$$</div>
+<p>这里 $E$ 的 $p$ 在 $(2,1)$ 位置，$Q$ 的 $p$ 在 $(1,2)$ 位置。只记“行左列右”还不够，必须检查是哪一行加到哪一行、哪一列加到哪一列。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson08-q04">
+      <h3>4. 用带余除法制造常数主元</h3>
+      <p>建议用时：12分钟。</p>
+      <p>只用合法初等变换，把</p><div class="math-block">$$A(\lambda)=\begin{pmatrix}\lambda^2&amp;0\\\lambda+1&amp;\lambda\end{pmatrix}$$</div><p>化为 Smith 标准形，写出每步行列操作、全部中间矩阵与不变因子，并检查首一性、整除链和行列式。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先做多项式带余除法：$\lambda^2=(\lambda-1)(\lambda+1)+1$。把这个余数 $1$ 放到左上角。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先做 $R_1\leftarrow R_1-(\lambda-1)R_2$ 得到常数主元 $1$。用它消去第一列下方元素，再用列变换消去第一行右侧元素，最后核对 Smith 标准形的三个条件。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>第一步：取余降次。</strong>做 $R_1\leftarrow R_1-(\lambda-1)R_2$。左上角变成 $\lambda^2-(\lambda-1)(\lambda+1)=1$，右上角变成 $-(\lambda-1)\lambda=-\lambda^2+\lambda$，故</p>
+<div class="math-block">$$A\cong\begin{pmatrix}1&amp;-\lambda^2+\lambda\\\lambda+1&amp;\lambda\end{pmatrix}.$$</div>
+<p><strong>第二步：清第一列。</strong>做 $R_2\leftarrow R_2-(\lambda+1)R_1$。右下角为</p>
+<div class="math-block">$$\lambda-(\lambda+1)(-\lambda^2+\lambda)=\lambda^3,$$</div>
+<p>所以</p>
+<div class="math-block">$$A\cong\begin{pmatrix}1&amp;-\lambda^2+\lambda\\0&amp;\lambda^3\end{pmatrix}.$$</div>
+<p><strong>第三步：清第一行。</strong>做 $C_2\leftarrow C_2+(\lambda^2-\lambda)C_1$，得到</p>
+<div class="math-block">$$\boxed{A\cong\operatorname{diag}(1,\lambda^3)}.$$</div>
+<p>以上每一步都是将某一行或列的多项式倍加到另一行或列，没有除以非恒定多项式。两个非零对角元均首一，且 $1\mid\lambda^3$，故已是 Smith 标准形，不变因子为</p>
+<div class="math-block">$$d_1(\lambda)=1,\qquad d_2(\lambda)=\lambda^3.$$</div>
+<p><strong>检查：</strong>原矩阵 $\det A=\lambda^2\cdot\lambda=\lambda^3$；三次倍加都不改变行列式，最终行列式 $1\cdot\lambda^3$ 与原式一致。又因 $\lambda^3$ 不是零多项式，原矩阵与终点的秩均为 $2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson08-q05">
+      <h3>5. 已经对角化为何仍未完成 Smith 化简</h3>
+      <p>建议用时：12分钟。</p>
+      <p>设 $B(\lambda)=\operatorname{diag}(\lambda,\lambda+1)$。说明它为什么还不是 Smith 标准形，并只用合法初等变换求其 Smith 标准形与不变因子。不能只给出对角元的乘积。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>检查 $\lambda\mid(\lambda+1)$ 是否成立。两项之差是 $1$，可先把两行相加，再用列相减制造常数主元。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先在同一行中出现 $\lambda$ 和 $\lambda+1$，相减得到 $1$。把 $1$ 换到左上角，再清掉它所在行列的其他项；最后用乘 $-1$ 调整首项系数。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>先辨认缺失条件。</strong>$\lambda$ 与 $\lambda+1$ 都首一，但 $\lambda\nmid(\lambda+1)$，因为相除的余式为 $1$，所以这个对角阵尚不满足整除链。</p>
+<p>第一步，$R_1\leftarrow R_1+R_2$：</p>
+<div class="math-block">$$B\cong\begin{pmatrix}\lambda&amp;\lambda+1\\0&amp;\lambda+1\end{pmatrix}.$$</div>
+<p>第二步，$C_2\leftarrow C_2-C_1$：</p>
+<div class="math-block">$$B\cong\begin{pmatrix}\lambda&amp;1\\0&amp;\lambda+1\end{pmatrix}.$$</div>
+<p>第三步，$C_1\leftrightarrow C_2$：</p>
+<div class="math-block">$$B\cong\begin{pmatrix}1&amp;\lambda\\\lambda+1&amp;0\end{pmatrix}.$$</div>
+<p>第四步，$R_2\leftarrow R_2-(\lambda+1)R_1$：</p>
+<div class="math-block">$$B\cong\begin{pmatrix}1&amp;\lambda\\0&amp;-\lambda(\lambda+1)\end{pmatrix}.$$</div>
+<p>第五步，$C_2\leftarrow C_2-\lambda C_1$：</p>
+<div class="math-block">$$B\cong\begin{pmatrix}1&amp;0\\0&amp;-\lambda(\lambda+1)\end{pmatrix}.$$</div>
+<p>第六步，$R_2\leftarrow-R_2$，这一步乘的是非零常数 $-1$，得到</p>
+<div class="math-block">$$\boxed{B\cong\operatorname{diag}\bigl(1,\lambda(\lambda+1)\bigr)}.$$</div>
+<p>所以不变因子为 $d_1=1$、$d_2=\lambda(\lambda+1)$。它们首一，且 $1\mid\lambda(\lambda+1)$。行列式检查：一次换列乘 $-1$，最后一次行倍乘又乘 $-1$，总因子为 $1$；最终行列式仍为 $\lambda(\lambda+1)$。本题表明，对角阵仍须检查“首一且依次整除”，不能见到非对角元全为零就停。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson08-q06">
+      <h3>6. 多项式逆的充要条件：一般证明与例子</h3>
+      <p>建议用时：14分钟。</p>
+      <p>设 $P$ 为数域，$A(\lambda)\in P[\lambda]^{n\times n}$，$n\ge1$。证明：</p><div class="math-block">$$A(\lambda)\text{ 在多项式矩阵意义下可逆}\iff\det A(\lambda)\text{ 是非零常数}.$$</div>
+<p>然后求 $U(\lambda)=\begin{pmatrix}1&amp;\lambda\\0&amp;1\end{pmatrix}$ 的多项式逆并核对；再用 $V(\lambda)=\operatorname{diag}(\lambda,1)$ 说明“行列式不是零多项式”为什么不足以保证多项式逆。两个例子不能替代前面的一般证明。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>必要性：对 $AB=I$ 取行列式，并用非零多项式乘积的次数相加。充分性：调用伴随矩阵恒等式，并检查除以的量是不是非零常数。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>把双向命题分开证明。先由多项式逆推出两个行列式的乘积为 $1$；再由常数行列式构造 $A^{-1}=\operatorname{adj}(A)/\det A$，同时检查左右乘积。最后分别验证常数行列式和非恒定行列式两个具体矩阵。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>条件：</strong>$A$ 必须是方阵，元素属于同一数域 $P$ 上的多项式环；“可逆”要求逆矩阵的元素仍是多项式。</p>
+<p><strong>必要性。</strong>若 $A$ 可逆，则存在 $B(\lambda)\in P[\lambda]^{n\times n}$，使 $AB=BA=I$。取行列式得</p>
+<div class="math-block">$$\det A\,\det B=1.$$</div>
+<p>因此两个行列式都不是零多项式。非零多项式乘积的次数等于次数之和，所以</p>
+<div class="math-block">$$\deg(\det A)+\deg(\det B)=\deg1=0.$$</div>
+<p>两个次数都是非负整数，故都为 $0$，从而 $\det A$ 是非零常数。</p>
+<p><strong>充分性。</strong>若 $\det A=c\in P$ 且 $c\ne0$，则伴随矩阵 $\operatorname{adj}(A)$ 的每个元素都是某个代数余子式，因而仍属于 $P[\lambda]$。由于 $1/c\in P$，矩阵</p>
+<div class="math-block">$$B(\lambda)=\frac1c\operatorname{adj}(A(\lambda))$$</div>
+<p>也是多项式矩阵。伴随矩阵恒等式给出</p>
+<div class="math-block">$$AB=BA=\frac1c\det(A)I=I.$$</div>
+<p>因此 $A$ 在多项式矩阵意义下可逆。两方向均已证明。</p>
+<p><strong>具体检验一。</strong>$\det U=1$，取</p>
+<div class="math-block">$$U^{-1}=\begin{pmatrix}1&amp;-\lambda\\0&amp;1\end{pmatrix}.$$</div>
+<p>两种乘积的右上角分别为 $-\lambda+\lambda=0$ 和 $\lambda-\lambda=0$，对角元均为 $1$，故 $UU^{-1}=U^{-1}U=I$。这也说明 $U$ 的元素含 $\lambda$ 不妨碍它有多项式逆。</p>
+<p><strong>具体检验二。</strong>$\det V=\lambda$ 不是零多项式，却不是非零常数。若 $VW=I$，考察 $(1,1)$ 元就要求 $\lambda w_{11}=1$，故 $w_{11}=1/\lambda\notin P[\lambda]$，矛盾。它的有理函数逆为 $\operatorname{diag}(1/\lambda,1)$，但不存在多项式逆。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson08-q07">
+      <h3>7. 同秩、同行列式仍可能不相抵</h3>
+      <p>建议用时：12分钟。</p>
+      <p>设</p><div class="math-block">$$A(\lambda)=\operatorname{diag}(\lambda,\lambda),\qquad B(\lambda)=\operatorname{diag}(1,\lambda^2).$$</div>
+<p>先比较它们的秩和行列式，再判断它们是否相抵。请直接从三种合法初等变换出发，证明“所有元素都能被 $\lambda$ 整除”这一性质在相抵变换下保持，并用它作出结论。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$0$ 也能被 $\lambda$ 整除。逐一检查换行列、乘非零常数、多项式倍加；同时注意每种合法操作都有合法逆操作。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先算行列式，由非零二阶子式得秩。再把“每个元素均属于 $\lambda P[\lambda]$”作为检查属性，说明每一步都保持它；利用逆操作补齐双向保持，最后比较 $A$ 的所有元素和 $B$ 中的 $1$。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>共同的粗略信息：</strong></p>
+<div class="math-block">$$\det A=\lambda^2=\det B.$$</div>
+<p>这个二阶子式不是零多项式，所以二者的秩均为 $2$。但这些信息还不足以决定相抵关系。</p>
+<p><strong>证明整除性质在每一步下保持。</strong>假设矩阵所有元素都能写成 $\lambda$ 乘以某个多项式。分别检查：</p>
+<ol><li>互换两行或两列，只改变元素位置，不改变整除性。</li><li>某行或列乘非零常数 $c$ 时，元素 $\lambda a$ 变成 $\lambda(ca)$，仍能被 $\lambda$ 整除。</li><li>把一行或列的 $p(\lambda)$ 倍加到另一行或列时，受影响的每个元素形如 $\lambda a+p(\lambda)\lambda b=\lambda(a+pb)$，仍能被 $\lambda$ 整除。</li></ol>
+<p>因此经有限次合法初等变换，这一性质一直保持。反过来，换行列的逆仍为互换，乘 $c$ 的逆是乘 $c^{-1}$，加 $p$ 倍的逆是加 $-p$ 倍；它们也都是合法初等变换。因此相抵的两个矩阵中，一个的所有元素都能被 $\lambda$ 整除，当且仅当另一个也有此性质。</p>
+<p><strong>应用到本题。</strong>$A$ 的非零元素为 $\lambda$，零元素也等于 $\lambda\cdot0$，故 $A$ 的每个元素均能被 $\lambda$ 整除。$B$ 的 $(1,1)$ 元为 $1$，不能被 $\lambda$ 整除：若 $1=\lambda h(\lambda)$，非零时右侧次数至少为 $1$，矛盾。因此</p>
+<div class="math-block">$$\boxed{A(\lambda)\not\cong B(\lambda)}.$$</div>
+<p>这个反例同时说明：“秩相同且行列式相同”只是部分信息，不能作为多项式矩阵相抵的充分条件。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson08-q08">
+      <h3>8. 三阶上双对角阵的 Smith 化简</h3>
+      <p>建议用时：16分钟。</p>
+      <p>下面是教材例3.2.3的三阶改编训练。设 $t=\lambda-2$，只用合法初等变换，将</p><div class="math-block">$$T(\lambda)=\begin{pmatrix}t&amp;-1&amp;0\\0&amp;t&amp;-1\\0&amp;0&amp;t\end{pmatrix}$$</div><p>化为 Smith 标准形。每步注明行或列操作并展示中间矩阵，写出不变因子；用原行列式和 $\lambda=2$ 时的数字矩阵检查结果。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="先写条件与算法，再展示关键中间式和结果检查"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先把第一行中的 $-1$ 换到左上角，再乘非零常数 $-1$ 得到主元 $1$。清掉第一行列后，对右下二阶块重复同样做法。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>第一轮取得主元 $1$，剩余块成为 $\begin{pmatrix}t^2&amp;-1\\0&amp;t\end{pmatrix}$；第二轮再取得主元 $1$，最后留下 $t^3$。整个过程只需要交换、乘 $-1$ 和多项式倍加，不需要除以 $t$。</p>
+          <p class="details-label">完整解答</p>
+          <p>全过程把 $t=\lambda-2$ 视为多项式。所有中间式都在 $P[\lambda]$ 内。</p>
+<p><strong>第一轮：得到并清理第一个主元。</strong>先做 $C_1\leftrightarrow C_2$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}-1&amp;t&amp;0\\t&amp;0&amp;-1\\0&amp;0&amp;t\end{pmatrix}.$$</div>
+<p>再做 $R_1\leftarrow-R_1$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;-t&amp;0\\t&amp;0&amp;-1\\0&amp;0&amp;t\end{pmatrix}.$$</div>
+<p>做 $R_2\leftarrow R_2-tR_1$。其中第二行第二元为 $0-t(-t)=t^2$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;-t&amp;0\\0&amp;t^2&amp;-1\\0&amp;0&amp;t\end{pmatrix}.$$</div>
+<p>做 $C_2\leftarrow C_2+tC_1$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;0&amp;0\\0&amp;t^2&amp;-1\\0&amp;0&amp;t\end{pmatrix}.$$</div>
+<p><strong>第二轮：处理右下二阶块。</strong>做 $C_2\leftrightarrow C_3$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;0&amp;0\\0&amp;-1&amp;t^2\\0&amp;t&amp;0\end{pmatrix}.$$</div>
+<p>做 $R_2\leftarrow-R_2$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;-t^2\\0&amp;t&amp;0\end{pmatrix}.$$</div>
+<p>做 $R_3\leftarrow R_3-tR_2$。右下角为 $0-t(-t^2)=t^3$：</p>
+<div class="math-block">$$T\cong\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;-t^2\\0&amp;0&amp;t^3\end{pmatrix}.$$</div>
+<p>最后做 $C_3\leftarrow C_3+t^2C_2$，得到</p>
+<div class="math-block">$$\boxed{T\cong\operatorname{diag}(1,1,t^3)}.$$</div>
+<p>代回 $t=\lambda-2$，三个不变因子为</p>
+<div class="math-block">$$d_1=1,\qquad d_2=1,\qquad d_3=(\lambda-2)^3.$$</div>
+<p>三个非零元都首一，且 $1\mid1\mid(\lambda-2)^3$，故这就是 Smith 标准形。</p>
+<p><strong>检查一：行列式。</strong>原矩阵上三角，$\det T=t^3$。全程两次换列、两次乘 $-1$，它们的行列式因子相乘为 $(-1)^4=1$，其余倍加操作不改变行列式。最终对角元乘积也是 $t^3$。</p>
+<p><strong>检查二：代入 $\lambda=2$。</strong>此时 $t=0$，原矩阵为</p>
+<div class="math-block">$$T(2)=\begin{pmatrix}0&amp;-1&amp;0\\0&amp;0&amp;-1\\0&amp;0&amp;0\end{pmatrix}.$$</div>
+<p>它的第2、3列线性无关，秩为 $2$；终点为 $\operatorname{diag}(1,1,0)$，秩也为 $2$。两边在该点一致。注意这与多项式矩阵 $T(\lambda)$ 的秩为 $3$ 并不冲突：$t^3$ 不是零多项式，只是在 $\lambda=2$ 时取值为零。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">九、主动回忆与课后任务</h2>
+    <p>合上正文，沿着“整除、可逆、合法变换、整除链”讲一遍。卡在哪一步，就回到那一节的数字例子。</p>
+    <ol>
+      <li>不看正文写出带余除法的条件、等式和余式次数限制。</li>
+      <li>用一句话解释“$\det A(\lambda)\not\equiv0$”为什么还不能保证可逆。</li>
+      <li>各写一种合法行变换、合法列变换和非法“除以含λ式子”的操作，并说明能否撤销。</li>
+      <li>为什么对角元全部非零、首一，仍可能不是Smith标准形？</li>
+      <li>为什么只清零主元所在行列还不够，还要检查内部元素能否被主元整除？</li>
+    </ol>
+    <p><strong>核心结论：</strong>本日只需牢牢抓住“逆要留在多项式里”与“余式能使主元降次”。Smith形不是对角阵的随意排序，而是首一、整除链、尾部零三项条件同时满足。</p>
+    <p><strong>课后任务：</strong>先独立完成第1–4题，再完成第5–8题；对照答案时记录第一处选错规则或算错的位置，24–48小时后重做第4、5题。每次用合法性、整除链、秩、行列式四项检查，不用仅对照最终对角元。</p>
+    <p>带着本日教材例题的不变因子 $(1,\lambda,\lambda(\lambda+1))$ 进入第9日。下一讲会从原矩阵的子式算出同一条链，还会把每个位置的多项式按根拆开，并解释这条链为何唯一。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson07-chapters01-02-review/lesson07.html">← 第7日：第1–2章闭环复习</a>
+      <a href="../lesson09-determinantal-elementary-divisors/lesson09.html">第9日 · 行列式因子、不变因子与初等因子 →</a>
+    </nav>
+  </main>
+
+  <script>
+    window.LESSON_META = { lessonId: "lesson08-polynomial-lambda-smith", chapterId: "chapter-03", day: 8 };
+  </script>
+</body>
+</html>

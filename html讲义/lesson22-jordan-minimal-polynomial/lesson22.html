@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 3 章期末复习：三种因子、Jordan 标准形与最小多项式</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 3 章 · 期末专项复习（第 22 单元）</div>
+    <h1>第 3 章期末复习：三种因子、Jordan 标准形与最小多项式</h1>
+    <p class="subtitle">把期末要点翻译成一条主线：从 λI−A 读出三种因子，用它们判相似、定 Jordan 形、求最小多项式</p>
+    <ul class="goals">
+      <li>会求 λ 矩阵的行列式因子、不变因子、初等因子，理解三者的换算关系。</li>
+      <li>掌握数字矩阵相似的充要条件，并能写出“相抵 ⇔ 相似”的证明骨架。</li>
+      <li>会由初等因子写出 Jordan 标准形，知道 Jordan 块由谁唯一决定。</li>
+      <li>会求最小多项式，理解它等于最后一个不变因子、与可对角化的关系。</li>
+      <li>能用 2008 年 A、B 卷真题检验“求因子 → 写 Jordan 形 → 求最小多项式”的完整书写。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 1 页 Ch3 四条（本讲义选题依据）：三种因子、两个标准形、相似于 Jordan 形的可逆矩阵、最小多项式；证明数字矩阵相似的充要条件。</li>
+        <li>教材：戴华《矩阵论》第 3 章 3.1–3.6，印刷第 82–121 页，约对应 PDF 第 89–128 页。关键定位：定义 3.1.1（印刷 82 / PDF 89）、§3.2 Smith 形与定理 3.2.3（印刷 89 / PDF 96）、定义 3.3.1 行列式因子（印刷 93 / PDF 100）、定理 3.3.2–3.3.3（印刷 95 / PDF 102）、定义 3.3.2 初等因子与定理 3.3.5（印刷 97 / PDF 104）、定理 3.3.7–3.3.8（印刷 99–101 / PDF 106–108）、定义 3.4.1 数字矩阵的三种因子与定理 3.4.2–3.4.3 相似充要条件（印刷 104 / PDF 111）、§3.5 定义 3.5.1 与定理 3.5.1 Jordan 形（印刷 104–106 / PDF 111–113）、§3.6 定义 3.6.1–3.6.2 与定理 3.6.2、3.6.4–3.6.6（印刷 111–113 / PDF 118–120）。</li>
+        <li>课件：《矩阵论3》共 57 张。第 20 张讲 λ 矩阵初等变换矩阵及其逆；第 40 张 §3.4 引理（$A\sim B \iff \lambda I-A$ 与 $\lambda I-B$ 相抵）；第 50 张 Jordan 形完整例题（含可逆矩阵 $P$）；第 55 张 §3.6.3 相似矩阵有相同的最小多项式。</li>
+        <li>历年题：试卷汇编 PDF 第 62 页（2008 年 A 卷第 1 题，20 分：特征多项式、三种因子、最小多项式、Jordan 形）、第 67 页（2008 年 B 卷第 1 题，20 分：不变因子、初等因子、最小多项式、Jordan 形与可逆变换矩阵、矩阵序列收敛）、第 55–56 页（对应参考答案）。</li>
+        <li>前置讲义：第 2 讲（线性变换）与第 21 讲（特征值、特征向量）；本讲义按考点重组，不替代教材原文。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这一章其实只做一件事：</strong>任意数字矩阵 $A$ 在相似变换下会“变形”，但有一批量不会变，这就是相似不变量。做法是把 $A$ 装进特征矩阵 $\lambda I-A$ 里，对这个多项式矩阵做初等变换化成 Smith 标准形，从对角线上读出不变因子，再把不变因子拆开得到初等因子。三种因子彼此能互相换算，它们都刻画同一个东西：矩阵相似的类别。初等因子直接告诉你 Jordan 块长什么样，最后一个不变因子就是最小多项式。抓住这条线，本章的考点就串起来了。
+    </div>
+
+    <h2>一、考点地图：Ch3 四条要点具体要做什么</h2>
+
+    <p><strong>要点 1　三种因子。</strong>对 $\lambda I-A$ 求行列式因子 $D_k(\lambda)$（全部 $k$ 阶子式的首一最大公因式）、不变因子 $d_k(\lambda)$、初等因子（不变因子在复域分解所得的一次因式方幂）。三者可以互相换算，要熟练到“给一个求另外两个”。</p>
+
+    <p><strong>要点 2　两个标准形。</strong>指 Smith 标准形（$\lambda$ 矩阵在相抵下的对角形）与 Jordan 标准形（数字矩阵在相似下的块对角形）。前者由不变因子唯一决定，后者由初等因子唯一决定（除去块的排列顺序）。</p>
+
+    <p><strong>要点 3　相似于 Jordan 形的可逆矩阵。</strong>不只是写出 $J$，还要会求可逆矩阵 $P$ 使 $P^{-1}AP=J$，方法是按 Jordan 块找广义特征向量链。</p>
+
+    <p><strong>要点 4　最小多项式与相似判定。</strong>最小多项式 $m(\lambda)$ 是次数最低的首一化零多项式，等于最后一个不变因子 $d_n(\lambda)$；它无重根当且仅当 $A$ 可对角化。数字矩阵相似的充要条件有三套等价说法，证明要用“相似 ⇔ 特征矩阵相抵”这座桥。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>三种因子的换算和相似判定是证明题高频点；Jordan 形与最小多项式是计算题高频点；求可逆矩阵 $P$ 步骤最多、最易在“向量链顺序”上出错。
+    </div>
+
+    <h2>二、核心工具：特征矩阵与它的一族不变量</h2>
+
+    <h3>1. 特征矩阵与 Smith 标准形</h3>
+    <p>称 $\lambda I-A$ 为 $A$ 的特征矩阵，它是元素为 $\lambda$ 的多项式的 $\lambda$ 矩阵。对它做初等变换可以化成对角形</p>
+    $$
+    \operatorname{diag}\big(d_1(\lambda),d_2(\lambda),\dots,d_n(\lambda)\big),
+    $$
+    <p>其中 $d_i(\lambda)\mid d_{i+1}(\lambda)$（首一），这就是 Smith 标准形。教材定理 3.2.3 保证任何 $\lambda$ 矩阵都能化成它，定理 3.3.2 保证它唯一——所以对角元 $d_i$ 是不变量。</p>
+
+    <h3>2. 三种因子的定义与换算</h3>
+    <p><strong>行列式因子</strong>（定义 3.3.1）：设 $\operatorname{rank}(A(\lambda))=r$，$A(\lambda)$ 的全部 $k$ 阶子式的首一最大公因式称为 $k$ 阶行列式因子 $D_k(\lambda)$（$1\le k\le r$）。</p>
+    <p><strong>不变因子</strong>：Smith 标准形的对角元 $d_i(\lambda)$，满足 $d_i\mid d_{i+1}$。</p>
+    <p><strong>初等因子</strong>（定义 3.3.2）：把各不变因子在复数域分解成一次因式方幂 $\prod_i(\lambda-\lambda_i)^{e_{ij}}$，所有指数大于零的因子 $(\lambda-\lambda_i)^{e_{ij}}$ 全体称为初等因子。</p>
+
+    <p>换算关系是本章计算的核心，务必记牢：</p>
+    $$
+    D_k(\lambda)=d_1(\lambda)d_2(\lambda)\cdots d_k(\lambda),\qquad
+    d_k(\lambda)=\frac{D_k(\lambda)}{D_{k-1}(\lambda)}\quad(D_0=1).
+    $$
+    <p>对数字矩阵 $A$，把三种因子定义为其特征矩阵 $\lambda I-A$ 的三种因子（定义 3.4.1）。特别地 $D_n(\lambda)=\det(\lambda I-A)=f(\lambda)$ 就是特征多项式。</p>
+
+    <figure class="figure">
+      <img src="figures/three-factors-flow.svg" alt="三种因子到 Jordan 标准形与最小多项式的关系主线图">
+      <figcaption class="caption">图 1 · 本章主线：特征矩阵 → Smith 形 → 三种因子 → Jordan 形 → 最小多项式。</figcaption>
+    </figure>
+
+    <h3>3. 具体数字例子：从不变因子到初等因子</h3>
+    <p>设 4 阶矩阵 $A$ 的不变因子为 $1,1,(\lambda-2),(\lambda-2)^2(\lambda+1)$。则：</p>
+    <div class="proof-box">
+      <p><strong>核对次数：</strong>各不变因子的次数和为 $0+0+1+3=4$，与矩阵阶数一致——做题时先做这一步，能挡掉一大半“所给数据不自洽”的错误。</p>
+      <p><strong>行列式因子：</strong>$D_1=D_2=1$，$D_3=\lambda-2$，$D_4=(\lambda-2)^3(\lambda+1)=\det(\lambda I-A)$。</p>
+      <p><strong>初等因子：</strong>把非常数的不变因子分解——$(\lambda-2)$ 给出 $(\lambda-2)^1$；$(\lambda-2)^2(\lambda+1)$ 给出 $(\lambda-2)^2$ 与 $(\lambda+1)^1$。故初等因子为 $(\lambda-2),\ (\lambda-2)^2,\ (\lambda+1)$。</p>
+      <p><strong>推回 Jordan 形：</strong>三个初等因子对应三个 Jordan 块：一个 1 阶块 $[2]$、一个 2 阶块 $J_2(2)$、一个 1 阶块 $[-1]$，共 $1+2+1=4$ 阶，与矩阵阶数吻合。注意这里有两块都对应特征值 2，说明同一特征值可以拆成多个 Jordan 块。</p>
+    </div>
+
+    <div class="callout warn">
+      <strong>高频错误：</strong>① 求 $D_k$ 时忘了取“首一”最大公因式；② 把初等因子与不变因子混为一谈——初等因子要拆到一次因式的方幂，可变因子本身可以含多个不同因子；③ 记错换算方向：$D_k$ 是前 $k$ 个不变因子的乘积，不是商。
+    </div>
+
+    <h2>三、考点：数字矩阵相似的充要条件（证明题）</h2>
+
+    <h3>1. 三套等价判据</h3>
+    <p>教材把“$A$ 与 $B$ 相似”的判定拆成三个定理，三者等价，考哪个都能用：</p>
+    <p><strong>定理 3.4.2：</strong>$n$ 阶矩阵 $A$ 与 $B$ 相似的充要条件是它们有相同的行列式因子，或者有相同的不变因子。</p>
+    <p><strong>定理 3.4.3：</strong>$n$ 阶矩阵 $A$ 与 $B$ 相似的充要条件是它们有相同的初等因子。</p>
+    <p><strong>桥梁定理 3.4.1：</strong>$A\sim B$ 当且仅当 $\lambda I-A$ 与 $\lambda I-B$ 相抵。这是全部证明的起点。</p>
+
+    <h3>2. 证明骨架：为什么“相同不变因子”就能判相似</h3>
+    <div class="proof-box">
+      <p><strong>必要性（相似 ⇒ 相同因子）。</strong>若 $B=P^{-1}AP$，则 $\lambda I-B=P^{-1}(\lambda I-A)P$，即两个特征矩阵相抵（$P$ 是常数矩阵，当然是 $\lambda$ 矩阵）。相抵的 $\lambda$ 矩阵有相同的 Smith 标准形，故行列式因子、不变因子、初等因子都相同。</p>
+      <p><strong>充分性（相同因子 ⇒ 相似）。</strong>若 $\lambda I-A$ 与 $\lambda I-B$ 有相同的不变因子，则它们相抵于同一个 Smith 标准形，于是 $\lambda I-A\cong\lambda I-B$，即存在可逆 $\lambda$ 矩阵 $U(\lambda),V(\lambda)$ 使 $U(\lambda)(\lambda I-A)V(\lambda)=\lambda I-B$。教材引理 3.4.1 证明：由这个相抵关系可构造常数可逆矩阵使 $A$ 与 $B$ 相似。</p>
+      <p>初等因子版本（定理 3.4.3）同理：初等因子互相完全确定，不变因子相同 ⇔ 初等因子相同，于是两定理等价。</p>
+    </div>
+
+    <figure class="figure">
+      <img src="figures/source/textbook-p104-pdf111-similarity-criteria.png" alt="教材印刷第104页、PDF第111页：定义3.4.1与定理3.4.2、3.4.3">
+      <figcaption class="caption">来源截图 · 教材印刷第 104 页 / PDF 第 111 页：数字矩阵三种因子的定义与相似的两个充要条件。</figcaption>
+    </figure>
+
+    <h3>3. 通俗解释</h3>
+    <p>相似变换 $P^{-1}AP$ 只是给同一个线性变换换坐标系，内在结构不动。三种因子就是这个“内在结构”的三份档案，只是记录方式不同：行列式因子累加记录，不变因子逐层记录，初等因子拆碎记录。档案相同 ⇒ 是同一个变换 ⇒ 矩阵相似。</p>
+
+    <div class="callout warn">
+      <strong>证明题易失分点：</strong>① 只证了必要性不证充分性；② 忘了说明“常数可逆矩阵也是可逆 $\lambda$ 矩阵”，从而跳步；③ 把“相抵”与“相似”混用——$\lambda$ 矩阵之间叫相抵，数字矩阵之间叫相似，两者由定理 3.4.1 连接。
+    </div>
+
+    <h2>四、考点：Jordan 标准形与可逆矩阵 P</h2>
+
+    <h3>1. 定理 3.5.1</h3>
+    <p>设 $A\in\mathbb C^{n\times n}$，则 $A$ 与一个 Jordan 形矩阵相似，并且 Jordan 形矩阵除去 Jordan 块的排列次序外被 $A$ 唯一确定。算法是：若 $A$ 的初等因子为</p>
+    $$
+    (\lambda-\lambda_1)^{n_1},(\lambda-\lambda_2)^{n_2},\dots,(\lambda-\lambda_s)^{n_s},
+    $$
+    <p>则每个初等因子 $(\lambda-\lambda_i)^{n_i}$ 对应一个 $n_i$ 阶 Jordan 块</p>
+    $$
+    J_i=\begin{pmatrix}
+    \lambda_i&1&&0\\
+    &\lambda_i&\ddots&\\
+    &&\ddots&1\\
+    0&&&\lambda_i
+    \end{pmatrix}_{n_i\times n_i},\qquad
+    J=\operatorname{diag}(J_1,J_2,\dots,J_s).
+    $$
+
+    <h3>2. 具体数字例子：两个初等因子定两个块</h3>
+    <p>若 $A$ 的初等因子为 $(\lambda-3)$ 与 $(\lambda+1)^2$，则 Jordan 形为 $J=\operatorname{diag}\big(3,\ \begin{smallmatrix}-1&1\\0&-1\end{smallmatrix}\big)$，是一个 1 阶块与一个 2 阶块。</p>
+    <div class="proof-box">
+      <p>检验：这个 $J$ 的特征多项式是 $(\lambda-3)(\lambda+1)^2$， Smith 形对角元为 $1,1,(\lambda-3)(\lambda+1)^2$，不变因子最后一个含 $(\lambda-3)$ 与 $(\lambda+1)^2$，拆出的初等因子正是 $(\lambda-3),(\lambda+1)^2$，与原给一致，说明 Jordan 形构造正确。</p>
+    </div>
+
+    <h3>3. 求可逆矩阵 P：广义特征向量链</h3>
+    <p>要写出 $P$ 使 $P^{-1}AP=J$，按 Jordan 块逐个找向量链。对一个 $m$ 阶块 $J_i(\lambda_0)$，找向量组 $\xi_1,\dots,\xi_m$ 满足</p>
+    $$
+    (A-\lambda_0 I)\xi_1=0,\quad
+    (A-\lambda_0 I)\xi_2=\xi_1,\quad\dots,\quad
+    (A-\lambda_0 I)\xi_m=\xi_{m-1}.
+    $$
+    <p>把这些向量按块的顺序排成 $P=(P_1,P_2,\dots,P_s)$，其中 $P_i=(\xi_1^{(i)},\dots,\xi_{n_i}^{(i)})$，就有 $AP=PJ$。注意链的方向：从特征向量 $\xi_1$ 出发逐层往上解，排进 $P$ 时也是这个顺序——这是最容易写反的地方。</p>
+
+    <figure class="figure">
+      <img src="figures/source/textbook-p106-pdf113-jordan-theorem.png" alt="教材印刷第106页、PDF第113页：定理3.5.1 Jordan标准形">
+      <figcaption class="caption">来源截图 · 教材印刷第 106 页 / PDF 第 113 页：定理 3.5.1 与 Jordan 块、Jordan 形的构造。</figcaption>
+    </figure>
+
+    <div class="callout tip">
+      <strong>可对角化的判据：</strong>当全部初等因子都是一次式（即所有 Jordan 块都是 1 阶）时 $A$ 可对角化。等价说法（定理 3.6.6）：$A$ 可对角化当且仅当最小多项式无重根。两个条件都可以用来判定，考场上挑数据好算的那个。
+    </div>
+
+    <h2>五、考点：最小多项式</h2>
+
+    <h3>1. 定义与三条基本性质</h3>
+    <p>定义 3.6.1：若多项式 $\varphi(\lambda)$ 使 $\varphi(A)=0$，称 $\varphi$ 是 $A$ 的化零多项式。定义 3.6.2：所有化零多项式中次数最低且首项系数为 1 的，称为 $A$ 的最小多项式 $m(\lambda)$。</p>
+    <p>定理 3.6.2 给出三条性质：</p>
+    <p><strong>①</strong> $m(\lambda)$ 整除 $A$ 的任一化零多项式，特别地整除特征多项式 $f(\lambda)$；</p>
+    <p><strong>②</strong> $m(\lambda)$ 的零点恰是 $A$ 的特征值（两边互为零点）；</p>
+    <p><strong>③</strong> $m(\lambda)$ 唯一。此外 Cayley–Hamilton 定理（定理 3.6.1）保证 $f(A)=0$，所以最小多项式存在且次数不超过 $n$。</p>
+
+    <h3>2. 两个关键算法</h3>
+    <p><strong>算法一（用不变因子）：</strong>定理 3.6.5，$A$ 的最小多项式等于第 $n$ 个不变因子 $d_n(\lambda)$。</p>
+    <p><strong>算法二（用 Jordan 块）：</strong>定理 3.6.4，$A=\operatorname{diag}(A_1,\dots,A_s)$ 的最小多项式是各块最小多项式的最小公倍数。对 Jordan 形，每个 $n_i$ 阶块的最小多项式为 $(\lambda-\lambda_i)^{n_i}$，故</p>
+    $$
+    m(\lambda)=\operatorname{lcm}\big\{(\lambda-\lambda_1)^{n_1},\dots,(\lambda-\lambda_s)^{n_s}\big\}.
+    $$
+
+    <figure class="figure">
+      <img src="figures/source/textbook-p111-pdf118-minimal-poly.png" alt="教材印刷第111页、PDF第118页：最小多项式定义3.6.1、3.6.2与定理3.6.2">
+      <figcaption class="caption">来源截图 · 教材印刷第 111 页 / PDF 第 118 页：化零多项式、最小多项式定义及其三条性质。</figcaption>
+    </figure>
+
+    <h3>3. 具体数字例子：一致与不一致</h3>
+    <p><strong>例 A：</strong>$A=J=\operatorname{diag}\big(J_2(2),\,[2]\big)$，初等因子 $(\lambda-2)^2,(\lambda-2)$，$d_n=\operatorname{lcm}\{(\lambda-2)^2,(\lambda-2)\}=(\lambda-2)^2$，最小多项式 $(\lambda-2)^2$。特征多项式是 $(\lambda-2)^3$——两者不等，但有相同零点，符合定理 3.6.2 第②条。</p>
+    <p><strong>例 B：</strong>$A=\operatorname{diag}\big([1],[1],[2]\big)$ 可对角化，最小多项式 $(\lambda-1)(\lambda-2)$ 无重根；而 $J_2(1)$ 的最小多项式 $(\lambda-1)^2$ 有重根，不可对角化。这正是定理 3.6.6 的两个方向。</p>
+
+    <div class="callout warn">
+      <strong>易错点：</strong>① 把特征多项式当最小多项式——只在可对角化且特征值互异时才碰巧一致；② 求 lcm 时对不同特征值直接相乘、对相同特征值取最高次幂，规则搞反会错；③ 忘记最小多项式必须首一。
+    </div>
+
+    <h2>六、历年试卷映射</h2>
+
+    <p><strong>2008 年 A 卷第 1 题（试卷汇编 PDF 第 62 页，20 分）。</strong>设 $A=\begin{pmatrix}1&1&-2\\-2&-2&3\\-1&-1&1\end{pmatrix}$，求特征多项式与全部特征值、行列式因子/不变因子/初等因子、最小多项式并算 $A^6+3A-2I$、写出 Jordan 标准形。参考答案（PDF 第 55 页）的链条是：</p>
+    <div class="proof-box">
+      <p>$|\lambda I-A|=\lambda^3$，特征值 $\lambda_1=\lambda_2=\lambda_3=0$；</p>
+      <p>行列式因子 $1,1,\lambda^3$；不变因子 $1,1,\lambda^3$；初等因子 $\lambda^3$；</p>
+      <p>最小多项式 $\lambda^3$，由 $A^2\ne0,\ A^3=0$ 得 $A^6+3A-2I=3A-2I=\begin{pmatrix}1&3&-6\\-6&-8&9\\-3&-3&1\end{pmatrix}$；</p>
+      <p>Jordan 形 $J=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}$（一个 3 阶块，因为初等因子只有 $\lambda^3$）。</p>
+    </div>
+
+    <figure class="figure">
+      <img src="figures/source/exam-2008A-p62-q1-jordan.png" alt="试卷汇编PDF第62页：2008年A卷第1题Jordan标准形题面">
+      <figcaption class="caption">来源截图 · 试卷汇编 PDF 第 62 页：2008 年 A 卷第 1 题，Ch3 四种考点在一题内串联。</figcaption>
+    </figure>
+
+    <p><strong>2008 年 B 卷第 1 题（试卷汇编 PDF 第 67 页，20 分）。</strong>给 $A=\begin{pmatrix}1&2&-2\\1&-4&0\\0&-4&0\end{pmatrix}$，求不变因子、初等因子、最小多项式、Jordan 形与可逆变换矩阵 $P$ 使 $P^{-1}AP=J$，并判断矩阵序列 $\{A^k\}$ 是否收敛。这题比 A 卷多考两点：求 $P$（广义特征向量链）与收敛性（特征值模是否小于 1）。</p>
+
+    <h2>七、核心结论</h2>
+
+    <div class="callout tip">
+      <strong>带走这八条：</strong>
+      <p><strong>①</strong> 特征矩阵 $\lambda I-A$ 的 Smith 标准形对角元就是不变因子 $d_1\mid\cdots\mid d_n$。</p>
+      <p><strong>②</strong> 三种因子换算：$D_k=d_1\cdots d_k$，$d_k=D_k/D_{k-1}$，初等因子 = 不变因子的复分解方幂。</p>
+      <p><strong>③</strong> 数字矩阵的三种因子 = 其特征矩阵的三种因子；$D_n=\det(\lambda I-A)$。</p>
+      <p><strong>④</strong> $A\sim B\iff$ 相同行列式因子 $\iff$ 相同不变因子 $\iff$ 相同初等因子（定理 3.4.2、3.4.3）。</p>
+      <p><strong>⑤</strong> 桥梁：$A\sim B\iff \lambda I-A$ 与 $\lambda I-B$ 相抵（定理 3.4.1）。</p>
+      <p><strong>⑥</strong> 每个初等因子 $(\lambda-\lambda_i)^{n_i}$ 对应一个 $n_i$ 阶 Jordan 块，Jordan 形除去排列次序唯一（定理 3.5.1）。</p>
+      <p><strong>⑦</strong> 最小多项式 $m(\lambda)=d_n(\lambda)=$ 各 Jordan 块最小多项式的最小公倍数；整除特征多项式，零点集 = 特征值集。</p>
+      <p><strong>⑧</strong> $A$ 可对角化 $\iff$ 最小多项式无重根 $\iff$ 所有初等因子一次。</p>
+    </div>
+
+    <h2>八、课后问答</h2>
+    <p>先独立回答，再展开提示与完整答案。第 1–2 题考概念与换算，第 3–4 题考相似判定与 Jordan 形，第 5–6 题考最小多项式与辨析，第 7–8 题考证明与综合。完整底稿见同目录 <code>lesson22-answer.md</code>。</p>
+
+    <details id="question-q01" data-question-id="lesson22-q01">
+      <summary>1. 概念：设 4 阶矩阵 A 的行列式因子为 D₁=1, D₂=1, D₃=(λ−1), D₄=(λ−1)²(λ+1)。求 A 的不变因子与初等因子。</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="4" placeholder="用 d_k 等于 D_k 除以 D_k-1"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>$d_1=1,\ d_2=1,\ d_3=(\lambda-1),\ d_4=(\lambda-1)(\lambda+1)$。初等因子：把非常数不变因子分解，$(\lambda-1)$ 与 $(\lambda-1)(\lambda+1)$ 给出 $(\lambda-1),(\lambda-1),(\lambda+1)$（其中 $(\lambda-1)$ 出现两次）。</p>
+      </div>
+    </details>
+
+    <details id="question-q02" data-question-id="lesson22-q02">
+      <summary>2. 概念：A 的特征多项式 f(λ)=(λ−2)³(λ+1)。有同学说最小多项式一定是 (λ−2)(λ+1)。对吗？说明理由。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="4" placeholder="考虑 Jordan 块阶数对最小多项式的影响"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>不对。最小多项式整除特征多项式，零点集与特征值集相同，但各零点的幂次取决于对应 Jordan 块的最大阶数。若 A 属于特征值 2 的最大 Jordan 块是 2 阶，则最小多项式含 $(\lambda-2)^2$，可能是 $(\lambda-2)^2(\lambda-1)$ 中的 $(\lambda+1)$ 版本 $(\lambda-2)^2(\lambda+1)$；只有全部块为 1 阶（可对角化）时才是 $(\lambda-2)(\lambda+1)$。</p>
+      </div>
+    </details>
+
+    <details id="question-q03" data-question-id="lesson22-q03">
+      <summary>3. 计算：A 的初等因子为 (λ−3), (λ−1)²。写出 A 的 Jordan 标准形与最小多项式，并判断 A 是否可对角化。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="每个初等因子对应一个 Jordan 块"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>$J=\operatorname{diag}\Big(3,\ \begin{pmatrix}1&1\\0&1\end{pmatrix}\Big)$，$m(\lambda)=\operatorname{lcm}\{(\lambda-3),(\lambda-1)^2\}=(\lambda-3)(\lambda-1)^2$。因为有 2 阶 Jordan 块（初等因子 $(\lambda-1)^2$ 非一次），最小多项式有重根，故 A 不可对角化。</p>
+      </div>
+    </details>
+
+    <details id="question-q04" data-question-id="lesson22-q04">
+      <summary>4. 计算：设 3 阶矩阵 A 的不变因子为 1, (λ−2), (λ−2)²。判断 A 与 Jordan 形矩阵 B=diag([2], J₂(2)) 是否相似，写出理由。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="比较初等因子"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>A 的非平凡不变因子 $(\lambda-2)$ 与 $(\lambda-2)^2$ 给出初等因子 $(\lambda-2),(\lambda-2)^2$；B 是块对角，其初等因子由两块给出 $(\lambda-2),(\lambda-2)^2$（定理 3.3.7）。两者初等因子相同，由定理 3.4.3 得 A∼B。</p>
+      </div>
+    </details>
+
+    <details id="question-q05" data-question-id="lesson22-q05">
+      <summary>5. 辨析：判断命题真假——“若 A 与 B 有相同的特征多项式，则 A 与 B 相似。”并举例。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="比较相同特征多项式下的不同 Jordan 形"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>假命题。取 $A=I_2$ 与 $B=\begin{pmatrix}1&1\\0&1\end{pmatrix}$，两者特征多项式都是 $(\lambda-1)^2$，但 A 的初等因子是 $(\lambda-1),(\lambda-1)$（两个 1 阶块，可对角化），B 的初等因子是 $(\lambda-1)^2$（一个 2 阶块）。初等因子不同，由定理 3.4.3 知不相似。特征相同只是相似的必要条件。</p>
+      </div>
+    </details>
+
+    <details id="question-q06" data-question-id="lesson22-q06">
+      <summary>6. 辨析：A 的最小多项式无重根，是否一定有 A 可对角化？若 A 在实数域上讨论呢？</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="复域与实域的差别"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>在复数域上：是。定理 3.6.6 说明可对角化 ⟺ 最小多项式无重根。在实数域上：未必。例如平面 90° 旋转矩阵 $A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$，最小多项式 $\lambda^2+1$ 在实数域不可约、无实重根，但 A 在实数域上不能对角化；只有在复数域上它才相似于 $\operatorname{diag}(i,-i)$。所以定理 3.6.6 默认在复数域讨论。</p>
+      </div>
+    </details>
+
+    <details id="question-q07" data-question-id="lesson22-q07">
+      <summary>7. 证明：证明相似的矩阵有相同的最小多项式（课件 3.6.3）。</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="用 g(P⁻¹AP) 等于 P⁻¹g(A)P"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>设 $B=P^{-1}AP$。对任意多项式 $g$，有 $g(B)=P^{-1}g(A)P$（因为 $B^k=P^{-1}A^kP$，线性组合仍成立）。于是 $g(A)=0\iff g(B)=0$，即 A 与 B 的化零多项式集合完全相同，次数最低首一者也相同，故最小多项式相同。</p>
+      </div>
+    </details>
+
+    <details id="question-q08" data-question-id="lesson22-q08">
+      <summary>8. 综合：设 A 是 2008 A 卷第 1 题的矩阵。求其 Jordan 形与最小多项式，并说明为何 A²≠0 而 A³=0 与 Jordan 块阶数一致。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="从初等因子 λ³ 推出块结构与幂零指数"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>初等因子为 $\lambda^3$，对应唯一 Jordan 块 $J_3(0)$，故 $J=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix}$，最小多项式 $m(\lambda)=\lambda^3$。由 $m(A)=0$ 得 $A^3=0$；而 $m$ 是最低次化零多项式，$\lambda^2$ 不是化零多项式，故 $A^2\ne0$。这与 3 阶 Jordan 块的幂零指数恰为 3 完全一致：块阶数 = 最小多项式中该特征值的幂次。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：三种因子怎么互相换算？相似的三套充要条件是什么？初等因子怎么决定 Jordan 块？最小多项式有哪两种求法？可对角化的两个等价条件是什么？课后独立重做 2008 A 卷第 1 题（试卷汇编 PDF 第 62 页）并对照第 55 页答案；再做 B 卷第 1 题（第 67 页）的 Jordan 形与可逆矩阵 $P$，把向量链的书写顺序核对清楚。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson21-linear-map-eigenvalue-unitary/lesson21.html">← 第21讲 · 线性映射与特征值</a>
+    <a href="../lesson23-schur-normal-matrix-svd/lesson23.html">第23讲 · 四种分解与正规矩阵 →</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson22-jordan-minimal-polynomial", chapterId: "chapter-03" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

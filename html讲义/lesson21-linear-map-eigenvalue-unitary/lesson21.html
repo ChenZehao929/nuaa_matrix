@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 2 章期末复习：线性映射、矩阵表示、特征值与酉变换</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 2 章 · 期末专项复习（第 21 单元）</div>
+    <h1>第 2 章期末复习：线性映射、矩阵表示、特征值与酉变换</h1>
+    <p class="subtitle">把期末要点的四条 Ch2 能力，变成会验证、会算矩阵、会找特征向量、会判酉变换的答题动作</p>
+    <ul class="goals">
+      <li>能按定义验证一个给定映射是否为线性映射，并写出规范的等式链。</li>
+      <li>会求线性映射在指定基下的表示矩阵，会用过渡矩阵完成换基并判断方向。</li>
+      <li>会求线性变换的特征值与特征向量，理解特征向量“非零、成族、随基换算”的三个陷阱。</li>
+      <li>能用四个等价条件判断酉（正交）变换，并说明它与酉（正交）矩阵的关系。</li>
+      <li>能用 2008 年矩阵空间真题检查“求变换矩阵 + 核与值域”的书写是否拿到评分点。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 1 页 Ch2 四条（本讲义的选题依据）。</li>
+        <li>教材：戴华《矩阵论》第 2 章 2.1–2.7，印刷第 45–79 页，约对应 PDF 第 52–86 页。关键定位：定义 2.1.1（印刷 45 / PDF 52）、定理 2.1.5（印刷 49 / PDF 56）、定理 2.1.6–2.1.7（印刷 51–52 / PDF 58–59）、例 2.1.5 求导映射（印刷 53 / PDF 60）、定理 2.1.8 与定义 2.1.2 相抵（印刷 54 / PDF 61）、定义 2.2.1 与定理 2.2.1–2.2.2 值域核及秩–零度（印刷 56 / PDF 63）、§2.3 线性变换与定理 2.3.1（印刷 59 / PDF 66）、§2.4 特征值与特征向量及定理 2.4.1–2.4.2（印刷 63–65 / PDF 70–72）、§2.6 不变子空间与定理 2.6.3–2.6.5（印刷 72–74 / PDF 79–81）、§2.7 定义 2.7.1–2.7.2 与定理 2.7.1–2.7.2（印刷 75–76 / PDF 82–83）。</li>
+        <li>课件：《矩阵论2》共 47 张。第 5 张给出线性映射的四条判定条件；第 25 张给出矩阵表示公式（2.3.2）；第 45 张进入 §2.7，给出酉变换条件 $(A(\alpha),A(\beta))=(\alpha,\beta)$。</li>
+        <li>历年题：试卷汇编 PDF 第 63 页（2008 年 A 卷第 2 题，20 分，含 $T(A)=A+A^{\mathsf T}$ 的变换矩阵、核与值域）、第 55–56 页（参考答案）、第 62 页（2008 年 A 卷第 1 题，特征值 20 分）、第 55 页（答案）。</li>
+        <li>前置讲义：第 1 单元、第 2 单元与第 20 单元；本讲义按考点重组，不替代教材原文。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这份复习讲义怎么读：</strong>Ch2 的四条要点其实是一条主线上的四站。第一站“认映射”：线性就是保持加法和数乘，验证时把 $\alpha,\beta,k,l$ 写成任意量，别拿特例代替证明。第二站“放矩阵”：抽象变换看不见，选定基以后就变成一张数字表，基一换数字表就换，换的规律是 $B=P^{-1}AQ$。第三站“找方向”：特征向量是变换只拉伸不转向的那些方向，务必非零、成族、随基换算。第四站“保长度”：酉变换就是保内积的线性变换，在标准正交基下长成酉矩阵。每站都按“教材标准表述 → 具体数字演示 → 通俗解释 → 一般结论或算法”展开。
+    </div>
+
+    <h2>一、考点地图：四条要点对应的具体动作</h2>
+
+    <p><strong>考点 1　判断给定映射是否为线性映射。</strong>定义 2.1.1 只要求两件事：加法保持、数乘保持。考场上要写成一条等式 $\mathscr A(k\alpha+l\beta)=k\mathscr A(\alpha)+l\mathscr A(\beta)$ 更省事，但必须声明 $\alpha,\beta$ 是定义域中的任意向量、$k,l$ 是数域中的任意数。先检查“映射是否良定、定义域与值域是不是线性空间”，再验证等式。</p>
+
+    <p><strong>考点 2　基下表示矩阵与过渡矩阵。</strong>两件事：一是按 $\mathscr A(\varepsilon_j)$ 在目标基 $\eta$ 下的坐标作列，拼出矩阵；二是换基时搞清 $Q$ 与 $P$ 的方向，套 $B=P^{-1}AQ$。同一空间换一组基时退化为相似 $B=Q^{-1}AQ$。</p>
+
+    <p><strong>考点 3　特征值与特征向量。</strong>特征值是数，特征向量是“非零向量”，两者必须成对报出。计算走 $\det(\lambda I-A)=0$ 求根、解 $(\lambda I-A)x=0$ 求向量。复习要点特别强调“尤其注意特征向量”，就是提醒你别把零向量当成特征向量、别漏掉同一特征值的整族向量、别以为相似矩阵的特征向量不变。</p>
+
+    <p><strong>考点 4　酉（正交）变换。</strong>定义 2.7.2 是“保内积”，定理 2.7.2 给出四个等价条件。证明题常让你在“保范”和“保内积”之间搭桥，复数情形要靠极化恒等式；矩阵判定则看 $A^{\mathsf H}A=AA^{\mathsf H}=I$（复）或 $A^{\mathsf T}A=A^{\mathsf T}A=I$ 的实版本。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>考点 1 最容易“只验一个特例”丢分；考点 2 最容易把 $Q$ 写反；考点 3 的特征向量是命题人最爱设的坑；考点 4 的四个等价条件要能互相推，不能只背定义。
+    </div>
+
+    <h2>二、考点 1：判断给定的映射是否为线性映射</h2>
+
+    <h3>1. 教材标准表述：定义 2.1.1</h3>
+    <p>设 $V_1,V_2$ 是数域 $\mathbb P$ 上的两个线性空间，$\mathscr A$ 是 $V_1$ 到 $V_2$ 的一个映射。如果对 $V_1$ 中任意两个向量 $\alpha,\beta$ 和任意 $k\in\mathbb P$，都有</p>
+    $$
+    \mathscr A(\alpha+\beta)=\mathscr A(\alpha)+\mathscr A(\beta),\qquad
+    \mathscr A(k\alpha)=k\mathscr A(\alpha),
+    $$
+    <p>则称 $\mathscr A$ 是 $V_1$ 到 $V_2$ 的<strong>线性映射</strong>（或线性算子）。教材特别指出：与第一章的同构映射相比，线性映射少了“单射、满射”两条要求，所以范围更广；$V_1$ 到 $V_2$ 的线性映射也叫同态映射。</p>
+
+    <p>教材例 2.1.1–2.1.3 给出三个最基本的例子：零映射 $\mathscr O(\alpha)=0$、恒等映射 $\mathscr I(\alpha)=\alpha$、数乘映射 $k(\alpha)=k\alpha$，它们都是线性映射。你可以把它们当成“永远正确的三种零件”，复杂映射能否线性，先看能不能拆成它们的线性组合。</p>
+
+    <h3>2. 具体数字例子：逐项代入验证</h3>
+    <p>取 $V_1=V_2=\mathbb R^2$，定义 $\mathscr T(x,y)^{\mathsf T}=(2x-y,\ x+3y)^{\mathsf T}$。验证它线性：</p>
+    <div class="proof-box">
+      <p>任取 $\alpha=(x_1,y_1)^{\mathsf T},\ \beta=(x_2,y_2)^{\mathsf T}\in\mathbb R^2$，$k,l\in\mathbb R$，则 $k\alpha+l\beta=(kx_1+lx_2,\ ky_1+ly_2)^{\mathsf T}$。</p>
+      $$
+      \begin{aligned}
+      \mathscr T(k\alpha+l\beta)
+      &=\begin{pmatrix}2(kx_1+lx_2)-(ky_1+ly_2)\\ (kx_1+lx_2)+3(ky_1+ly_2)\end{pmatrix}\\
+      &=k\begin{pmatrix}2x_1-y_1\\ x_1+3y_1\end{pmatrix}
+        +l\begin{pmatrix}2x_2-y_2\\ x_2+3y_2\end{pmatrix}\\
+      &=k\mathscr T(\alpha)+l\mathscr T(\beta).
+      \end{aligned}
+      $$
+      <p>两个条件同时满足，故 $\mathscr T$ 是线性映射。这里 $2$、$-1$、$1$、$3$ 四个系数是任意给定的，验证过程对任何“每个分量都是 $x,y$ 的一次齐次式”的映射都成立。</p>
+    </div>
+
+    <h3>3. 通俗解释：线性到底在说什么</h3>
+    <p>线性就是说“先加再映射”等于“先映射再加”，“先数乘再映射”等于“先映射再数乘”。形象点：映射像一台机器，输入放大 $k$ 倍，输出也恰好放大 $k$ 倍；输入两份相加，输出就是两份输出相加。它不带常数项、不带平方项、不带绝对值——这些都会破坏齐次性或可加性。</p>
+
+    <h3>4. 两个反例：一眼看穿“不线性”</h3>
+    <p><strong>平移不是线性映射。</strong>$\mathscr T(x,y)^{\mathsf T}=(x+1,\ y)^{\mathsf T}$。取 $0=(0,0)^{\mathsf T}$，则 $\mathscr T(0)=(1,0)^{\mathsf T}\ne 0$。任何线性映射都必须把零向量送到零向量，因为 $\mathscr A(0)=\mathscr A(0+0)=\mathscr A(0)+\mathscr A(0)$，两边减去 $\mathscr A(0)$ 即得 $\mathscr A(0)=0$。这一条是快速排除的第一步。</p>
+
+    <p><strong>带平方不是线性映射。</strong>$\mathscr T(x,y)^{\mathsf T}=(x^2,\ y)^{\mathsf T}$。取 $\alpha=(1,0)^{\mathsf T}$，$k=2$，则 $\mathscr T(2\alpha)=(4,0)^{\mathsf T}$，而 $2\mathscr T(\alpha)=(2,0)^{\mathsf T}$，两者不等，数乘保持失败。</p>
+
+    <div class="callout warn">
+      <strong>易错点：</strong>① $\mathscr A(0)=0$ 只是必要条件，不是充分条件——满足它仍可能不线性；② 验证时不能只代入一两组具体向量，必须写成任意 $\alpha,\beta,k,l$ 的等式链；③ 若定义域是复线性空间，数乘 $k$ 要允许取复数，只在实数上验证不够。
+    </div>
+
+    <h3>5. 一般性证明骨架（考场可直接套）</h3>
+    <div class="proof-box">
+      <p><strong>第一步</strong>　声明任取 $\alpha,\beta\in V_1$，$k,l\in\mathbb P$。</p>
+      <p><strong>第二步</strong>　把 $k\alpha+l\beta$ 的坐标或元素写开。</p>
+      <p><strong>第三步</strong>　按映射定义计算 $\mathscr A(k\alpha+l\beta)$，用代数运算整理成 $k\mathscr A(\alpha)+l\mathscr A(\beta)$。</p>
+      <p><strong>第四步</strong>　指出等号对任意 $\alpha,\beta,k,l$ 成立，由定义 2.1.1 得证。</p>
+      <p>若映射由“两个线性映射相加、数乘、复合”构成，可直接引用：$\mathscr A+\mathscr B$、$k\mathscr A$、$\mathscr A\mathscr B$ 仍是线性映射（教材 2.1 节），不必从零验证。</p>
+    </div>
+
+    <h2>三、考点 2：表示矩阵与过渡矩阵</h2>
+
+    <h3>1. 表示矩阵：把抽象变换翻译成数字表</h3>
+    <p>设 $\mathscr A\in\mathscr L(V_1,V_2)$，$\varepsilon_1,\dots,\varepsilon_n$ 是 $V_1$ 的一组基，$\eta_1,\dots,\eta_m$ 是 $V_2$ 的一组基。若</p>
+    $$
+    \mathscr A(\varepsilon_j)=\sum_{i=1}^{m}a_{ij}\eta_i\quad (j=1,\dots,n),
+    $$
+    <p>即 $\mathscr A(\varepsilon_1,\dots,\varepsilon_n)=(\eta_1,\dots,\eta_m)A$，则 $A=(a_{ij})_{m\times n}$ 称为 $\mathscr A$ 在基 $\varepsilon$ 与基 $\eta$ 下的<strong>矩阵</strong>。教材定理 2.1.6 进一步说明：$\mathscr L(V_1,V_2)$ 与 $\mathbb P^{m\times n}$ 同构，所以给定基以后，线性映射与矩阵一一对应。</p>
+
+    <p>教材定理 2.1.7 给出坐标层面的用法：若 $\alpha=\sum_{i=1}^n x_i\varepsilon_i$，$\mathscr A(\alpha)=\sum_{i=1}^m y_i\eta_i$，则</p>
+    $$
+    \begin{pmatrix}y_1\\ \vdots\\ y_m\end{pmatrix}
+    =A\begin{pmatrix}x_1\\ \vdots\\ x_n\end{pmatrix}.
+    $$
+
+    <h3>2. 具体数字例子：求矩阵再换基</h3>
+    <p>在 $\mathbb R^2$ 上取 $\mathscr T(x,y)^{\mathsf T}=(2x+y,\ x-y)^{\mathsf T}$。在标准基 $\varepsilon_1=(1,0)^{\mathsf T},\varepsilon_2=(0,1)^{\mathsf T}$ 下：</p>
+    <div class="proof-box">
+      <p>$\mathscr T(\varepsilon_1)=(2,1)^{\mathsf T}$，$\mathscr T(\varepsilon_2)=(1,-1)^{\mathsf T}$，直接作列得</p>
+      $$
+      A=\begin{pmatrix}2&1\\ 1&-1\end{pmatrix}.
+      $$
+      <p>换一组基 $\varepsilon'_1=(1,1)^{\mathsf T},\varepsilon'_2=(1,-1)^{\mathsf T}$，它是同一空间上的线性变换，基 $\varepsilon\to\varepsilon'$ 的过渡矩阵为</p>
+      $$
+      Q=\begin{pmatrix}1&1\\ 1&-1\end{pmatrix},\qquad
+      Q^{-1}=\begin{pmatrix}\frac12&\frac12\\[2pt] \frac12&-\frac12\end{pmatrix}.
+      $$
+      <p>于是 $B=Q^{-1}AQ$：</p>
+      $$
+      AQ=\begin{pmatrix}2&1\\ 1&-1\end{pmatrix}\begin{pmatrix}1&1\\ 1&-1\end{pmatrix}
+      =\begin{pmatrix}3&1\\ 0&2\end{pmatrix},\qquad
+      B=\begin{pmatrix}\frac12&\frac12\\[2pt] \frac12&-\frac12\end{pmatrix}
+        \begin{pmatrix}3&1\\ 0&2\end{pmatrix}
+      =\begin{pmatrix}\frac32&\frac32\\[2pt] \frac32&-\frac12\end{pmatrix}.
+      $$
+      <p><strong>代回检查：</strong>$\mathscr T(\varepsilon'_1)=\mathscr T(1,1)^{\mathsf T}=(3,0)^{\mathsf T}$。把 $(3,0)^{\mathsf T}$ 用新基表示：$a+b=3,\ a-b=0$，得 $a=b=\frac32$，正是 $B$ 的第一列。第二列同理验证 $\mathscr T(1,-1)^{\mathsf T}=(1,2)^{\mathsf T}=(\frac32,-\frac12)$ 在新基下的坐标。</p>
+    </div>
+
+    <h3>3. 通俗解释：坐标是“说明书”，换基是“换语言”</h3>
+    <p>抽象向量 $\alpha$ 本身不依赖基，但它的坐标依赖基。选基就像选定一门语言，矩阵 $A$ 是这台变换机器在这门语言下的说明书。换一门语言（换基），同一台机器的说明书就要改写，$Q$ 就是“两种语言之间的翻译表”。方向千万不要搞反：基按 $(\varepsilon')=(\varepsilon)Q$ 变，坐标却按 $x=Qx'$ 变——一个正着来，一个倒着来。</p>
+
+    <h3>4. 换基公式：定理 2.1.8</h3>
+    <p>设 $\mathscr A:V_1\to V_2$ 线性，$\varepsilon,\varepsilon'$ 是 $V_1$ 的两组基，由 $\varepsilon$ 到 $\varepsilon'$ 的过渡矩阵为 $Q$；$\eta,\eta'$ 是 $V_2$ 的两组基，由 $\eta$ 到 $\eta'$ 的过渡矩阵为 $P$。$\mathscr A$ 在 $\varepsilon,\eta$ 下矩阵为 $A$，在 $\varepsilon',\eta'$ 下为 $B$，则</p>
+    $$
+    B=P^{-1}AQ.
+    $$
+    <p>教材证明只用四行：由 $\mathscr A(\varepsilon)=(\eta)A$、$\mathscr A(\varepsilon')=(\eta')B$、$(\varepsilon')=(\varepsilon)Q$、$(\eta')=(\eta)P$，得</p>
+    $$
+    \mathscr A(\varepsilon')=\mathscr A(\varepsilon)Q=(\eta)AQ=(\eta')P^{-1}AQ,
+    $$
+    <p>而矩阵由基唯一确定，故 $B=P^{-1}AQ$。特别地，当 $V_1=V_2=V$ 且两组基相同（$P=Q$）时，退化为相似关系 $B=Q^{-1}AQ$。</p>
+
+    <figure class="figure">
+      <img src="figures/basis-change-commutative.svg" alt="线性映射在两组基下的矩阵表示与换基公式 B=P 逆乘 A 乘 Q 的交换图">
+      <figcaption class="caption">图 1 · 上：抽象映射与坐标矩阵的对应（定理 2.1.7）；下：换基时 $Q$ 作用在右侧、$P^{-1}$ 作用在左侧，得到 $B=P^{-1}AQ$（定理 2.1.8）。</figcaption>
+    </figure>
+
+    <figure class="figure">
+      <img src="figures/source/textbook-p54-pdf61-basis-change.png" alt="教材印刷第54页、PDF第61页：定理2.1.8换基公式原文">
+      <figcaption class="caption">来源截图 · 教材印刷第 54 页 / PDF 第 61 页：定理 2.1.8 与定义 2.1.2（相抵）。</figcaption>
+    </figure>
+
+    <div class="callout warn">
+      <strong>两个高频错误：</strong>① 把过渡矩阵的方向写反：记住“基 $\varepsilon'=\varepsilon Q$，坐标 $x=Qx'$”，所以新基下矩阵是 $Q^{-1}AQ$ 而不是 $QAQ^{-1}$；② 把“矩阵表示”和“坐标向量”混为一谈：矩阵 $A$ 的第 $j$ 列是第 $j$ 个基向量像的坐标，不是 $\alpha$ 的坐标。
+    </div>
+
+    <h3>5. 值域、核与秩–零度（常随考点 2 一起考）</h3>
+    <p>教材定义 2.2.1：$R(\mathscr A)=\{\mathscr A(\alpha)\mid \alpha\in V_1\}$ 称为值域，$\operatorname{Ker}(\mathscr A)=\{\alpha\in V_1\mid \mathscr A(\alpha)=0\}$ 称为核，二者分别是 $V_2$、$V_1$ 的子空间。定理 2.2.2 给出三条：$\dim R(\mathscr A)=\operatorname{rank}(A)$，$\dim R(\mathscr A)+\dim\operatorname{Ker}(\mathscr A)=n$（定义域维数），且 $R(\mathscr A)=\operatorname{span}\{\mathscr A(\varepsilon_1),\dots,\mathscr A(\varepsilon_n)\}$。求核就是解齐次方程 $Ax=0$，求值域就是找 $A$ 的列向量组的极大无关组。</p>
+
+    <h2>四、考点 3：特征值与特征向量（尤其注意特征向量）</h2>
+
+    <h3>1. 教材标准表述：从矩阵到线性变换</h3>
+    <p>设 $A\in\mathbb C^{n\times n}$，若存在数 $\lambda$ 与非零向量 $x$ 使 $Ax=\lambda x$，则称 $\lambda$ 是 $A$ 的特征值，$x$ 是 $A$ 属于 $\lambda$ 的特征向量。齐次方程 $(\lambda I-A)x=0$ 有非零解的充要条件是</p>
+    $$
+    \det(\lambda I-A)=0,
+    $$
+    <p>左端称为特征多项式，记为 $\rho(\lambda)$，它的根（按重数计）给出全部 $n$ 个特征值。代数基本定理保证在复数域内恰有 $n$ 个根。教材定理 2.4.1、2.4.2 给出两条核对公式：</p>
+    $$
+    \sum_{i=1}^n\lambda_i=\operatorname{tr}(A),\qquad
+    \prod_{i=1}^n\lambda_i=\det(A).
+    $$
+    <p>对线性变换 $\mathscr A$，若 $\mathscr A(\alpha)=\lambda\alpha$ 且 $\alpha\ne 0$，则称 $\lambda$ 是 $\mathscr A$ 的特征值、$\alpha$ 是特征向量。教材在印刷第 63 页定义特征子空间</p>
+    $$
+    V_\lambda=\{\alpha\mid \mathscr A(\alpha)=\lambda\alpha,\ \alpha\in V\},
+    $$
+    <p>并指出 $\dim V_\lambda$ 就是属于 $\lambda$ 的线性无关特征向量的最大数目，称为特征值 $\lambda$ 的几何重数。</p>
+
+    <h3>2. 具体数字例子：一步求根，一步求向量</h3>
+    <p>取 $A=\begin{pmatrix}1&2\\ 2&1\end{pmatrix}$。</p>
+    <div class="proof-box">
+      <p><strong>求特征值：</strong></p>
+      $$
+      \det(\lambda I-A)=\begin{vmatrix}\lambda-1&-2\\ -2&\lambda-1\end{vmatrix}
+      =(\lambda-1)^2-4=(\lambda-3)(\lambda+1).
+      $$
+      <p>故 $\lambda_1=3,\ \lambda_2=-1$。核对：$\operatorname{tr}(A)=2=3+(-1)$，$\det(A)=1-4=-3=3\times(-1)$。</p>
+      <p><strong>求特征向量：</strong>对 $\lambda_1=3$，解 $(3I-A)x=0$，即 $-2x_1+2x_2=0$，得 $x_1=x_2$，取 $\alpha_1=(1,1)^{\mathsf T}$。</p>
+      <p>对 $\lambda_2=-1$，解 $(-I-A)x=0$，即 $2x_1+2x_2=0$，得 $x_2=-x_1$，取 $\alpha_2=(1,-1)^{\mathsf T}$。</p>
+      <p><strong>代回检查：</strong>$A\alpha_1=(3,3)^{\mathsf T}=3\alpha_1$，$A\alpha_2=(-1,1)^{\mathsf T}=-\alpha_2$，正确。</p>
+    </div>
+
+    <h3>3. 通俗解释：特征向量是“只被拉伸、不被转向”的方向</h3>
+    <p>一般向量经过 $A$ 会被旋转加拉伸，方向变了；特征向量是那些特殊的方向，作用后仍落在原来的直线上，只是长度乘以 $\lambda$（$\lambda$ 为负时反向，为零时被压到原点）。所以求特征向量，本质是找这类“不转弯”的方向；$\lambda$ 就是沿该方向的伸缩倍数。</p>
+
+    <h3>4. “尤其注意特征向量”：四个必考陷阱</h3>
+
+    <p><strong>陷阱一：特征向量不能是零向量。</strong>因为 $A0=\lambda 0$ 对任何 $\lambda$ 都成立，若允许零向量，每个数都成了特征值，定义立刻崩塌。书写时务必带上“$x\ne 0$”或“非零向量”。</p>
+
+    <p><strong>陷阱二：特征向量是一整族，不是唯一一个。</strong>若 $x$ 是属于 $\lambda$ 的特征向量，则任意 $k\ne 0$ 时 $kx$ 仍是属于 $\lambda$ 的特征向量（因为 $A(kx)=kAx=\lambda(kx)$）。所以标准答案写 $k(1,1)^{\mathsf T},k\ne 0$，或用特征子空间 $V_\lambda=\operatorname{span}\{(1,1)^{\mathsf T}\}$ 表示。属于同一特征值的线性无关向量个数最多是几何重数 $\dim V_\lambda$。</p>
+
+    <p><strong>陷阱三：相似矩阵特征值相同，但特征向量要换算。</strong>若 $B=Q^{-1}AQ$ 且 $Ax=\lambda x$，则 $B(Q^{-1}x)=\lambda(Q^{-1}x)$——$A$ 的特征向量 $x$ 对应 $B$ 的特征向量 $Q^{-1}x$，不是 $x$ 本身。教材 §2.4 与 §2.5 反复用到这一点：相似变换只改变基，不改变特征值，却会改变坐标形式下的特征向量。</p>
+
+    <p><strong>陷阱四：抽象变换与矩阵的特征向量分属两个世界。</strong>$\mathscr A$ 的特征向量是 $V$ 中的向量 $\alpha$，矩阵 $A$ 的特征向量是 $\mathbb P^n$ 中的坐标向量 $x$，二者由 $x=[\alpha]_\varepsilon$ 联系。题目问“线性变换的特征向量”时，答案要写成原空间中的向量（如多项式、矩阵），不能只报坐标。</p>
+
+    <div class="callout warn">
+      <strong>还有一个容易忽略的前提：</strong>$n$ 阶实矩阵在实数域内不一定有 $n$ 个特征值（如旋转 $90^\circ$ 的矩阵特征值是 $\pm i$）。教材明确“在复数域内恰有 $n$ 个特征值”。考试若未指定数域，先按复域处理，再说明哪些特征值是实数。
+    </div>
+
+    <h3>5. 2008 年真题中的特征值题</h3>
+    <p>2008 年 A 卷第 1 题（试卷汇编 PDF 第 62 页，20 分）给 $A=\begin{pmatrix}1&1&-2\\ -2&-2&3\\ -1&-1&1\end{pmatrix}$，要求特征多项式、全部特征值、行列式因子、不变因子、初等因子、最小多项式与 Jordan 形。参考答案（PDF 第 55 页）第一步就算出</p>
+    $$
+    |\lambda I-A|=\begin{vmatrix}\lambda-1&-1&2\\ 2&\lambda+2&-3\\ 1&1&\lambda-1\end{vmatrix}=\lambda^3,
+    $$
+    <p>故 $\lambda_1=\lambda_2=\lambda_3=0$。这一题是 Ch2 特征值与 Ch3 Jordan 形的连接点：特征值一起步错，后面全错。凡是重根，都要接着解 $(\lambda I-A)x=0$ 看几何重数，判断能否对角化。</p>
+
+    <h2>五、考点 4：酉（正交）变换</h2>
+
+    <h3>1. 教材标准表述：定义 2.7.1 与 2.7.2</h3>
+    <p>定义 2.7.1：若 $n$ 阶实矩阵满足 $A^{\mathsf T}A=AA^{\mathsf T}=I$，称 $A$ 为<strong>正交矩阵</strong>；若 $n$ 阶复矩阵满足 $A^{\mathsf H}A=AA^{\mathsf H}=I$，称 $A$ 为<strong>酉矩阵</strong>。定理 2.7.1：矩阵是酉（正交）矩阵的充要条件，是它的 $n$ 个列向量构成 $\mathbb C^n$（$\mathbb R^n$）的标准正交向量组。</p>
+
+    <p>定义 2.7.2：设 $\mathscr A$ 是 $n$ 维酉（欧氏）空间 $V$ 上的线性变换，若对任意 $\alpha,\beta\in V$ 都有</p>
+    $$
+    (\mathscr A(\alpha),\mathscr A(\beta))=(\alpha,\beta),
+    $$
+    <p>则称 $\mathscr A$ 是 $V$ 的<strong>酉（正交）变换</strong>。一句话：酉变换就是保持内积不变的线性变换。</p>
+
+    <h3>2. 定理 2.7.2：四个等价条件</h3>
+    <p>设 $\mathscr A$ 是 $n$ 维酉（欧氏）空间 $V$ 上的线性变换，则下列命题等价：</p>
+    <p><strong>（1）</strong>$\mathscr A$ 是酉（正交）变换；</p>
+    <p><strong>（2）</strong>$\|\mathscr A(\alpha)\|=\|\alpha\|,\ \forall\alpha\in V$（保范数）；</p>
+    <p><strong>（3）</strong>若 $\varepsilon_1,\dots,\varepsilon_n$ 是 $V$ 的一组标准正交基，则 $\mathscr A(\varepsilon_1),\dots,\mathscr A(\varepsilon_n)$ 也是标准正交基；</p>
+    <p><strong>（4）</strong>$\mathscr A$ 在 $V$ 的任意一组标准正交基下的矩阵是酉（正交）矩阵。</p>
+
+    <figure class="figure">
+      <img src="figures/source/textbook-p75-pdf82-unitary-def.png" alt="教材印刷第75页、PDF第82页：定义2.7.1、定理2.7.1、定义2.7.2与定理2.7.2原文">
+      <figcaption class="caption">来源截图 · 教材印刷第 75 页 / PDF 第 82 页：酉（正交）矩阵与酉（正交）变换的定义和等价条件。</figcaption>
+    </figure>
+
+    <h3>3. 证明骨架：（2）推出（1）的极化恒等式</h3>
+    <div class="proof-box">
+      <p>已知 $\|\mathscr A(\alpha)\|=\|\alpha\|$，对任意 $\alpha,\beta\in V$，由内积与范数的关系展开：</p>
+      $$
+      (\mathscr A(\alpha+\beta),\mathscr A(\alpha+\beta))=(\alpha+\beta,\alpha+\beta),
+      $$
+      $$
+      (\mathscr A(\alpha+i\beta),\mathscr A(\alpha+i\beta))=(\alpha+i\beta,\alpha+i\beta),\quad i=\sqrt{-1}.
+      $$
+      <p>利用 $\mathscr A$ 的线性性把两式左端展开，第一式给出</p>
+      $$
+      (\mathscr A(\alpha),\mathscr A(\beta))+(\mathscr A(\beta),\mathscr A(\alpha))=(\alpha,\beta)+(\beta,\alpha),
+      $$
+      <p>第二式（复数情形）给出相应的差式，两式相加或相减即得 $(\mathscr A(\alpha),\mathscr A(\beta))=(\alpha,\beta)$。实数情形只用第一式即可，因为实内积对称。这就是教材印刷第 75–76 页定理 2.7.2 的核心证明。</p>
+      <p>（3）与（4）的等价用 $\delta_{ij}=(\mathscr A(\varepsilon_i),\mathscr A(\varepsilon_j))=\sum_{k=1}^n \overline{a_{ki}}a_{kj}$，即 $A^{\mathsf H}A=I$；教材印刷第 76 页给出完整推导。</p>
+    </div>
+
+    <h3>4. 具体数字例子：平面旋转是正交变换</h3>
+    <p>取 $A=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}$。直接计算</p>
+    $$
+    A^{\mathsf T}A=\begin{pmatrix}\cos\theta&\sin\theta\\ -\sin\theta&\cos\theta\end{pmatrix}
+    \begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}
+    =\begin{pmatrix}1&0\\ 0&1\end{pmatrix}.
+    $$
+    <p>所以 $A$ 是正交矩阵，对应的变换是 $\mathbb R^2$ 上的正交变换。通俗解释：旋转不改变任何向量的长度，也不改变两个向量的夹角，自然保持内积。反例 $A=\begin{pmatrix}1&0\\ 0&2\end{pmatrix}$ 虽然可逆，但 $A^{\mathsf T}A=\operatorname{diag}(1,4)\ne I$，它把纵方向拉长两倍，不保内积，不是正交变换。</p>
+
+    <div class="callout tip">
+      <strong>酉（正交）变换的附加性质：</strong>由定义立刻得到它可逆且逆变换仍是酉（正交）变换；行列式的模为 $1$（实情形为 $\pm1$）；特征值都在单位圆上（$|\lambda|=1$，因为 $\|\mathscr A(\alpha)\|=\|\alpha\|$）；保范性还说明 $\|A\|_2=1$。这些性质经常作为判断或反证的工具。
+    </div>
+
+    <h2>六、历年试卷映射</h2>
+
+    <p><strong>2008 年 A 卷第 2 题（试卷汇编 PDF 第 63 页，20 分）。</strong>设 $\mathbb R^{2\times2}$ 是全体 $2\times2$ 实矩阵构成的线性空间，第（4）问给出 $\mathbb R^{2\times2}$ 上的线性变换 $T(A)=A+A^{\mathsf T}$，要求写出 $T$ 在第（1）问所选基下的矩阵，并求核 $\operatorname{Ker}(T)$ 与值域 $R(T)$。</p>
+
+    <figure class="figure">
+      <img src="figures/source/exam-2008-p63-linear-transform.png" alt="试卷汇编PDF第63页：2008年A卷第2题，含线性变换T(A)=A+A转置的题面">
+      <figcaption class="caption">来源截图 · 试卷汇编 PDF 第 63 页：2008 年 A 卷第 2 题题面，第（4）问是 Ch2 线性变换的标准综合题。</figcaption>
+    </figure>
+
+    <p><strong>标准答案（PDF 第 56 页）的三步：</strong>取基 $E_{11},E_{12},E_{21},E_{22}$，由 $T(E_{11})=2E_{11}$、$T(E_{12})=E_{12}+E_{21}$、$T(E_{21})=E_{12}+E_{21}$、$T(E_{22})=2E_{22}$ 得</p>
+    $$
+    [T]_{\varepsilon}=\begin{pmatrix}2&0&0&0\\ 0&1&1&0\\ 0&1&1&0\\ 0&0&0&2\end{pmatrix},
+    $$
+    <p>核由 $A+A^{\mathsf T}=0$ 得反对称矩阵 $\operatorname{Ker}(T)=\left\{\begin{pmatrix}0&k\\ -k&0\end{pmatrix}\Bigm| k\in\mathbb R\right\}$；值域由 $A+A^{\mathsf T}$ 必对称且对称矩阵都能写成 $B+B^{\mathsf T}$ 的一半，得 $R(T)=\operatorname{span}\{A_1,A_2,A_3\}=W$（全体对称矩阵，维数 3）。这题同时考查考点 1（验证 $T$ 线性）、考点 2（求变换矩阵）和值域核，5 分一问，是按评分点书写的最佳范本。</p>
+
+    <p><strong>2008 年 A 卷第 1 题（PDF 第 62 页，20 分）</strong>考特征值起步（详见第四节的 5），后续接 Ch3 的 Jordan 形。两题合起来说明：Ch2 在试卷里很少单独出小题，而是作为 20 分综合题的第一、二步出现。</p>
+
+    <h2>七、核心结论</h2>
+
+    <div class="callout tip">
+      <strong>带走这八条：</strong>
+      <p><strong>①</strong> 线性映射 = 保持加法与数乘，且 $\mathscr A(0)=0$，验证要写任意 $\alpha,\beta,k,l$。</p>
+      <p><strong>②</strong> 矩阵 $A$ 的第 $j$ 列 = $\mathscr A(\varepsilon_j)$ 在目标基 $\eta$ 下的坐标。</p>
+      <p><strong>③</strong> 坐标公式 $[\mathscr A(\alpha)]_\eta=A[\alpha]_\varepsilon$（定理 2.1.7）。</p>
+      <p><strong>④</strong> 换基公式 $B=P^{-1}AQ$；同空间换基退化为相似 $B=Q^{-1}AQ$。</p>
+      <p><strong>⑤</strong> 基变换与坐标变换方向相反：$(\varepsilon')=(\varepsilon)Q$ 对应 $x=Qx'$。</p>
+      <p><strong>⑥</strong> 特征值满足 $\det(\lambda I-A)=0$、$\sum\lambda_i=\operatorname{tr}(A)$、$\prod\lambda_i=\det(A)$。</p>
+      <p><strong>⑦</strong> 特征向量非零、成族（$k\ne0$ 倍）、相似后变为 $Q^{-1}x$、抽象向量与坐标向量要区分。</p>
+      <p><strong>⑧</strong> 酉变换四个等价条件：保内积、保范、标准正交基的像仍是标准正交基、标准正交基下矩阵是酉矩阵。</p>
+    </div>
+
+    <h2>八、课后问答</h2>
+    <p>先独立回答，再展开提示与完整答案。第 1–2 题考概念与证明，第 3–4 题考计算，第 5–6 题考辨析，第 7–8 题考证明与综合。完整底稿见同目录 <code>lesson21-answer.md</code>。</p>
+
+    <details id="question-q01" data-question-id="lesson21-q01">
+      <summary>1. 概念：判断 $\mathscr T(x,y)^{\mathsf T}=(x+y,\ xy)^{\mathsf T}$ 是否为 $\mathbb R^2$ 上的线性变换，并说明理由。</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="4" placeholder="先查零向量，再查加法与数乘"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>不是线性变换。取 $\alpha=(1,0)^{\mathsf T},\beta=(0,1)^{\mathsf T}$，则 $\mathscr T(\alpha+\beta)=\mathscr T(1,1)^{\mathsf T}=(2,1)^{\mathsf T}$，而 $\mathscr T(\alpha)+\mathscr T(\beta)=(1,0)^{\mathsf T}+(0,1)^{\mathsf T}=(1,1)^{\mathsf T}$，加法不保持。也可看第二个分量 $xy$ 不是 $x,y$ 的一次齐次式。</p>
+      </div>
+    </details>
+
+    <details id="question-q02" data-question-id="lesson21-q02">
+      <summary>2. 证明：设 $\mathscr A$ 是线性空间 $V$ 到 $V'$ 的映射。证明 $\mathscr A$ 线性当且仅当对任意 $\alpha,\beta\in V$ 与 $k,l\in\mathbb P$ 有 $\mathscr A(k\alpha+l\beta)=k\mathscr A(\alpha)+l\mathscr A(\beta)$。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="分别证必要性充分性，注意取特殊值"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>必要性：由加法与数乘保持，$\mathscr A(k\alpha+l\beta)=\mathscr A(k\alpha)+\mathscr A(l\beta)=k\mathscr A(\alpha)+l\mathscr A(\beta)$。充分性：取 $k=l=1$ 得加法保持；取 $l=0$ 得 $\mathscr A(k\alpha)=k\mathscr A(\alpha)$。两条件齐备，故 $\mathscr A$ 线性。</p>
+      </div>
+    </details>
+
+    <details id="question-q03" data-question-id="lesson21-q03">
+      <summary>3. 计算：在 $\mathbb R^3$ 上定义 $\mathscr T(x,y,z)^{\mathsf T}=(x+y,\ y+z,\ x+z)^{\mathsf T}$。求 $\mathscr T$ 在标准基 $\varepsilon_1,\varepsilon_2,\varepsilon_3$ 下的矩阵 $A$，并验证 $\operatorname{tr}(A)$ 与 $\mathscr T(\varepsilon_1+\varepsilon_2+\varepsilon_3)$ 是否一致。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="逐列计算基向量的像"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>$\mathscr T(\varepsilon_1)=(1,0,1)^{\mathsf T},\ \mathscr T(\varepsilon_2)=(1,1,0)^{\mathsf T},\ \mathscr T(\varepsilon_3)=(0,1,1)^{\mathsf T}$，故 $A=\begin{pmatrix}1&1&0\\ 0&1&1\\ 1&0&1\end{pmatrix}$，$\operatorname{tr}(A)=3$。而 $\varepsilon_1+\varepsilon_2+\varepsilon_3=(1,1,1)^{\mathsf T}$，$\mathscr T(1,1,1)^{\mathsf T}=(2,2,2)^{\mathsf T}$，正好等于 $A(1,1,1)^{\mathsf T}=(2,2,2)^{\mathsf T}$，坐标公式成立（注意这里验证的是 $A[\alpha]_\varepsilon=[\mathscr T\alpha]_\varepsilon$，与迹无关）。</p>
+      </div>
+    </details>
+
+    <details id="question-q04" data-question-id="lesson21-q04">
+      <summary>4. 计算：设 $A=\begin{pmatrix}2&1\\ 1&-1\end{pmatrix}$，$Q=\begin{pmatrix}1&1\\ 1&-1\end{pmatrix}$。求 $B=Q^{-1}AQ$，并说明 $B$ 与 $A$ 的关系。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="先求Q逆，再按左逆右Q相乘"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>$Q^{-1}=\frac12\begin{pmatrix}1&1\\ 1&-1\end{pmatrix}$，$AQ=\begin{pmatrix}3&1\\ 0&2\end{pmatrix}$，$B=\begin{pmatrix}\frac32&\frac32\\[2pt] \frac32&-\frac12\end{pmatrix}$。$B$ 与 $A$ 相似（$B=Q^{-1}AQ$），故特征值相同。核对：$\operatorname{tr}(A)=1=\operatorname{tr}(B)$，$\det(A)=-3=\det(B)$。</p>
+      </div>
+    </details>
+
+    <details id="question-q05" data-question-id="lesson21-q05">
+      <summary>5. 辨析：判断命题真假并给出理由——“若 $A$ 与 $B$ 相似，$x$ 是 $A$ 属于 $\lambda$ 的特征向量，则 $x$ 也是 $B$ 属于 $\lambda$ 的特征向量。”</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="写出相似变换下特征向量的换算式"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>假命题。由 $B=Q^{-1}AQ$ 与 $Ax=\lambda x$ 得 $B(Q^{-1}x)=Q^{-1}AQQ^{-1}x=Q^{-1}Ax=\lambda(Q^{-1}x)$，所以 $B$ 的特征向量是 $Q^{-1}x$ 而非 $x$。反例：$A=\operatorname{diag}(1,2)$，$Q=\begin{pmatrix}1&1\\ 0&1\end{pmatrix}$，$x=(1,0)^{\mathsf T}$ 是 $A$ 属于 $1$ 的特征向量；$B=Q^{-1}AQ=\begin{pmatrix}1&-1\\ 0&2\end{pmatrix}$，而 $Bx=(1,0)^{\mathsf T}$ 虽仍是特征向量，但取 $Q=\begin{pmatrix}1&0\\ 1&1\end{pmatrix}$ 时 $B=\begin{pmatrix}1&0\\ -1&2\end{pmatrix}$，$Bx=(1,-1)^{\mathsf T}\ne\lambda x$，直接说明 $x$ 未必是 $B$ 的特征向量。</p>
+      </div>
+    </details>
+
+    <details id="question-q06" data-question-id="lesson21-q06">
+      <summary>6. 辨析：矩阵 $A=\begin{pmatrix}1&0\\ 0&2\end{pmatrix}$ 可逆，所以它对应的变换是正交变换。这个说法对吗？</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="4" placeholder="检查A转置A是否为单位阵"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>不对。可逆只要求 $\det A\ne0$，正交要求 $A^{\mathsf T}A=I$。这里 $A^{\mathsf T}A=\operatorname{diag}(1,4)\ne I$，例如 $\alpha=(0,1)^{\mathsf T}$ 的范数由 $1$ 变成 $2$，不保范，故不是正交变换。反之，由 $A^{\mathsf T}A=I$ 取行列式得 $\det(A)^2=1$，正交矩阵一定可逆——方向不能颠倒。</p>
+      </div>
+    </details>
+
+    <details id="question-q07" data-question-id="lesson21-q07">
+      <summary>7. 证明：设 $\mathscr A$ 是欧氏空间 $V$ 上的线性变换，且对任意 $\alpha$ 有 $\|\mathscr A(\alpha)\|=\|\alpha\|$。证明 $\mathscr A$ 是正交变换。</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="用极化恒等式从保范推出保内积"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>实空间用极化恒等式 $(\alpha,\beta)=\frac14\big(\|\alpha+\beta\|^2-\|\alpha-\beta\|^2\big)$。由保范与线性性，$(\mathscr A\alpha,\mathscr A\beta)=\frac14(\|\mathscr A\alpha+\mathscr A\beta\|^2-\|\mathscr A\alpha-\mathscr A\beta\|^2)=\frac14(\|\alpha+\beta\|^2-\|\alpha-\beta\|^2)=(\alpha,\beta)$，故 $\mathscr A$ 保内积，是正交变换。复空间需再用 $(\alpha,\beta)=\frac14\sum_{k=0}^3 i^k\|\alpha+i^k\beta\|^2$，教材印刷第 75–76 页给出相应展开。</p>
+      </div>
+    </details>
+
+    <details id="question-q08" data-question-id="lesson21-q08">
+      <summary>8. 综合：在 $\mathbb R^{2\times2}$ 上定义 $T(A)=A+A^{\mathsf T}$。取基 $E_{11},E_{12},E_{21},E_{22}$，求 $T$ 的矩阵、核与值域；并判断 $T$ 是否为可逆变换。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="逐个基向量代入，再解核与值域"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">解题思路与完整解答</p>
+        <p>$T(E_{11})=2E_{11},\ T(E_{12})=E_{12}+E_{21},\ T(E_{21})=E_{12}+E_{21},\ T(E_{22})=2E_{22}$，矩阵为 $\operatorname{diag}$ 块形式 $\begin{pmatrix}2&0&0&0\\ 0&1&1&0\\ 0&1&1&0\\ 0&0&0&2\end{pmatrix}$，秩为 $3$，故核维数 $4-3=1$，即 $\operatorname{Ker}(T)=\left\{\begin{pmatrix}0&k\\ -k&0\end{pmatrix}\right\}$；值域维数 $3$，为全体对称矩阵 $W$。因为核非零，$T$ 不可逆（若 $T(A)=0$ 且 $A\ne0$，则 $T$ 不是单射）。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：线性映射两条条件是什么？$B=P^{-1}AQ$ 里 $P$ 和 $Q$ 各属于哪个空间？特征向量的四个陷阱是什么？酉变换四个等价条件能写出几条？课后一是独立重做第 8 题并对照汇编 PDF 第 55–56 页答案；二是完成 2008 年 A 卷第 1 题的特征值部分；三是回看教材印刷第 45、52、54、63、75 页（PDF 第 52、59、61、70、82 页）的原文，确认本讲义转写的条件没有遗漏。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson20-ch1-exam-review/lesson20.html">← 第20讲 · 第 1 章期末复习</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+    <a href="../lesson22-jordan-minimal-polynomial/lesson22.html">第22讲 · 三种因子与 Jordan 标准形 →</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson21-linear-map-eigenvalue-unitary", chapterId: "chapter-02" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

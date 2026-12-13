@@ -1,0 +1,4379 @@
+[
+  {
+    "id": "ch01-set-mapping",
+    "title": "集合与映射",
+    "chapter": 1,
+    "type": "foundation",
+    "prerequisites": [],
+    "sources": {
+      "textbook": "第1章1.1，印刷第1–7页，约PDF第8–14页",
+      "slides": "矩阵论1，第4–28页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q01"
+    ],
+    "key_points": [
+      "区分集合、元素与映射，明确定义域和值域。",
+      "后续线性空间公理建立在集合与运算规则上。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-field",
+    "title": "数域",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-set-mapping"
+    ],
+    "sources": {
+      "textbook": "第1章1.1，约PDF第14页",
+      "slides": "矩阵论1，第27–28页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q01"
+    ],
+    "key_points": [
+      "数域对加法、乘法及逆运算封闭。",
+      "线性组合中的系数必须取自同一数域。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-linear-space",
+    "title": "线性空间定义与八条公理",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-field"
+    ],
+    "sources": {
+      "textbook": "第1章1.2.1，教材印刷第8页，约PDF第15页",
+      "slides": "矩阵论1，第30–32页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson01-q01",
+      "lesson01-q02",
+      "lesson07-q01",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "验证八条公理，重点检查加法与数乘封闭。",
+      "矩阵、函数和齐次方程组解集可作为线性空间实例。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-subspace-sum",
+        "type": "supports",
+        "label": "封闭性"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "summary-table"
+    }
+  },
+  {
+    "id": "ch01-matrix-space",
+    "title": "矩阵空间",
+    "chapter": 1,
+    "type": "example",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2例，约PDF第15页以后",
+      "slides": "矩阵论1，第34页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space",
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson01-q02",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "同型矩阵按逐项加法和数乘构成线性空间。",
+      "矩阵乘法不是线性空间的加法运算。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson03-linear-mapping-matrix": "review",
+      "lesson07-chapters01-02-review": "question-q08"
+    }
+  },
+  {
+    "id": "ch01-solution-space",
+    "title": "齐次方程组解集",
+    "chapter": 1,
+    "type": "example",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2例，约PDF第15页以后",
+      "slides": "矩阵论1，第34页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q04"
+    ],
+    "key_points": [
+      "齐次方程组解集对加法、数乘封闭。",
+      "证明封闭性通常直接利用矩阵乘法的线性性质。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-zero-unique",
+    "title": "零元素唯一",
+    "chapter": 1,
+    "type": "property",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2基本性质",
+      "slides": "矩阵论1，第35页以后"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q03"
+    ],
+    "key_points": [
+      "由加法逆元公理可推出零元素唯一。",
+      "证明唯一性常用两边同时加逆元。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-negative-unique",
+    "title": "负元素唯一",
+    "chapter": 1,
+    "type": "property",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2基本性质",
+      "slides": "矩阵论1，第35页以后"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q03"
+    ],
+    "key_points": [
+      "每个向量的加法逆元唯一。",
+      "可用零元素唯一性和逆元公理完成证明。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-homogeneous-closure",
+    "title": "解集的加法与数乘封闭",
+    "chapter": 1,
+    "type": "proof-pattern",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2例",
+      "slides": "矩阵论1，第34页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q04"
+    ],
+    "key_points": [
+      "验证解集封闭性是判断子空间的标准步骤。",
+      "分别检查任意两解之和和任意数乘是否仍为解。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-nonexample-matrix-product",
+    "title": "矩阵乘法作为加法的非例",
+    "chapter": 1,
+    "type": "counterexample",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2非例",
+      "slides": "矩阵论1，第34页"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q05"
+    ],
+    "key_points": [
+      "线性空间加法必须满足交换律和结合律。",
+      "矩阵乘法一般不满足交换律，因此不能直接当作加法。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-scalar-vector-zero",
+    "title": "零标量、零向量与消去律",
+    "chapter": 1,
+    "type": "property",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.2基本性质",
+      "slides": "矩阵论1，第35页以后"
+    },
+    "lesson_ids": [
+      "lesson01-linear-space"
+    ],
+    "question_ids": [
+      "lesson01-q06"
+    ],
+    "key_points": [
+      "零标量乘任意向量为零向量。",
+      "消去律需要结合数域条件与向量非零条件。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch01-basis",
+    "title": "基与唯一坐标",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.3，印刷第13–16页，约PDF第20–23页",
+      "slides": "矩阵论1，第45–50页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q01",
+      "lesson07-q01",
+      "lesson07-q07"
+    ],
+    "key_points": [
+      "基既线性无关又张成空间。",
+      "每个向量相对于一组基有唯一坐标。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-coordinate",
+        "type": "application",
+        "label": "坐标化"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson03-linear-mapping-matrix": "review",
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch01-coordinate",
+    "title": "换基与坐标变换",
+    "chapter": 1,
+    "type": "calculation",
+    "prerequisites": [
+      "ch01-basis"
+    ],
+    "sources": {
+      "textbook": "第1章1.3，印刷第15–17页，约PDF第22–24页",
+      "slides": "矩阵论1，第46–50页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q02",
+      "lesson07-q02"
+    ],
+    "key_points": [
+      "换基矩阵连接同一向量在两组基下的坐标。",
+      "计算时先明确新旧基的列向量排列。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-isomorphism",
+        "type": "supports",
+        "label": "基映射"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson03-linear-mapping-matrix": "review",
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch01-subspace-sum",
+    "title": "子空间的交与和",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.4，印刷第17–23页，约PDF第24–30页",
+      "slides": "矩阵论1，第51–67页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q03",
+      "lesson07-q03"
+    ],
+    "key_points": [
+      "交集总是子空间，和空间由两子空间元素和组成。",
+      "维数公式 dim(U+W)=dim U+dim W-dim(U∩W)。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-direct-sum",
+        "type": "derives",
+        "label": "唯一分解"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "subspaces"
+    }
+  },
+  {
+    "id": "ch01-direct-sum",
+    "title": "直和与唯一分解",
+    "chapter": 1,
+    "type": "theorem",
+    "prerequisites": [
+      "ch01-subspace-sum"
+    ],
+    "sources": {
+      "textbook": "第1章1.4，印刷第22–24页，约PDF第29–31页",
+      "slides": "矩阵论1，第68–73页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q03",
+      "lesson02-q06",
+      "lesson07-q01",
+      "lesson07-q03"
+    ],
+    "key_points": [
+      "直和要求交集只有零向量。",
+      "直和中的分解存在且唯一。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-orthogonal-complement",
+        "type": "supports",
+        "label": "直和分解"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "subspaces"
+    }
+  },
+  {
+    "id": "ch01-isomorphism",
+    "title": "线性同构与维数",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-basis"
+    ],
+    "sources": {
+      "textbook": "第1章1.5，印刷第24–27页，约PDF第31–34页",
+      "slides": "矩阵论1，第74–78页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product"
+    ],
+    "question_ids": [
+      "lesson02-q04"
+    ],
+    "key_points": [
+      "线性同构保持加法、数乘和线性关系。",
+      "有限维空间同构当且仅当维数相等。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-coordinate",
+        "type": "contrast",
+        "label": "结构保持"
+      }
+    ]
+  },
+  {
+    "id": "ch01-inner-product",
+    "title": "内积、范数与正交",
+    "chapter": 1,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-linear-space"
+    ],
+    "sources": {
+      "textbook": "第1章1.6，印刷第28–33页，约PDF第35–40页",
+      "slides": "矩阵论1，第79–94页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q05",
+      "lesson07-q07",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "内积满足共轭对称、线性（或共轭线性）与正定性。",
+      "范数由内积诱导，正交由内积为零定义。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-gram-schmidt",
+        "type": "derives",
+        "label": "正交化算法"
+      },
+      {
+        "target": "ch01-orthogonal-complement",
+        "type": "supports",
+        "label": "正交关系"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "subspaces"
+    }
+  },
+  {
+    "id": "ch01-gram-schmidt",
+    "title": "Gram–Schmidt 正交化",
+    "chapter": 1,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch01-inner-product"
+    ],
+    "sources": {
+      "textbook": "第1章1.6，印刷第33–37页，约PDF第40–44页",
+      "slides": "矩阵论1，第95–99页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q05",
+      "lesson07-q07"
+    ],
+    "key_points": [
+      "逐步减去已有正交基方向的投影。",
+      "归一化后得到标准正交组，张成空间不变。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-orthogonal-projection",
+        "type": "application",
+        "label": "投影计算"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "question-q07"
+    }
+  },
+  {
+    "id": "ch01-orthogonal-complement",
+    "title": "正交补与直和",
+    "chapter": 1,
+    "type": "theorem",
+    "prerequisites": [
+      "ch01-inner-product",
+      "ch01-direct-sum"
+    ],
+    "sources": {
+      "textbook": "第1章1.6，印刷第37–39页，约PDF第44–46页",
+      "slides": "矩阵论1，第100–106页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [
+      "lesson02-q06",
+      "lesson07-q03",
+      "lesson07-q06"
+    ],
+    "key_points": [
+      "正交补由与子空间内所有向量正交的向量组成。",
+      "有限维内积空间满足 V=W⊕W⊥。"
+    ],
+    "relations": [
+      {
+        "target": "ch01-orthogonal-projection",
+        "type": "application",
+        "label": "投影分解"
+      }
+    ],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "subspaces"
+    }
+  },
+  {
+    "id": "ch01-orthogonal-projection",
+    "title": "正交投影",
+    "chapter": 1,
+    "type": "calculation",
+    "prerequisites": [
+      "ch01-orthogonal-complement",
+      "ch01-gram-schmidt"
+    ],
+    "sources": {
+      "textbook": "第1章1.6，印刷第39–40页，约PDF第46–47页",
+      "slides": "矩阵论1，第100–107页"
+    },
+    "lesson_ids": [
+      "lesson02-basis-subspace-inner-product",
+      "lesson07-chapters01-02-review"
+    ],
+    "question_ids": [],
+    "key_points": [
+      "正交投影把向量分解为子空间分量与正交补分量。",
+      "正交基下投影公式为各方向投影之和。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "subspaces"
+    }
+  },
+  {
+    "id": "ch02-linear-mapping",
+    "title": "线性映射与线性组合",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-linear-space",
+      "ch01-set-mapping"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第45–46页 / PDF第52–53页",
+      "slides": "矩阵论2，第3–5张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "linear-mapping",
+    "question_ids": [
+      "lesson03-q04",
+      "lesson03-q07"
+    ],
+    "key_points": [
+      "同一数域上的映射，对任意输入和标量同时保持加法与数乘。",
+      "保持有限线性组合；A(0)=0 只是必要条件，不能单独判定线性。",
+      "线性映射不要求单射、满射或两端维数相同。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-dependence-injectivity",
+    "title": "相关性、无关性与单射",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-linear-mapping"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第46页 / PDF第53页",
+      "slides": "矩阵论2，第5张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix"
+    ],
+    "lesson_anchor": "dependence",
+    "question_ids": [
+      "lesson03-q04"
+    ],
+    "key_points": [
+      "原组相关必推出像组相关；像组无关必推出原组无关，两者都不要求单射。",
+      "每个无关组的像仍无关，当且仅当映射单射。",
+      "单个无关组的像无关，不能据此判断整个映射单射。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-basis-images",
+    "title": "基像唯一确定线性映射",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch01-basis",
+      "ch02-linear-mapping"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第46–47页 / PDF第53–54页",
+      "slides": "矩阵论2，第6张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "basis-images",
+    "question_ids": [
+      "lesson03-q01",
+      "lesson03-q08"
+    ],
+    "key_points": [
+      "在输入同一组基上相同的两个线性映射处处相同。",
+      "任意指定输入基的像，可由坐标唯一性构造唯一线性映射。",
+      "基像可以相关或为零；输入必须是基。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-matrix-representation",
+    "title": "基像坐标与表示矩阵",
+    "chapter": 2,
+    "type": "calculation",
+    "prerequisites": [
+      "ch02-basis-images",
+      "ch01-coordinate"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第50–51页 / PDF第57–58页",
+      "slides": "矩阵论2，第10–12张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "matrix-representation",
+    "question_ids": [
+      "lesson03-q02",
+      "lesson03-q03",
+      "lesson03-q06",
+      "lesson03-q08",
+      "lesson07-q02",
+      "lesson07-q07",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "输入维数 n、目标维数 m，矩阵尺寸为 m×n。",
+      "第 i 列是第 i 个输入基像在目标基下的坐标。",
+      "非标准目标基下，基像的通常分量不能直接作为矩阵列。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-coordinate-action",
+    "title": "坐标公式 y=Ax",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-matrix-representation"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第52页 / PDF第59页",
+      "slides": "矩阵论2，第13–14张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "coordinate-action",
+    "question_ids": [
+      "lesson03-q02",
+      "lesson03-q03",
+      "lesson03-q05",
+      "lesson03-q06",
+      "lesson03-q08",
+      "lesson07-q02"
+    ],
+    "key_points": [
+      "x 是输入在输入基下的坐标，y 是像在目标基下的坐标。",
+      "先求输入坐标，乘表示矩阵，再按目标基还原实际像。",
+      "可用基像回代、直接作用和尺寸检查结果。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-map-operations",
+    "title": "映射运算与矩阵乘法",
+    "chapter": 2,
+    "type": "property",
+    "prerequisites": [
+      "ch02-matrix-representation",
+      "ch02-linear-mapping"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第48–52页 / PDF第55–59页",
+      "slides": "矩阵论2，第7–9、12张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix"
+    ],
+    "lesson_anchor": "map-operations",
+    "question_ids": [],
+    "key_points": [
+      "同源同目标的映射才能相加；固定两组基后，加法和数乘对应矩阵运算。",
+      "相容的中间基下，先 A 后 B 的复合矩阵为 BA，A 的行数等于 B 的列数。",
+      "固定基后 L(V1,V2) 与 P^(m×n) 同构，维数为 mn。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-basis-change",
+    "title": "一般换基 B=P⁻¹AQ",
+    "chapter": 2,
+    "type": "calculation",
+    "prerequisites": [
+      "ch01-coordinate",
+      "ch02-coordinate-action"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第54页 / PDF第61页",
+      "slides": "矩阵论2，第15张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "basis-change",
+    "question_ids": [
+      "lesson03-q05"
+    ],
+    "key_points": [
+      "约定输入新基=输入旧基 Q，目标新基=目标旧基 P；P、Q 可逆。",
+      "新输入坐标依次乘 Q、A、P⁻¹，得到新输出坐标。",
+      "同一空间变换两端使用同样的新旧基时，才退化为 P⁻¹AP。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-derivative-map",
+    "title": "导数映射的矩阵表示",
+    "chapter": 2,
+    "type": "example",
+    "prerequisites": [
+      "ch02-matrix-representation",
+      "ch02-coordinate-action"
+    ],
+    "sources": {
+      "textbook": "第2章2.1，印刷第53页 / PDF第60页",
+      "slides": "矩阵论2，第10–14（通用算法）张"
+    },
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix"
+    ],
+    "lesson_anchor": "derivative-map",
+    "question_ids": [
+      "lesson03-q06"
+    ],
+    "key_points": [
+      "R[x]_4 的次数小于4，维数4；R[x]_3 维数3。",
+      "分别求 1、x、x²、x³ 的导数，再按目标基坐标排列成3×4矩阵。",
+      "常数导数为零，因此第一列全零；用直接求导核验。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-range",
+    "title": "值域：所有可达输出",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-linear-mapping",
+      "ch02-basis-images"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第56–57页 / PDF第63–64页",
+      "slides": "矩阵论2，第18–19张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "range",
+    "question_ids": [
+      "lesson04-q01",
+      "lesson04-q08",
+      "lesson07-q04",
+      "lesson07-q07",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "值域 R(A) 是所有像的集合，是目标空间的子空间，不一定等于整个目标空间。",
+      "值域由输入基的像生成；主例题输出 (t,2t)，值域是一条直线。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "rank-kernel"
+    }
+  },
+  {
+    "id": "ch02-kernel",
+    "title": "核：被送到零的输入",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-linear-mapping"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第56页 / PDF第63页",
+      "slides": "矩阵论2，第18张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "kernel",
+    "question_ids": [
+      "lesson04-q01",
+      "lesson04-q08",
+      "lesson07-q04",
+      "lesson07-q07",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "核 ker(A) 是所有被映到零的输入，是定义域的子空间。",
+      "非零核意味着不同输入可以具有相同像；零子空间的维数为0。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "rank-kernel"
+    }
+  },
+  {
+    "id": "ch02-rank-nullity",
+    "title": "秩、零度与维数定理",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-range",
+      "ch02-kernel"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第56–57页 / PDF第63–64页",
+      "slides": "矩阵论2，第18–19张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "rank-nullity",
+    "question_ids": [
+      "lesson04-q01",
+      "lesson04-q03",
+      "lesson04-q07",
+      "lesson04-q08",
+      "lesson07-q04"
+    ],
+    "key_points": [
+      "映射秩等于值域维数，零度等于核维数。",
+      "输入维数 n 有限时，秩+零度=n；主例题1+2=3，右端不是目标维数2。",
+      "证明先取核基并扩充输入基，再证剩余基像生成且无关。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "rank-kernel"
+    }
+  },
+  {
+    "id": "ch02-range-kernel-algorithm",
+    "title": "值域与核的矩阵算法",
+    "chapter": 2,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch02-range",
+      "ch02-kernel",
+      "ch02-matrix-representation",
+      "ch02-coordinate-action"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第56–57页 / PDF第63–64页",
+      "slides": "矩阵论2，第19张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "range-kernel-algorithm",
+    "question_ids": [
+      "lesson04-q02",
+      "lesson04-q04",
+      "lesson04-q07",
+      "lesson04-q08"
+    ],
+    "key_points": [
+      "映射秩等于固定基下表示矩阵秩。",
+      "行化简认主元后，从原矩阵取对应列求值域；解齐次方程求核坐标。",
+      "非标准基下要按目标基和输入基分别还原值域、核的对象。",
+      "算完检查秩+零度等于输入维数。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "question-q04"
+    }
+  },
+  {
+    "id": "ch02-injective-surjective",
+    "title": "单射、满射与可逆判据",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-rank-nullity",
+      "ch02-dependence-injectivity"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第56–60页 / PDF第63–67页",
+      "slides": "矩阵论2，第18–21、26张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "injective-surjective",
+    "question_ids": [
+      "lesson04-q02",
+      "lesson04-q06",
+      "lesson07-q04"
+    ],
+    "key_points": [
+      "单射当且仅当核为零；满射当且仅当值域等于目标空间。",
+      "有限维时单射对应秩=n，满射对应秩=m；矩形映射两条件不同。",
+      "同一有限维空间上的变换，单射、满射、可逆、核为零、满秩彼此等价。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "question-q04"
+    }
+  },
+  {
+    "id": "ch02-linear-transformation",
+    "title": "线性变换及逆变换",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-matrix-representation",
+      "ch02-injective-surjective"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第57–60页 / PDF第64–67页",
+      "slides": "矩阵论2，第20–21、24–26张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation"
+    ],
+    "lesson_anchor": "linear-transformation",
+    "question_ids": [
+      "lesson04-q04",
+      "lesson04-q06",
+      "lesson04-q07"
+    ],
+    "key_points": [
+      "线性变换是同一线性空间到自身的线性映射。",
+      "固定同一组输入输出基后对应 n×n 方阵；L(V,V) 的维数为n²。",
+      "可逆变换对应可逆矩阵，逆变换对应逆矩阵。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-operator-powers",
+    "title": "复合、幂与变换多项式",
+    "chapter": 2,
+    "type": "calculation",
+    "prerequisites": [
+      "ch02-linear-transformation",
+      "ch02-map-operations"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第58–60页 / PDF第65–67页",
+      "slides": "矩阵论2，第20–23、26张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation"
+    ],
+    "lesson_anchor": "operator-operations",
+    "question_ids": [
+      "lesson04-q05"
+    ],
+    "key_points": [
+      "SH 表示先H后S，复合一般不交换。",
+      "同一变换的幂满足指数法则；不同变换的乘积不能随意拆幂。",
+      "多项式的常数项乘恒等变换；数值剪切例 S²-2S+I=0。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-similarity",
+    "title": "同步换基与相似矩阵",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-linear-transformation",
+      "ch02-basis-change"
+    ],
+    "sources": {
+      "textbook": "第2章2.2–2.3，印刷第60页 / PDF第67页",
+      "slides": "矩阵论2，第27张"
+    },
+    "lesson_ids": [
+      "lesson04-range-kernel-transformation",
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "similarity",
+    "question_ids": [
+      "lesson04-q06",
+      "lesson07-q02"
+    ],
+    "key_points": [
+      "同一变换两端同步换基 ε′=εP 时，新矩阵 B=P⁻¹AP。",
+      "相似意味着存在可逆 P 实现上述关系，同一作用只换坐标。",
+      "同秩不足以推出相似；I₂与2I₂是数值反例。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson04-range-kernel-transformation": "similarity",
+      "lesson05-eigenvalues-eigenvectors": "spectral-invariants",
+      "lesson07-chapters01-02-review": "coordinates"
+    }
+  },
+  {
+    "id": "ch02-eigenpair",
+    "title": "特征值与非零特征向量",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-linear-transformation",
+      "ch02-coordinate-action"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第60–62页 / PDF第67–69页",
+      "slides": "矩阵论2，第28–32张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "eigenpair",
+    "question_ids": [
+      "lesson05-q01",
+      "lesson05-q05",
+      "lesson05-q06"
+    ],
+    "key_points": [
+      "T(v)=λv要求v非零；λ允许为0，核就是λ=0时的特征子空间。",
+      "特征值必须属于所讨论数域；通常方阵才能比较输入与自身倍数。",
+      "固定基后，变换特征向量对应于表示矩阵的非零特征坐标列。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "rank-kernel"
+    }
+  },
+  {
+    "id": "ch02-characteristic-polynomial",
+    "title": "特征矩阵与特征方程",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-eigenpair",
+      "ch02-kernel"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第61–62页 / PDF第68–69页",
+      "slides": "矩阵论2，第29–32张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "characteristic-polynomial",
+    "question_ids": [
+      "lesson05-q02",
+      "lesson05-q08",
+      "lesson07-q05"
+    ],
+    "key_points": [
+      "f_A(t)=det(tI−A)，首项为t^n；特征方程要求f_A(t)=0。",
+      "λ为特征值当且仅当(λI−A)x=0有非零解，等价于秩不足n。",
+      "det(A−tI)=(-1)^n f_A(t)，根相同但奇数阶整体符号不同。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "diagonalization"
+    }
+  },
+  {
+    "id": "ch02-eigenspace",
+    "title": "特征子空间及几何重数",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-eigenpair",
+      "ch02-kernel",
+      "ch02-rank-nullity"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第63页 / PDF第70页",
+      "slides": "矩阵论2，第33张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "eigenspace",
+    "question_ids": [
+      "lesson05-q01",
+      "lesson05-q03",
+      "lesson05-q04",
+      "lesson05-q07",
+      "lesson07-q05"
+    ],
+    "key_points": [
+      "E_λ=ker(T−λI)是子空间，必须包含零向量；特征向量是其中非零部分。",
+      "g_λ=dim E_λ=n−rank(A−λI)，数独立方向而非向量个数。",
+      "λ=0时回到原变换的核；A可逆当且仅当0不是特征值。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "rank-kernel"
+    }
+  },
+  {
+    "id": "ch02-eigenpair-algorithm",
+    "title": "全部特征向量的五步算法",
+    "chapter": 2,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch02-characteristic-polynomial",
+      "ch02-eigenspace",
+      "ch02-matrix-representation"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第61–63页 / PDF第68–70页",
+      "slides": "矩阵论2，第29–33张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors"
+    ],
+    "lesson_anchor": "eigenpair-algorithm",
+    "question_ids": [
+      "lesson05-q02",
+      "lesson05-q04",
+      "lesson05-q07",
+      "lesson05-q08"
+    ],
+    "key_points": [
+      "确认数域与表示矩阵，求特征方程；逐个不同根解齐次方程。",
+      "重根只解一次核，但要找全自由变量与核基。",
+      "全部特征向量写成核基线性组合且系数不全为零；非标准基下还原对象。",
+      "逐个代回检查，再用秩—零度、迹、行列式及重数界校验。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-eigenvalue-multiplicity",
+    "title": "代数重数、几何重数及其界",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-characteristic-polynomial",
+      "ch02-eigenspace"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第63–64、68页 / PDF第70–71、75页",
+      "slides": "矩阵论2，第31、33、38张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "eigenvalue-multiplicity",
+    "question_ids": [
+      "lesson05-q02",
+      "lesson05-q03",
+      "lesson05-q04",
+      "lesson05-q07",
+      "lesson05-q08",
+      "lesson07-q05"
+    ],
+    "key_points": [
+      "代数重数m数特征多项式根的次数，几何重数g数特征子空间维数。",
+      "对任一特征值1≤g≤m；证明用特征子空间基扩充及分块三角矩阵。",
+      "二重根可能g=1也可能g=2，不能由根的次数直接判断。",
+      "求导变换在R[x]_3上仅λ=0，m=3、g=1。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "question-q05"
+    }
+  },
+  {
+    "id": "ch02-spectral-invariants",
+    "title": "特征多项式系数、谱与相似不变量",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-characteristic-polynomial",
+      "ch02-similarity"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第63–66页 / PDF第70–73页",
+      "slides": "矩阵论2，第34–35张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors"
+    ],
+    "lesson_anchor": "spectral-invariants",
+    "question_ids": [
+      "lesson05-q02",
+      "lesson05-q03",
+      "lesson05-q06",
+      "lesson05-q08"
+    ],
+    "key_points": [
+      "特征多项式系数是各阶主子式之和；首个为迹、最后为行列式。",
+      "复数域全部根按代数重数计，根和等于迹、根积等于行列式。",
+      "相似保持特征多项式、两种重数；坐标向量按P逆变换，同特征多项式未必相似。",
+      "谱为不同特征值集合，谱半径取模的最大值；实矩阵未必有实特征值。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-eigenvector-independence",
+    "title": "互异特征值与向量组无关性",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-eigenspace",
+      "ch01-basis"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第67页 / PDF第74页",
+      "slides": "矩阵论2，第37、39张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors"
+    ],
+    "lesson_anchor": "eigenvector-independence",
+    "question_ids": [
+      "lesson05-q05"
+    ],
+    "key_points": [
+      "互异特征值对应的非零特征向量线性无关。",
+      "各特征子空间中分别取独立组，不同特征值的组拼合后仍无关。",
+      "证明由线性关系作用变换并减去某根倍原式，消元归纳。",
+      "不同特征值的非零向量之和不是特征向量；一般只保证无关，不保证正交。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-eigenvalue-transformations",
+    "title": "幂、多项式与逆的特征对",
+    "chapter": 2,
+    "type": "calculation",
+    "prerequisites": [
+      "ch02-eigenpair",
+      "ch02-operator-powers"
+    ],
+    "sources": {
+      "textbook": "第2章2.4，印刷第58–60（2.3的幂与多项式）、61–62（2.4特征对）页 / PDF第65–67、68–69页",
+      "slides": "矩阵论2，第36张"
+    },
+    "lesson_ids": [
+      "lesson05-eigenvalues-eigenvectors"
+    ],
+    "lesson_anchor": "eigenvalue-transformations",
+    "question_ids": [
+      "lesson05-q06"
+    ],
+    "key_points": [
+      "Ax=λx蕴含p(A)x=p(λ)x，常数项应乘单位矩阵。",
+      "A可逆时λ非零，A逆的同一特征向量对应λ逆。",
+      "多项式可能合并不同特征值；p(A)的特征向量未必是A的特征向量。",
+      "任意两矩阵不能随意配对相加、相乘特征值；已知共同特征向量时才可相应推出。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-diagonalizable",
+    "title": "可对角化与特征向量基",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-similarity",
+      "ch02-eigenvector-independence",
+      "ch01-basis"
+    ],
+    "sources": {
+      "textbook": "第2章2.5，印刷第69–71页 / PDF第76–78页",
+      "slides": "矩阵论2，第40–41张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "diagonalizable",
+    "question_ids": [
+      "lesson06-q01",
+      "lesson06-q02",
+      "lesson06-q07",
+      "lesson07-q01",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "可对角化等价于存在n个线性无关特征向量。",
+      "特征向量按列组成P时，AP=PD且P⁻¹AP=D。",
+      "不同特征值个数不足n时仍可能可对角化，如2I₂。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "diagonalization"
+    }
+  },
+  {
+    "id": "ch02-diagonalization-algorithm",
+    "title": "构造相似对角化的换基算法",
+    "chapter": 2,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch02-diagonalizable",
+      "ch02-eigenpair-algorithm"
+    ],
+    "sources": {
+      "textbook": "第2章2.5，印刷第69–71页 / PDF第76–78页",
+      "slides": "矩阵论2，第40–41张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "criterion",
+    "question_ids": [
+      "lesson06-q02",
+      "lesson06-q07"
+    ],
+    "key_points": [
+      "先求特征值，再求每个特征子空间的一组基。",
+      "列成P并检查detP≠0，最后用AP=PD回代。",
+      "参数重根题必须继续计算几何重数。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "diagonalization"
+    }
+  },
+  {
+    "id": "ch02-multiplicity-criterion",
+    "title": "代数重数等于几何重数判据",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-eigenvalue-multiplicity",
+      "ch02-diagonalizable"
+    ],
+    "sources": {
+      "textbook": "第2章2.5，印刷第70–71页 / PDF第77–78页",
+      "slides": "矩阵论2，第41张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "multiplicity-criterion",
+    "question_ids": [
+      "lesson06-q01",
+      "lesson06-q03",
+      "lesson06-q07",
+      "lesson07-q05"
+    ],
+    "key_points": [
+      "特征多项式完全分解时，A可对角化当且仅当每个λ满足gλ=mλ。",
+      "重根J与2I₂说明相同特征多项式不保证相似。",
+      "逐个比较重根特征子空间维数是参数题关键。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "question-q05"
+    }
+  },
+  {
+    "id": "ch02-invariant-subspace",
+    "title": "不变子空间与封闭性",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch02-linear-transformation",
+      "ch02-eigenspace"
+    ],
+    "sources": {
+      "textbook": "第2章2.6，印刷第72–73页 / PDF第79–80页",
+      "slides": "矩阵论2，第42–43张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "invariant",
+    "question_ids": [
+      "lesson06-q04",
+      "lesson06-q05",
+      "lesson07-q06",
+      "lesson07-q08"
+    ],
+    "key_points": [
+      "W不变是A(W)⊆W。",
+      "一维不变子空间由特征向量生成。",
+      "值域、核和特征子空间都是不变子空间。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "orthogonal"
+    }
+  },
+  {
+    "id": "ch02-invariant-subspace-criteria",
+    "title": "不变子空间的值域核和交性质",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-invariant-subspace",
+      "ch02-range",
+      "ch02-kernel"
+    ],
+    "sources": {
+      "textbook": "第2章2.6，印刷第73–75页 / PDF第80–82页",
+      "slides": "矩阵论2，第42–43张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal"
+    ],
+    "lesson_anchor": "invariant-criteria",
+    "question_ids": [
+      "lesson06-q04"
+    ],
+    "key_points": [
+      "R(A)、N(A)、Eλ对A不变。",
+      "不变子空间的和与交仍不变。",
+      "生成元的像全部回到子空间即可判定不变。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch02-block-triangular",
+    "title": "适配基下的分块上三角",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-invariant-subspace",
+      "ch02-basis-change"
+    ],
+    "sources": {
+      "textbook": "第2章2.6，印刷第75–76页 / PDF第82–83页",
+      "slides": "矩阵论2，第43、47张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "block-triangular",
+    "question_ids": [
+      "lesson06-q04",
+      "lesson06-q05",
+      "lesson07-q06"
+    ],
+    "key_points": [
+      "W不变当且仅当适配基下左下块为零。",
+      "前m列对应W中基向量的像。",
+      "右上块一般不必为零。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "orthogonal"
+    }
+  },
+  {
+    "id": "ch02-orthogonal-matrix",
+    "title": "正交/酉矩阵与标准正交列",
+    "chapter": 2,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-inner-product",
+      "ch01-basis"
+    ],
+    "sources": {
+      "textbook": "第2章2.7，印刷第76–77页 / PDF第83–84页",
+      "slides": "矩阵论2，第44–46张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "orthogonal-matrix",
+    "question_ids": [
+      "lesson06-q06",
+      "lesson06-q08"
+    ],
+    "key_points": [
+      "实矩阵Q正交当且仅当QᵀQ=I。",
+      "列/行构成标准正交组，Q⁻¹=Qᵀ。",
+      "正交矩阵保持长度并可用于Givens消元。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "orthogonal"
+    }
+  },
+  {
+    "id": "ch02-orthogonal-transformation",
+    "title": "正交变换与内积保持",
+    "chapter": 2,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-orthogonal-matrix",
+      "ch02-linear-transformation"
+    ],
+    "sources": {
+      "textbook": "第2章2.7，印刷第76–77页 / PDF第83–84页",
+      "slides": "矩阵论2，第45–46张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "lesson_anchor": "orthogonal-transformation",
+    "question_ids": [
+      "lesson06-q08",
+      "lesson07-q01",
+      "lesson07-q06"
+    ],
+    "key_points": [
+      "保持内积等价于保持长度，在标准正交基下矩阵正交；保持角度仅是推论，单独不足以判定正交。",
+      "反射Q=I−2ααᵀ/(αᵀα)是正交变换。",
+      "正交不等于对角，几何意义是旋转或翻折。"
+    ],
+    "relations": [],
+    "lesson_anchors": {
+      "lesson07-chapters01-02-review": "orthogonal"
+    }
+  },
+  {
+    "id": "ch02-givens-rotation",
+    "title": "Givens旋转与二维消元",
+    "chapter": 2,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch02-orthogonal-matrix"
+    ],
+    "sources": {
+      "textbook": "第2章2.7，印刷第77页 / PDF第84页",
+      "slides": "矩阵论2，第47张"
+    },
+    "lesson_ids": [
+      "lesson06-diagonalization-invariant-orthogonal"
+    ],
+    "lesson_anchor": "givens",
+    "question_ids": [
+      "lesson06-q06"
+    ],
+    "key_points": [
+      "c²+s²=1保证二维旋转矩阵正交。",
+      "选择c、s可把两个坐标分量旋转为(r,0)。",
+      "高维Givens矩阵只作用于两个坐标位置。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-polynomial-divisibility",
+    "title": "多项式、次数与整除",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-field"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷82–85页 / PDF89–92页",
+      "slides": "矩阵论3，第2–6张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith"
+    ],
+    "lesson_anchor": "polynomials",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "polynomials"
+    },
+    "question_ids": [
+      "lesson08-q01",
+      "lesson08-q05",
+      "lesson08-q07"
+    ],
+    "key_points": [
+      "λ暂作形式变量；不是零多项式不等于每点取值非零。",
+      "零多项式的次数按教材不定义；首一指首项系数为1。",
+      "g整除f表示存在多项式h使f=hg，注意符号方向。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-polynomial-division",
+    "title": "多项式带余除法",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-polynomial-divisibility"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷83–84页 / PDF90–91页",
+      "slides": "矩阵论3，第5–6张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith"
+    ],
+    "lesson_anchor": "division",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "division"
+    },
+    "question_ids": [
+      "lesson08-q01",
+      "lesson08-q04"
+    ],
+    "key_points": [
+      "除式g非零时，唯一表示f=qg+r；r为0或次数严格小于g。",
+      "每次消最高次项，次数下降；首项系数可除依赖系数在数域。",
+      "整除等价于余式为0；余式不为0时可继续用于降次。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-polynomial-gcd",
+    "title": "首一最大公因式、最小公倍式与互素",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-polynomial-division"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷84–85页 / PDF91–92页",
+      "slides": "矩阵论3，第7–8张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "gcd",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "gcd",
+      "lesson09-determinantal-elementary-divisors": "determinantal-divisors"
+    },
+    "question_ids": [
+      "lesson08-q01"
+    ],
+    "key_points": [
+      "最大、最小按整除关系定义，不是按数值大小。",
+      "取首一代表消除非零常数倍歧义；最大公因式为1称互素。",
+      "欧几里得算法保留公因式，最后一个非零余式首一化即最大公因式。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-lambda-matrix",
+    "title": "λ-矩阵与系数矩阵",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch01-matrix-space",
+      "ch03-polynomial-divisibility"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷85–86页 / PDF92–93页",
+      "slides": "矩阵论3，第10–12张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith"
+    ],
+    "lesson_anchor": "lambda-matrix",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "lambda-matrix"
+    },
+    "question_ids": [
+      "lesson08-q02",
+      "lesson08-q06"
+    ],
+    "key_points": [
+      "λ-矩阵以多项式为元素，阶数与次数不同。",
+      "系数矩阵为数字矩阵，最高次系数矩阵非零但未必可逆。",
+      "特征矩阵λI-A是一次λ-矩阵，行列式才是标量多项式。"
+    ],
+    "relations": [
+      {
+        "target": "ch02-characteristic-polynomial",
+        "type": "application",
+        "label": "特征矩阵的行列式"
+      }
+    ]
+  },
+  {
+    "id": "ch03-lambda-matrix-rank",
+    "title": "λ-矩阵的秩与特殊代入",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-lambda-matrix"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷86页 / PDF93页",
+      "slides": "矩阵论3，第13张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "rank",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "rank",
+      "lesson09-determinantal-elementary-divisors": "determinantal-divisors"
+    },
+    "question_ids": [
+      "lesson08-q02",
+      "lesson08-q06",
+      "lesson08-q07",
+      "lesson08-q08",
+      "lesson09-q01"
+    ],
+    "key_points": [
+      "秩由不恒为零的最高阶子式定义，不能随便代一个数判断。",
+      "特殊代入后的秩可能下降，不会高于λ-矩阵的秩。",
+      "n阶数字矩阵的特征矩阵恒有多项式秩n。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-unimodular",
+    "title": "多项式矩阵可逆判据",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-lambda-matrix",
+      "ch03-polynomial-divisibility"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷86–87页 / PDF93–94页",
+      "slides": "矩阵论3，第13–15张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith"
+    ],
+    "lesson_anchor": "inverse",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "inverse"
+    },
+    "question_ids": [
+      "lesson08-q02",
+      "lesson08-q03",
+      "lesson08-q06"
+    ],
+    "key_points": [
+      "逆矩阵的元素也必须属于同一多项式环。",
+      "可逆当且仅当行列式是非零常数，不能仅要求不恒为零。",
+      "必要性用次数相加，充分性用伴随矩阵。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-elementary-transformations",
+    "title": "λ-矩阵的三类初等变换",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-lambda-matrix"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷87–88页 / PDF94–95页",
+      "slides": "矩阵论3，第16–21张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith"
+    ],
+    "lesson_anchor": "elementary",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "elementary"
+    },
+    "question_ids": [
+      "lesson08-q03",
+      "lesson08-q04",
+      "lesson08-q05",
+      "lesson08-q07",
+      "lesson08-q08"
+    ],
+    "key_points": [
+      "交换行列、乘非零常数、多项式倍加到另一行列均可逆。",
+      "整行乘λ或除以λ-1不属于允许操作，即使恰能除尽。",
+      "行变换左乘、列变换右乘；每步标明对象与方向。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-equivalence",
+    "title": "λ-矩阵的相抵",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-elementary-transformations",
+      "ch03-unimodular"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷88–89页 / PDF95–96页",
+      "slides": "矩阵论3，第21–22张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "equivalence",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "equivalence",
+      "lesson09-determinantal-elementary-divisors": "smith-uniqueness"
+    },
+    "question_ids": [
+      "lesson08-q03",
+      "lesson08-q07"
+    ],
+    "key_points": [
+      "相抵表示能经有限次合法初等行列变换互化。",
+      "左右可分别操作，无须互为逆；相抵不同于相似。",
+      "相抵保持秩，方阵行列式只差非零常数倍；这两条不是充分条件。"
+    ],
+    "relations": [
+      {
+        "target": "ch02-similarity",
+        "type": "contrast",
+        "label": "左右独立操作与同步换基"
+      }
+    ]
+  },
+  {
+    "id": "ch03-smith-form",
+    "title": "Smith标准形与不变因子定义",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-equivalence",
+      "ch03-polynomial-gcd"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷89–91页 / PDF96–98页",
+      "slides": "矩阵论3，第23–25张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "smith",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "smith",
+      "lesson09-determinantal-elementary-divisors": "smith-uniqueness"
+    },
+    "question_ids": [
+      "lesson08-q04",
+      "lesson08-q05",
+      "lesson08-q08",
+      "lesson09-q04"
+    ],
+    "key_points": [
+      "非零对角元首一、依次整除，其余位置为0，矩阵尺寸不变。",
+      "不变因子是非零对角元，常数1保留，尾部零不算。",
+      "一般对角阵未必为Smith形；唯一性与行列式因子法在3.3证明。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-smith-algorithm",
+    "title": "Smith标准形的初等变换算法",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-smith-form",
+      "ch03-polynomial-division"
+    ],
+    "sources": {
+      "textbook": "第3章3.1–3.2，印刷89–93上半部页 / PDF96–100上半部页",
+      "slides": "矩阵论3，第23–27张"
+    },
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "algorithm",
+    "lesson_anchors": {
+      "lesson08-polynomial-lambda-smith": "algorithm",
+      "lesson09-determinantal-elementary-divisors": "textbook-example"
+    },
+    "question_ids": [
+      "lesson08-q04",
+      "lesson08-q05",
+      "lesson08-q08"
+    ],
+    "key_points": [
+      "用带余除法产生次数更低的主元，不能除以含λ的式子作整行缩放。",
+      "清零主元行列后还须检查主元能否整除剩余子块全部元素。",
+      "首一化并对子块递归；用整除链、秩和行列式核对结果。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-determinantal-divisors",
+    "title": "行列式因子与子式选取",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-polynomial-gcd",
+      "ch03-lambda-matrix-rank"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷93–94页 / PDF100–101页",
+      "slides": "矩阵论3，第28张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "determinantal-divisors",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "determinantal-divisors"
+    },
+    "question_ids": [
+      "lesson09-q01",
+      "lesson09-q02",
+      "lesson09-q05",
+      "lesson09-q06",
+      "lesson09-q07"
+    ],
+    "key_points": [
+      "Dₖ是全部k阶子式的首一最大公因式，定义到秩r。",
+      "候选要整除全部子式，选出的少数子式用来证明公因式不能更大。",
+      "一个非零常数子式足以确定该阶Dₖ=1。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-determinantal-invariance",
+    "title": "行列式因子在相抵下保持",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-determinantal-divisors",
+      "ch03-elementary-transformations"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷94页 / PDF101页",
+      "slides": "矩阵论3，第29张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "determinantal-invariance",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "determinantal-invariance"
+    },
+    "question_ids": [
+      "lesson09-q05"
+    ],
+    "key_points": [
+      "变换后的同阶子式是原子式的多项式线性组合。",
+      "使用合法逆变换得到反方向，互整除后由首一性得相等。",
+      "各阶子式全为零的情况也双向保持，故秩不变。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-invariant-factor-ratios",
+    "title": "用行列式因子恢复不变因子",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-determinantal-invariance",
+      "ch03-smith-form"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷95–96页 / PDF102–103页",
+      "slides": "矩阵论3，第30–31张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "invariant-factor-ratios",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "invariant-factor-ratios"
+    },
+    "question_ids": [
+      "lesson09-q01",
+      "lesson09-q03",
+      "lesson09-q06",
+      "lesson09-q07",
+      "lesson09-q08"
+    ],
+    "key_points": [
+      "D₀=1，Dₖ=d₁⋯dₖ，dₖ=Dₖ/Dₖ₋₁。",
+      "取商后检查首一、整除链和非零项数。",
+      "仅检查Dₖ整除Dₖ₊₁不足以验证候选序列。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-smith-uniqueness",
+    "title": "Smith唯一性与相抵判据",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-invariant-factor-ratios",
+      "ch03-equivalence"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷95–97页 / PDF102–104页",
+      "slides": "矩阵论3，第32–34张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "smith-uniqueness",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "smith-uniqueness"
+    },
+    "question_ids": [
+      "lesson09-q02",
+      "lesson09-q03"
+    ],
+    "key_points": [
+      "各阶Dₖ唯一，逐项取商得到唯一非零对角元，尺寸决定补零。",
+      "同型矩阵相抵等价于完整不变因子相同，也等价于同秩且各阶Dₖ相同。",
+      "相抵可用左右两个具有多项式逆的矩阵表示。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-elementary-divisors",
+    "title": "初等因子的定义和重数",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-invariant-factor-ratios"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷97–98页 / PDF104–105页",
+      "slides": "矩阵论3，第35–36张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "elementary-divisors",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "elementary-divisors"
+    },
+    "question_ids": [
+      "lesson09-q02",
+      "lesson09-q03",
+      "lesson09-q04",
+      "lesson09-q06",
+      "lesson09-q07"
+    ],
+    "key_points": [
+      "在复数域分解每个不变因子，逐项取正指数的一次因式幂。",
+      "同根的一个高次幂保持整体，跨不同不变因子的重复项照记。",
+      "不变因子1不给初等因子。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-elementary-reconstruction",
+    "title": "从秩和初等因子恢复不变因子",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-elementary-divisors",
+      "ch03-smith-uniqueness"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷98页 / PDF105页",
+      "slides": "矩阵论3，第37–38张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "elementary-reconstruction",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "elementary-reconstruction"
+    },
+    "question_ids": [
+      "lesson09-q04",
+      "lesson09-q08"
+    ],
+    "key_points": [
+      "按根分组，把组内指数升序排列，左补0到秩r。",
+      "逐列相乘得r个不变因子，按原尺寸补零。",
+      "同型矩阵相抵等价于秩和初等因子的多重集合相同。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-block-elementary-divisors",
+    "title": "块对角矩阵的初等因子",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-elementary-reconstruction"
+    ],
+    "sources": {
+      "textbook": "第3章3.3，印刷99–102页 / PDF106–109页",
+      "slides": "矩阵论3，第38–39张"
+    },
+    "lesson_ids": [
+      "lesson09-determinantal-elementary-divisors"
+    ],
+    "lesson_anchor": "block-elementary-divisors",
+    "lesson_anchors": {
+      "lesson09-determinantal-elementary-divisors": "block-elementary-divisors"
+    },
+    "question_ids": [
+      "lesson09-q08"
+    ],
+    "key_points": [
+      "总秩是各块秩之和，初等因子保留重数后合并。",
+      "若求整体不变因子，再用总秩重组，直接拼接可能违反整除链。",
+      "证明可固定一个根，利用子式指数和的最小值。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-matrix-factors",
+    "title": "数字矩阵的三种因子",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-invariant-factor-ratios",
+      "ch03-elementary-divisors"
+    ],
+    "sources": {
+      "textbook": "第3章3.4，印刷104页 / PDF111页，定义3.4.1",
+      "slides": "矩阵论3，第44张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "characteristic-matrix",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "characteristic-matrix"
+    },
+    "question_ids": [
+      "lesson10-q01",
+      "lesson10-q05"
+    ],
+    "key_points": [
+      "以 λI−A 为计算对象，最高阶行列式因子就是特征多项式。",
+      "特征矩阵的 λ-矩阵秩恒为 n，和代入后或 A 本身的秩是不同的量。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-matrix-remainders",
+    "title": "特征矩阵倍式与常数余项",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-matrix-factors",
+      "ch03-lambda-matrix"
+    ],
+    "sources": {
+      "textbook": "第3章3.4，印刷102–103页 / PDF109–110页，引理3.4.2",
+      "slides": "矩阵论3，第41张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "matrix-remainders",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "matrix-remainders"
+    },
+    "question_ids": [
+      "lesson10-q02",
+      "lesson10-q03"
+    ],
+    "key_points": [
+      "可从左边或右边提取 λI−A，商放在另一边，余项是数字矩阵。",
+      "λI−A 的一次项系数为 I，与非零多项式矩阵相乘使次数恰好增加1。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-similarity-theorem",
+    "title": "数字矩阵相似与特征矩阵相抵",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-matrix-remainders",
+      "ch02-similarity",
+      "ch03-equivalence"
+    ],
+    "sources": {
+      "textbook": "第3章3.4，印刷102–104页 / PDF109–111页，引理3.4.1及定理3.4.1",
+      "slides": "矩阵论3，第40、42–43张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "similarity-theorem",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "similarity-theorem"
+    },
+    "question_ids": [
+      "lesson10-q03"
+    ],
+    "key_points": [
+      "数字矩阵相似等价于同一数域上它们的特征矩阵相抵。",
+      "若左右乘子都是数字矩阵，比较一次项得到互逆关系。",
+      "一般充分性通过次数把 T 降为常数，再用 U₀T=I 证明它可逆。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-factor-criteria",
+    "title": "数字矩阵相似的因子判据",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-similarity-theorem",
+      "ch03-smith-uniqueness",
+      "ch03-elementary-reconstruction"
+    ],
+    "sources": {
+      "textbook": "第3章3.4，印刷104页 / PDF111页，定理3.4.2–3.4.3",
+      "slides": "矩阵论3，第44张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "factor-criteria",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "factor-criteria"
+    },
+    "question_ids": [
+      "lesson10-q04",
+      "lesson10-q05",
+      "lesson10-q06",
+      "lesson10-q07"
+    ],
+    "key_points": [
+      "同阶数字矩阵比较全部行列式因子、全部不变因子或含重数的全部初等因子，任取一组即可。",
+      "特征矩阵同阶满秩，因此初等因子判据中的同秩条件自动满足。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-route-selection",
+    "title": "相似判定题的计算路线",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-factor-criteria",
+      "ch03-block-elementary-divisors",
+      "ch02-similarity"
+    ],
+    "sources": {
+      "textbook": "第3章3.4，印刷104、115页 / PDF111、122页",
+      "slides": "矩阵论3，第44张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "exam-map",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "exam-map"
+    },
+    "question_ids": [
+      "lesson10-q05",
+      "lesson10-q06",
+      "lesson10-q07"
+    ],
+    "key_points": [
+      "证明相似需要完整的判据，否定相似只需一项不变量的差异。",
+      "有相同的 n 个互异特征值时可比较共同对角形。要找换基矩阵可用带可逆性检验的 AS=SB。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-jordan-block",
+    "title": "Jordan 块及其初等因子",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-matrix-factors",
+      "ch03-block-elementary-divisors"
+    ],
+    "sources": {
+      "textbook": "第3章3.5，印刷104页末–106页 / PDF111–113页，定义3.5.1及块性质",
+      "slides": "矩阵论3，第45–47张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "jordan-block",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "jordan-block"
+    },
+    "question_ids": [
+      "lesson10-q08"
+    ],
+    "key_points": [
+      "Jordan 块的主对角线是 a，上一条对角线是1。",
+      "k 阶块只贡献一份 (λ−a)^k，可用 k−1 阶常数子式证明。",
+      "每个块给特征值 a 提供一个独立特征方向。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-jordan-form",
+    "title": "从初等因子确定 Jordan 标准形",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-jordan-block",
+      "ch03-factor-criteria"
+    ],
+    "sources": {
+      "textbook": "第3章3.5，印刷106–107页 / PDF113–114页，定理3.5.1–3.5.3及例3.5.1",
+      "slides": "矩阵论3，第47–48张"
+    },
+    "lesson_ids": [
+      "lesson10-matrix-similarity"
+    ],
+    "lesson_anchor": "jordan-theorem",
+    "lesson_anchors": {
+      "lesson10-matrix-similarity": "jordan-theorem"
+    },
+    "question_ids": [
+      "lesson10-q08"
+    ],
+    "key_points": [
+      "每份初等因子对应一个块，根给出特征值，指数给出块大小。",
+      "所有块的阶数和应等于 n，Jordan 形只允许块排列顺序变化。",
+      "复矩阵的全部初等因子均为一次时可对角化。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-jordan-chain",
+    "title": "Jordan 链与广义特征向量",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-jordan-block"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷109–110页 / PDF116–117页，式（3.5.6）–（3.5.7）",
+      "slides": "矩阵论3，第49张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "jordan-chain",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "jordan-chain"
+    },
+    "question_ids": [
+      "lesson11-q01",
+      "lesson11-q02",
+      "lesson11-q07",
+      "lesson19-q05"
+    ],
+    "key_points": [
+      "链首在核中，后一个向量被 A−aI 送到前一个向量。",
+      "链尾回推后按首到尾排列。二阶链首需要在值域中。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-jordan-change-of-basis",
+    "title": "Jordan 变换矩阵的构造与验算",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-jordan-chain",
+      "ch03-jordan-form"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷108–110页 / PDF115–117页，例3.5.2",
+      "slides": "矩阵论3，第49–50张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "textbook-example",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "textbook-example"
+    },
+    "question_ids": [
+      "lesson11-q01",
+      "lesson11-q02",
+      "lesson11-q07",
+      "lesson19-q05"
+    ],
+    "key_points": [
+      "按 J 的块顺序排好各条链，得到 P。",
+      "分别检查 AP=PJ 与 P 的可逆性。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-cayley-hamilton",
+    "title": "Cayley–Hamilton 定理",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-matrix-factors"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷110–111页 / PDF117–118页，定理3.6.1",
+      "slides": "矩阵论3，第51–52张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "cayley-hamilton",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "cayley-hamilton"
+    },
+    "question_ids": [
+      "lesson11-q03"
+    ],
+    "key_points": [
+      "特征多项式代入矩阵得到零矩阵，常数项乘 I。",
+      "证明从伴随恒等式出发，比系数再左乘矩阵幂求和。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-annihilating-minimal-polynomial",
+    "title": "化零多项式与最小多项式",
+    "chapter": 3,
+    "type": "definition",
+    "prerequisites": [
+      "ch03-cayley-hamilton"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷111–112页 / PDF118–119页，定义3.6.1–3.6.2及定理3.6.2–3.6.3",
+      "slides": "矩阵论3，第53–55张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "minimal-polynomial",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "minimal-polynomial"
+    },
+    "question_ids": [
+      "lesson11-q04",
+      "lesson11-q05",
+      "lesson11-q06",
+      "lesson11-q08"
+    ],
+    "key_points": [
+      "使 g(A)=0 的标量多项式叫化零多项式，其中次数最低且首一的一个为最小多项式。",
+      "最小多项式唯一，整除所有化零多项式，根是特征值。相似矩阵最小多项式相同。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-minimal-polynomial-jordan",
+    "title": "由 Jordan 块和不变因子求最小多项式",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-annihilating-minimal-polynomial",
+      "ch03-jordan-form"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷112–113页 / PDF119–120页，例3.6.1及定理3.6.4–3.6.5",
+      "slides": "矩阵论3，第56张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "minimum-from-jordan",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "minimum-from-jordan"
+    },
+    "question_ids": [
+      "lesson11-q04",
+      "lesson11-q06",
+      "lesson11-q07",
+      "lesson11-q08",
+      "lesson19-q05"
+    ],
+    "key_points": [
+      "单块的最小多项式指数就是块阶数。块对角时取最小公倍式。",
+      "同根取最大块，最小多项式等于最后一个不变因子。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-minimal-polynomial-diagonalizability",
+    "title": "用最小多项式判断可对角化",
+    "chapter": 3,
+    "type": "theorem",
+    "prerequisites": [
+      "ch03-minimal-polynomial-jordan"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷113页 / PDF120页，定理3.6.6及例3.6.2",
+      "slides": "矩阵论3，第57张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "diagonalization",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "diagonalization"
+    },
+    "question_ids": [
+      "lesson11-q04",
+      "lesson11-q05"
+    ],
+    "key_points": [
+      "在复数域上，最小多项式无重根当且仅当可对角化。实数域要求拆为互异实一次因式。",
+      "若化零式能分解成互异一次因式，其因子最小多项式也满足同一条件。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch03-polynomial-power-reduction",
+    "title": "用多项式余式降低矩阵幂",
+    "chapter": 3,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch03-cayley-hamilton",
+      "ch03-annihilating-minimal-polynomial"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷110–111、116页 / PDF117–118、123页，定理3.6.1及习题11",
+      "slides": "矩阵论3，第51–54张"
+    },
+    "lesson_ids": [
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "lesson_anchor": "power-reduction",
+    "lesson_anchors": {
+      "lesson11-jordan-minimal-polynomial": "power-reduction"
+    },
+    "question_ids": [
+      "lesson11-q03",
+      "lesson11-q06"
+    ],
+    "key_points": [
+      "先取化零多项式 h，在标量多项式中做带余除法。",
+      "只把余式代入 A，使用最小多项式可得到次数低于最小多项式的余式。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-elementary",
+    "title": "初等矩阵与外积修正",
+    "chapter": 4,
+    "type": "definition",
+    "prerequisites": [],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷117–118页 / PDF124–125页",
+      "slides": "矩阵论4，第3–6张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "elementary",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "elementary"
+    },
+    "question_ids": [
+      "lesson12-q01",
+      "lesson12-q02"
+    ],
+    "key_points": [
+      "先由 v 的共轭转置读取输入的线性组合，再沿 u 方向减去相应倍数。",
+      "三种普通初等矩阵都能代入教材定义，普通初等行列变换保持秩。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-elementary-inverse",
+    "title": "初等矩阵的行列式与可逆性",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-elementary"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷117–118页 / PDF124–125页",
+      "slides": "矩阵论4，第4–6张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "elementary-inverse",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "elementary-inverse"
+    },
+    "question_ids": [
+      "lesson12-q02"
+    ],
+    "key_points": [
+      "E 的行列式是 1−σvᴴu，据此判定可逆。",
+      "可逆时只改参数 σ 就能得到逆。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-elimination",
+    "title": "初等下三角矩阵与消元倍数",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-elementary",
+      "ch04-elementary-inverse"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷118–119页 / PDF125–126页",
+      "slides": "矩阵论4，第7–8张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "elimination",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "elimination"
+    },
+    "question_ids": [
+      "lesson12-q05",
+      "lesson12-q06"
+    ],
+    "key_points": [
+      "从下方各行减去主元行的指定倍数，使用当前位置除以非零主元求倍数。",
+      "消元矩阵填倍数的相反数，撤销时加回倍数。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-householder",
+    "title": "Householder 矩阵及其反射",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-elementary",
+      "ch04-elementary-inverse"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷119–120页 / PDF126–127页",
+      "slides": "矩阵论4，第9–10张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "householder",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "householder"
+    },
+    "question_ids": [
+      "lesson12-q03"
+    ],
+    "key_points": [
+      "单位法向量 w 决定反射，只翻转沿 w 的投影。",
+      "复数域把 a 反射为不同的 b，需要等长且内积为实数。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-rank-factorization",
+    "title": "满秩分解与主元列法",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-elimination"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷120–125页 / PDF127–132页",
+      "slides": "矩阵论4，第11–14张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "rank-factorization",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "rank-factorization"
+    },
+    "question_ids": [
+      "lesson12-q04",
+      "lesson12-q07",
+      "lesson18-q06",
+      "lesson19-q06"
+    ],
+    "key_points": [
+      "若 A 的秩为 r>0，两因子尺寸为 m×r 和 r×n，秩均为 r。",
+      "最简形定位主元列，从原矩阵取这些列作 B，以最简形非零行为 C。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-lu",
+    "title": "LU 分解的条件与消元算法",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-elimination"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷125–127、129–130页 / PDF132–134、136–137页",
+      "slides": "矩阵论4，第15–19、25–35张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "lu",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "lu"
+    },
+    "question_ids": [
+      "lesson12-q05",
+      "lesson12-q06",
+      "lesson12-q08"
+    ],
+    "key_points": [
+      "对可逆方阵，不换行的标准 LU 存在当且仅当顺序主子式均非零。",
+      "上三角因子是消元结果，单位下三角因子记录减去的消元倍数。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-ldu",
+    "title": "LDU 分解与顺序主子式",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-lu"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷127–128页 / PDF134–135页",
+      "slides": "矩阵论4，第20–21、27–31张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "lu",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "lu"
+    },
+    "question_ids": [
+      "lesson12-q05",
+      "lesson12-q08"
+    ],
+    "key_points": [
+      "D 抽取 LU 的主元，U 逐行除以主元归一。",
+      "D 的对角元是相邻顺序主子式的比。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-permutation",
+    "title": "排列矩阵与换行的三角分解",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-elimination",
+      "ch04-lu"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷128–130页 / PDF135–137页",
+      "slides": "矩阵论4，第21–25张"
+    },
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu"
+    ],
+    "lesson_anchor": "permutation",
+    "lesson_anchors": {
+      "lesson12-elementary-rank-lu": "permutation"
+    },
+    "question_ids": [
+      "lesson12-q06"
+    ],
+    "key_points": [
+      "可逆方阵换行后可作三角分解，写作 PA=LŨ。",
+      "后续换行时，L 中对应行里先前记录的倍数也要换。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-qr",
+    "title": "QR 分解的条件与唯一性",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch01-gram-schmidt"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷130–131页 / PDF137–138页",
+      "slides": "矩阵论4，第36–38、43张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "qr",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "qr"
+    },
+    "question_ids": [
+      "lesson13-q01",
+      "lesson13-q02",
+      "lesson13-q07"
+    ],
+    "key_points": [
+      "可逆方阵可分成酉（正交）因子与可逆上三角因子。",
+      "每对因子相差逐列的模为1因子，固定 R 对角元均为正实数可消除这种自由度。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-gram-schmidt",
+    "title": "按列正交化求 QR",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-qr",
+      "ch01-orthogonal-projection"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷130–131页 / PDF137–138页",
+      "slides": "矩阵论4，第37–38、42张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "gram-schmidt",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "gram-schmidt"
+    },
+    "question_ids": [
+      "lesson13-q01",
+      "lesson13-q07"
+    ],
+    "key_points": [
+      "旧方向的坐标放在 R 当前列，残差的长度放在对角线。",
+      "检查 Q 的列内积和 QR 各列，复数投影使用共轭转置。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-householder-qr",
+    "title": "Householder 消元与薄 QR",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-householder",
+      "ch04-qr"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷131–132页 / PDF138–139页",
+      "slides": "矩阵论4，第39–40、43张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "householder-qr",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "householder-qr"
+    },
+    "question_ids": [
+      "lesson13-q02",
+      "lesson13-q07"
+    ],
+    "key_points": [
+      "列满秩时每步可用反射把当前列的尾段化成只有首项非零，已经消出的零仍保留。",
+      "完整消元为 WA=[R;0]，薄 QR 取 Wᴴ 的前 n 列。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-rank-deficient",
+    "title": "一般矩阵的列正交规范分解",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-rank-factorization",
+      "ch04-householder-qr"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷132页 / PDF139页",
+      "slides": "矩阵论4，第41张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "rank-deficient",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "rank-deficient"
+    },
+    "question_ids": [
+      "lesson13-q03"
+    ],
+    "key_points": [
+      "秩为 r>0 时可先作 A=BC，然后给列满秩因子 B 做薄 QR。",
+      "Q₁ 有 r 个标准正交列，R 有 r 个独立行。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-schur",
+    "title": "酉相似与 Schur 三角化",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch02-eigenpair",
+      "ch02-invariant-subspace",
+      "ch04-qr"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷133–134页 / PDF140–141页",
+      "slides": "矩阵论4，第44–45张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "schur",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "schur"
+    },
+    "question_ids": [
+      "lesson13-q04",
+      "lesson13-q06",
+      "lesson13-q08"
+    ],
+    "key_points": [
+      "任意复方阵可酉相似成上三角，对角元是特征值，可指定顺序。",
+      "先取第一根单位特征向量，再补正交基，对右下块归纳。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-normal",
+    "title": "正规矩阵与酉对角化",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-schur"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷134–135页 / PDF141–142页",
+      "slides": "矩阵论4，第46张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "normal",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "normal"
+    },
+    "question_ids": [
+      "lesson13-q05",
+      "lesson13-q06",
+      "lesson13-q08"
+    ],
+    "key_points": [
+      "A 正规当且仅当 AAᴴ=AᴴA，等价于存在一组标准正交特征向量。",
+      "上三角正规矩阵的首行长度等于首列长度，迫使首行非对角元素为零，递归得到对角。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-spectral",
+    "title": "Hermite 谱分解与共同特征基",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-normal",
+      "ch01-gram-schmidt"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷135–138页 / PDF142–145页",
+      "slides": "矩阵论4，第47–49张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "spectral",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "spectral"
+    },
+    "question_ids": [
+      "lesson13-q05"
+    ],
+    "key_points": [
+      "Hermite 矩阵的特征值为实数，实对称矩阵可以实正交对角化。",
+      "两个正规矩阵可交换时，先按 A 的特征子空间分块，再在块内给 B 找正交特征基。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-real-schur",
+    "title": "实 Schur 形中的二阶块",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-schur",
+      "ch04-householder-qr"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷137–138页 / PDF144–145页",
+      "slides": "矩阵论4，第49张"
+    },
+    "lesson_ids": [
+      "lesson13-qr-schur-normal"
+    ],
+    "lesson_anchor": "real-schur",
+    "lesson_anchors": {
+      "lesson13-qr-schur-normal": "real-schur"
+    },
+    "question_ids": [],
+    "key_points": [
+      "实方阵可以正交相似成拟上三角，二阶对角块容纳一对共轭非实特征值。",
+      "复特征向量的实部和虚部张成实不变平面。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-gram-matrices",
+    "title": "Gram 矩阵与正谱配对",
+    "chapter": 4,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-spectral"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷139–140页 / PDF146–147页",
+      "slides": "矩阵论4，第50张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "gram",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "gram"
+    },
+    "question_ids": [
+      "lesson14-q06",
+      "lesson14-q07"
+    ],
+    "key_points": [
+      "xᴴAᴴAx 等于 Ax 的长度平方，核与 A 相同。",
+      "两侧 Gram 矩阵的正特征值及重数一致。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-singular-values",
+    "title": "奇异值和左右奇异向量",
+    "chapter": 4,
+    "type": "definition",
+    "prerequisites": [
+      "ch04-gram-matrices"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷139–140页 / PDF146–147页",
+      "slides": "矩阵论4，第51–52张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "singular-values",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "singular-values"
+    },
+    "question_ids": [
+      "lesson14-q01",
+      "lesson14-q02",
+      "lesson14-q07"
+    ],
+    "key_points": [
+      "对 Gram 正特征值开平方，得到正奇异值。",
+      "正奇异值用 Au/σ 配对，零方向单独在两侧求核。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch04-svd",
+    "title": "完整与紧凑 SVD",
+    "chapter": 4,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch04-singular-values",
+      "ch01-gram-schmidt"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷140–142页 / PDF147–149页",
+      "slides": "矩阵论4，第53–54张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "svd",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "svd"
+    },
+    "question_ids": [
+      "lesson14-q01",
+      "lesson14-q02",
+      "lesson14-q07"
+    ],
+    "key_points": [
+      "按教材顺序将右向量放进 U，左向量放进 V。",
+      "完整 SVD 补齐两侧基后，用 AU=VD 逐列验证。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-hermite-form",
+    "title": "Hermite 矩阵与二次型的实值性",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch04-spectral",
+      "ch04-gram-matrices"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷146–149页 / PDF153–156页",
+      "slides": "矩阵论5，第3–7、11张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "hermite",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "hermite"
+    },
+    "question_ids": [
+      "lesson14-q03",
+      "lesson14-q04"
+    ],
+    "key_points": [
+      "系数矩阵为 Hermite 当且仅当对所有复向量二次式都取实值。",
+      "用标准正交特征基消去交叉项。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-congruence",
+    "title": "相合、标准形和规范形",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-hermite-form"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷147–150页 / PDF154–157页",
+      "slides": "矩阵论5，第7–8、12–14张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "congruence",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "congruence"
+    },
+    "question_ids": [
+      "lesson14-q04"
+    ],
+    "key_points": [
+      "在二次型中代入 x=Py，系数矩阵变成 PᴴHP。",
+      "酉换基保留原特征值，一般可逆缩放把非零系数化为正负1。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-inertia",
+    "title": "Sylvester 惯性定律",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch05-congruence"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷148–150页 / PDF155–157页",
+      "slides": "矩阵论5，第9–10、14张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "inertia",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "inertia"
+    },
+    "question_ids": [
+      "lesson14-q04",
+      "lesson14-q05"
+    ],
+    "key_points": [
+      "惯性依次计正、负、零特征值，按重数计。",
+      "同阶 Hermite 矩阵相合当且仅当三项惯性一致。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-sign",
+    "title": "用惯性判断二次型的符号",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-inertia"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷150–151页 / PDF157–158页",
+      "slides": "矩阵论5，第15–19张"
+    },
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia"
+    ],
+    "lesson_anchor": "classification",
+    "lesson_anchors": {
+      "lesson14-svd-hermite-inertia": "classification"
+    },
+    "question_ids": [
+      "lesson14-q05",
+      "lesson14-q06"
+    ],
+    "key_points": [
+      "没有负项即半正定，所有方向严格为正才正定。",
+      "不定时二次式取零也可能来自正负抵消。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-positive-spectrum",
+    "title": "正定与半正定的等价判据",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch05-sign"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷151–154页 / PDF158–161页",
+      "slides": "矩阵论5，第20–25张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "spectral-tests",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "spectral-tests"
+    },
+    "question_ids": [
+      "lesson15-q01",
+      "lesson15-q08"
+    ],
+    "key_points": [
+      "对 Hermite 方阵，正定对应特征值全正，半正定对应全非负。",
+      "Gram 型分解把二次型变成长度平方。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-schur-complement",
+    "title": "分块配方与 Schur 补",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-positive-spectrum"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷153–154页 / PDF160–161页",
+      "slides": "矩阵论5，第23、26–28张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "schur-complement",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "schur-complement"
+    },
+    "question_ids": [
+      "lesson15-q07",
+      "lesson19-q07"
+    ],
+    "key_points": [
+      "首块正定时，配方后用 Schur 补判断剩余块的正性。",
+      "块消元给出整矩阵行列式等于两个对角块行列式的乘积。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-principal-minors",
+    "title": "正定与半正定的主子式判据",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-schur-complement"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷154–156页 / PDF161–163页",
+      "slides": "矩阵论5，第26–30张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "principal-minors",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "principal-minors"
+    },
+    "question_ids": [
+      "lesson15-q03",
+      "lesson15-q07",
+      "lesson19-q07"
+    ],
+    "key_points": [
+      "正定检查顺序主子式严格为正。",
+      "半正定用所有主子式非负或直接看谱。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-cholesky",
+    "title": "Cholesky 分解",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-principal-minors"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷157页 / PDF164页",
+      "slides": "矩阵论5，第31–32张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "cholesky",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "cholesky"
+    },
+    "question_ids": [
+      "lesson15-q02"
+    ],
+    "key_points": [
+      "正定 Hermite 矩阵可写为 LLᴴ。",
+      "逐列开方并回乘检查，主元平方对应顺序主子式的相邻比值。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-generalized-eigen",
+    "title": "正定约束下的广义特征值",
+    "chapter": 5,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch05-cholesky"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷157–158页 / PDF164–165页",
+      "slides": "矩阵论5，第33–35张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "generalized",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "generalized"
+    },
+    "question_ids": [
+      "lesson15-q04"
+    ],
+    "key_points": [
+      "B 正定时用其 Cholesky 因子将 B 化为单位阵。",
+      "求出新坐标特征向量后换回原坐标并代入验算。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-matrix-order",
+    "title": "Hermite 矩阵的偏序与相合",
+    "chapter": 5,
+    "type": "definition",
+    "prerequisites": [
+      "ch05-positive-spectrum"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷159–160页 / PDF166–167页",
+      "slides": "矩阵论5，第36–39张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "matrix-order",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "matrix-order"
+    },
+    "question_ids": [
+      "lesson15-q05"
+    ],
+    "key_points": [
+      "同阶 Hermite 矩阵的大小由差的二次型判定。",
+      "列满秩换元保持严格不等式。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-inverse-square",
+    "title": "取逆反序与平方的条件",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch05-generalized-eigen",
+      "ch05-matrix-order"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷161–162页 / PDF168–169页",
+      "slides": "矩阵论5，第42–43张"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "inverse-order",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "inverse-order"
+    },
+    "question_ids": [
+      "lesson15-q05"
+    ],
+    "key_points": [
+      "正定时取逆反序。",
+      "对可交换的半正定 Hermite 矩阵，平方保持弱序。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-rayleigh",
+    "title": "Rayleigh 商与极大极小",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch05-matrix-order"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷162–164页 / PDF169–171页",
+      "slides": "本章课件未覆盖5.4，见教材"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "rayleigh",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "rayleigh"
+    },
+    "question_ids": [
+      "lesson15-q06"
+    ],
+    "key_points": [
+      "Rayleigh 商是特征值的加权平均，且对输入缩放不变。",
+      "按维数限制子空间可以刻画中间特征值。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch05-interlacing-perturbation",
+    "title": "特征值交错与扰动估计",
+    "chapter": 5,
+    "type": "theorem",
+    "prerequisites": [
+      "ch05-rayleigh"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷164–166页 / PDF171–173页",
+      "slides": "本章课件未覆盖5.4，见教材"
+    },
+    "lesson_ids": [
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "lesson_anchor": "interlacing",
+    "lesson_anchors": {
+      "lesson15-positive-definite-matrix-order": "interlacing"
+    },
+    "question_ids": [
+      "lesson15-q06"
+    ],
+    "key_points": [
+      "正交压缩少一维时，特征值与原矩阵按序交错。",
+      "Hermite 扰动的最大和最小特征值给出各按序特征值的改变量界。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-vector-norm",
+    "title": "向量范数与三条公理",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷169–172页 / PDF176–179页",
+      "slides": "矩阵论6，第2–10张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "vector-norms",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "vector-norms"
+    },
+    "question_ids": [
+      "lesson16-q01",
+      "lesson16-q02"
+    ],
+    "key_points": [
+      "非负性含归零条件，齐次性取标量的模，三角不等式控制向量和。",
+      "复坐标先取模，再求和、平方和开根号或取最大值。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-norm-equivalence",
+    "title": "有限维范数等价",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-vector-norm"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷173–176页 / PDF180–183页",
+      "slides": "矩阵论6，第8、12–17、21张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "equivalence",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "equivalence"
+    },
+    "question_ids": [],
+    "key_points": [
+      "双边界中的两个正常数独立于输入。",
+      "有限维等价保证用任一种范数判断误差趋零的结果相同。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-matrix-norm",
+    "title": "矩阵范数与 Frobenius 范数",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [
+      "ch06-vector-norm"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷175–176页 / PDF182–183页",
+      "slides": "矩阵论6，第19–21张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "matrix-norms",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "matrix-norms"
+    },
+    "question_ids": [
+      "lesson16-q03",
+      "lesson16-q06",
+      "lesson16-q07"
+    ],
+    "key_points": [
+      "普通矩阵范数满足三条公理。",
+      "Frobenius 范数平方等于元素模平方和以及 Gram 矩阵的迹。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-compatibility",
+    "title": "矩阵范数的相容性",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [
+      "ch06-matrix-norm"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷176–177页 / PDF183–184页",
+      "slides": "矩阵论6，第22–25张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "compatibility",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "compatibility"
+    },
+    "question_ids": [
+      "lesson16-q03",
+      "lesson16-q04"
+    ],
+    "key_points": [
+      "相容性给出乘积范数的上界。",
+      "Frobenius 范数相容，单元素最大值范数在二阶时有反例。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-induced-norm",
+    "title": "算子范数与最大放大倍数",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [
+      "ch06-vector-norm",
+      "ch06-compatibility"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷177–180页 / PDF184–187页",
+      "slides": "矩阵论6，第28–33张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "induced-norm",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "induced-norm"
+    },
+    "question_ids": [
+      "lesson16-q04"
+    ],
+    "key_points": [
+      "固定输入输出向量范数，将非零输入归一化后求最大值。",
+      "串联算子时，前一个输出和后一个输入要用同一种中间范数。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-norm-formulas",
+    "title": "列和、行和与谱范数",
+    "chapter": 6,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch06-induced-norm"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷180–181页 / PDF187–188页",
+      "slides": "矩阵论6，第34–35张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "compute-four",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "compute-four"
+    },
+    "question_ids": [
+      "lesson16-q05",
+      "lesson16-q06"
+    ],
+    "key_points": [
+      "一范数取最大绝对列和，无穷范数取最大绝对行和。",
+      "二范数等于 Gram 矩阵最大特征值的平方根。要说明上界和取等。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-spectral-radius",
+    "title": "谱半径的相容范数上界",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-compatibility"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷177页 / PDF184页",
+      "slides": "矩阵论6，第25–26张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "spectral-radius",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "spectral-radius"
+    },
+    "question_ids": [
+      "lesson16-q08"
+    ],
+    "key_points": [
+      "对方阵及其任一自相容范数，谱半径不超过该范数。",
+      "给特征向量两边取配套的向量范数，再按齐次性约去正数。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-spectral-properties",
+    "title": "酉不变性与谱范数比较",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-norm-formulas",
+      "ch06-spectral-radius"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷181–182页 / PDF188–189页",
+      "slides": "矩阵论6，第35–37张"
+    },
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms"
+    ],
+    "lesson_anchor": "spectral-properties",
+    "lesson_anchors": {
+      "lesson16-vector-matrix-norms": "spectral-properties"
+    },
+    "question_ids": [
+      "lesson16-q07",
+      "lesson16-q08"
+    ],
+    "key_points": [
+      "二范数和 Frobenius 范数在左右酉乘法下保持。",
+      "正规矩阵二范数等于谱半径。一般方阵可用非零幂零矩阵辨析。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-matrix-limit",
+    "title": "矩阵序列的逐项与范数收敛",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [
+      "ch06-norm-equivalence"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷182页末–183页 / PDF189页末–190页",
+      "slides": "矩阵论6，第38–41张"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "matrix-limit",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "matrix-limit"
+    },
+    "question_ids": [
+      "lesson17-q01"
+    ],
+    "key_points": [
+      "固定尺寸时逐项收敛与任一范数下误差趋零等价。",
+      "可逆矩阵序列的极限矩阵可以奇异。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-matrix-powers",
+    "title": "矩阵幂趋零与谱半径判据",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-matrix-limit",
+      "ch06-spectral-radius",
+      "ch03-jordan-block"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷183–185页上部 / PDF190–192页上部",
+      "slides": "矩阵论6，第42–44张"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "matrix-powers",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "matrix-powers"
+    },
+    "question_ids": [
+      "lesson17-q01",
+      "lesson17-q02",
+      "lesson17-q06",
+      "lesson19-q08"
+    ],
+    "key_points": [
+      "矩阵幂趋零的充要条件是谱半径严格小于1。",
+      "相容范数小于1是充分判据。Jordan 块中固定次数的多项式因子可被指数衰减压住。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-matrix-series",
+    "title": "矩阵级数与绝对收敛",
+    "chapter": 6,
+    "type": "definition",
+    "prerequisites": [
+      "ch06-matrix-limit"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷185–186页 / PDF192–193页",
+      "slides": "矩阵论6，第45–48张"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "matrix-series",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "matrix-series"
+    },
+    "question_ids": [],
+    "key_points": [
+      "级数收敛看部分和的极限，通项趋零是必要条件。",
+      "绝对收敛等价于任一种矩阵范数构成的非负级数收敛。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-power-series",
+    "title": "矩阵幂级数的收敛半径",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-matrix-powers",
+      "ch06-matrix-series"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷186–188页上部 / PDF193–195页上部",
+      "slides": "矩阵论6，第49–54张"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "power-series",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "power-series"
+    },
+    "question_ids": [
+      "lesson17-q07"
+    ],
+    "key_points": [
+      "谱半径小于标量收敛半径则绝对收敛，大于则发散。",
+      "等于收敛半径时还须检查边界和 Jordan 块。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-geometric-series",
+    "title": "矩阵几何级数求和与误差",
+    "chapter": 6,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch06-matrix-powers",
+      "ch06-matrix-series"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷188–189页上部 / PDF195–196页上部",
+      "slides": "矩阵论6，第55–56张"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "geometric-series",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "geometric-series"
+    },
+    "question_ids": [
+      "lesson17-q02",
+      "lesson17-q03",
+      "lesson17-q06",
+      "lesson17-q07",
+      "lesson19-q08"
+    ],
+    "key_points": [
+      "识别公比后先用谱半径判收敛，从零次幂求和得到逆矩阵。",
+      "截到第 m 次幂，首个遗漏项为第 m+1 次幂。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-inverse-perturbation",
+    "title": "逆矩阵的扰动与相对误差",
+    "chapter": 6,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch06-geometric-series",
+      "ch06-compatibility"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷190–191页 / PDF197–198页",
+      "slides": "矩阵论6，第55–56张为前置，§6.4 见教材"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "inverse-perturbation",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "inverse-perturbation"
+    },
+    "question_ids": [
+      "lesson17-q04",
+      "lesson17-q05"
+    ],
+    "key_points": [
+      "提取原矩阵，检查归一化后的乘积范数。",
+      "当 q 为扰动乘积的范数且 q<1，逆矩阵相对误差至多 q/(1-q)。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-condition-number",
+    "title": "条件数与方程组解的扰动",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-inverse-perturbation"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷191–193页 / PDF198–200页",
+      "slides": "§6.4 见教材"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "condition-number",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "condition-number"
+    },
+    "question_ids": [
+      "lesson17-q05"
+    ],
+    "key_points": [
+      "条件数取原矩阵与其逆的范数乘积。",
+      "对两个方程作差，估计右端扰动与系数扰动在解上的合成影响。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch06-gershgorin",
+    "title": "盖尔圆盘与特征值扰动",
+    "chapter": 6,
+    "type": "theorem",
+    "prerequisites": [
+      "ch06-spectral-radius"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷193–198页上部 / PDF200–205页上部",
+      "slides": "§6.4.3 星号节见教材"
+    },
+    "lesson_ids": [
+      "lesson17-matrix-series-perturbation"
+    ],
+    "lesson_anchor": "gershgorin",
+    "lesson_anchors": {
+      "lesson17-matrix-series-perturbation": "gershgorin"
+    },
+    "question_ids": [
+      "lesson17-q08"
+    ],
+    "key_points": [
+      "圆心是对角元，半径是同一行其余元素的模之和。",
+      "圆盘分离时按代数重数计数，可通过对角相似缩小定位区间。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-penrose-conditions",
+    "title": "Penrose 方程与常用广义逆",
+    "chapter": 8,
+    "type": "definition",
+    "prerequisites": [],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷233–234页 / PDF240–241页",
+      "slides": "矩阵论8，第2–3张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "penrose",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "penrose"
+    },
+    "question_ids": [
+      "lesson18-q01",
+      "lesson19-q02"
+    ],
+    "key_points": [
+      "G 的尺寸与 A 对调。",
+      "减号逆满足（1），加号逆满足全部四条条件。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-minus-inverse",
+    "title": "减号逆与任意相容右端项",
+    "chapter": 8,
+    "type": "theorem",
+    "prerequisites": [
+      "ch08-penrose-conditions",
+      "ch02-range"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷235页 / PDF242页",
+      "slides": "矩阵论8，第9张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "minus-inverse",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "minus-inverse"
+    },
+    "question_ids": [
+      "lesson18-q02",
+      "lesson18-q07"
+    ],
+    "key_points": [
+      "把 b=Ay 代入可得 AGA=A 的充要性质。",
+      "任取 y 后再用单位向量逐列比较。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-construct-inverse",
+    "title": "减号逆的秩标准形与构造",
+    "chapter": 8,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch08-minus-inverse",
+      "ch04-rank-factorization"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷234页 / PDF241页",
+      "slides": "矩阵论8，第4–8张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "construct-inverse",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "construct-inverse"
+    },
+    "question_ids": [
+      "lesson18-q03",
+      "lesson18-q05",
+      "lesson18-q06",
+      "lesson18-q07"
+    ],
+    "key_points": [
+      "PAQ=J 后，Q 的逆乘 G 再乘 P 的逆，其左上块为 I_r。",
+      "只求一个时可取自由块为零，或由满秩分解构造。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-consistency",
+    "title": "用广义逆判断相容性",
+    "chapter": 8,
+    "type": "theorem",
+    "prerequisites": [
+      "ch08-minus-inverse",
+      "ch02-range"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷235–236页 / PDF242–243页",
+      "slides": "矩阵论8，第9、11张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "two-right-sides",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "two-right-sides"
+    },
+    "question_ids": [
+      "lesson18-q02",
+      "lesson18-q03",
+      "lesson18-q08"
+    ],
+    "key_points": [
+      "固定减号逆 G 后，AGb=b 等价于 Ax=b 有解。",
+      "代回后明确说明相容或不相容。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-kernel-directions",
+    "title": "零空间与 I−GA 的列空间",
+    "chapter": 8,
+    "type": "proof",
+    "prerequisites": [
+      "ch08-minus-inverse",
+      "ch02-kernel",
+      "ch02-rank-nullity"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷235–236页 / PDF242–243页",
+      "slides": "矩阵论8，第11张与11月20日课堂"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "solution-set",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "solution-set"
+    },
+    "question_ids": [
+      "lesson18-q04",
+      "lesson19-q03"
+    ],
+    "key_points": [
+      "A(I−GA)=0。",
+      "若 Az=0，则 (I−GA)z=z，所以零空间里的所有方向都能生成。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-exact-solutions",
+    "title": "相容方程组的精确通解",
+    "chapter": 8,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch08-consistency",
+      "ch08-kernel-directions"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷235–236页 / PDF242–243页",
+      "slides": "矩阵论8，第11张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "solution-set",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "solution-set"
+    },
+    "question_ids": [
+      "lesson18-q04",
+      "lesson18-q05"
+    ],
+    "key_points": [
+      "通解为特解 Gb 加任意零空间向量。",
+      "不同减号逆可给出不同特解，精确解集一致。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-matrix-equation",
+    "title": "Penrose 矩阵方程与全部减号逆",
+    "chapter": 8,
+    "type": "theorem",
+    "prerequisites": [
+      "ch08-exact-solutions",
+      "ch08-construct-inverse"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷235–236页 / PDF242–243页",
+      "slides": "矩阵论8，第10、12张"
+    },
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency"
+    ],
+    "lesson_anchor": "matrix-equation",
+    "lesson_anchors": {
+      "lesson18-generalized-inverse-consistency": "matrix-equation"
+    },
+    "question_ids": [
+      "lesson18-q08"
+    ],
+    "key_points": [
+      "分别取 A、B 的减号逆 G、H，再检验 AGCHB=C。",
+      "通解由特解和任意齐次方向组成。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-minimum-norm",
+    "title": "相容方程组的极小范数解",
+    "chapter": 8,
+    "type": "theorem",
+    "prerequisites": [
+      "ch08-exact-solutions",
+      "ch01-orthogonal-projection"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷236–239页 / PDF243–246页",
+      "slides": "11月20日课堂，《矩阵论8》第19张"
+    },
+    "lesson_ids": [
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "lesson_anchor": "minimum-norm",
+    "lesson_anchors": {
+      "lesson19-moore-penrose-least-squares": "minimum-norm"
+    },
+    "question_ids": [
+      "lesson19-q01"
+    ],
+    "key_points": [
+      "在精确解集中选取与零空间正交的向量。",
+      "极小范数广义逆满足第（1）、（4）条 Penrose 方程。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-least-squares",
+    "title": "列空间投影、残差与法方程",
+    "chapter": 8,
+    "type": "theorem",
+    "prerequisites": [
+      "ch01-orthogonal-projection",
+      "ch08-consistency"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷239–242页 / PDF246–249页",
+      "slides": "11月24日课堂，《矩阵论8》第19张"
+    },
+    "lesson_ids": [
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "lesson_anchor": "least-squares",
+    "lesson_anchors": {
+      "lesson19-moore-penrose-least-squares": "least-squares"
+    },
+    "question_ids": [
+      "lesson19-q01",
+      "lesson19-q03"
+    ],
+    "key_points": [
+      "最小二乘时，输出等于右端项在列空间上的正交投影。",
+      "残差垂直于列空间，等价于法方程。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-moore-penrose",
+    "title": "Moore–Penrose 逆的存在唯一性",
+    "chapter": 8,
+    "type": "definition",
+    "prerequisites": [
+      "ch08-penrose-conditions",
+      "ch08-minimum-norm",
+      "ch08-least-squares"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷242–243、245–246页 / PDF249–250、252–253页",
+      "slides": "《矩阵论8》第13、20张"
+    },
+    "lesson_ids": [
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "lesson_anchor": "moore-penrose",
+    "lesson_anchors": {
+      "lesson19-moore-penrose-least-squares": "moore-penrose"
+    },
+    "question_ids": [],
+    "key_points": [
+      "加号逆由四条 Penrose 方程确定。",
+      "先达到最小残差，再选择最短的输入向量。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-mp-computation",
+    "title": "满秩分解和 SVD 求加号逆",
+    "chapter": 8,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch08-moore-penrose",
+      "ch04-rank-factorization",
+      "ch04-svd"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷243–244页 / PDF250–251页",
+      "slides": "《矩阵论8》第13–17张"
+    },
+    "lesson_ids": [
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "lesson_anchor": "rank-factorization",
+    "lesson_anchors": {
+      "lesson19-moore-penrose-least-squares": "rank-factorization"
+    },
+    "question_ids": [
+      "lesson19-q02",
+      "lesson19-q04",
+      "lesson19-q06"
+    ],
+    "key_points": [
+      "从原矩阵取主元列，再取行最简形的非零行。",
+      "两个 Gram 矩阵均为秩阶方阵，分解因子的逆按反序相乘。"
+    ],
+    "relations": []
+  },
+  {
+    "id": "ch08-mp-solutions",
+    "title": "用加号逆判相容与写两类通解",
+    "chapter": 8,
+    "type": "algorithm",
+    "prerequisites": [
+      "ch08-mp-computation",
+      "ch08-kernel-directions",
+      "ch08-minimum-norm",
+      "ch08-least-squares"
+    ],
+    "sources": {
+      "textbook": "戴华《矩阵论》，印刷245–246页 / PDF252–253页",
+      "slides": "《矩阵论8》第18–21张"
+    },
+    "lesson_ids": [
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "lesson_anchor": "solution-branches",
+    "lesson_anchors": {
+      "lesson19-moore-penrose-least-squares": "solution-branches"
+    },
+    "question_ids": [
+      "lesson19-q01",
+      "lesson19-q03",
+      "lesson19-q04",
+      "lesson19-q06"
+    ],
+    "key_points": [
+      "先算 A⁺b，再代回判定相容性。",
+      "加上零空间方向后得到精确通解或最小二乘通解，特解的名称随相容性确定。"
+    ],
+    "relations": []
+  }
+]

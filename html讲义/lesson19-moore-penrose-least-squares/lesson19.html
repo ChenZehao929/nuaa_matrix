@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第19讲 · 极小范数解、最小二乘与 Moore–Penrose 逆</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第8章 §8.3–8.5 · 第19讲</div>
+    <h1>极小范数解、最小二乘与 Moore–Penrose 逆</h1>
+    <p class="subtitle">先让 $Ax$ 尽量接近 $b$，再从达到这个距离的解中挑出最短的 $x$。</p>
+    <ul class="goals">
+      <li>区分最小化 $\|x\|_2$ 和最小化 $\|Ax-b\|_2$，能用正交性解释两步各自发生在哪里。</li>
+      <li>会用满秩分解求 $A^+$，也能在题目给出 SVD 或满秩条件时选用相应公式。</li>
+      <li>会算 $x_0=A^+b$、代回判断相容性、写通解并准确命名 $x_0$。</li>
+      <li>用一套 50 分钟小测检查 Jordan 链、广义逆、正定性和矩阵级数。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与课堂导出</strong>
+      <ul>
+        <li>戴华《矩阵论》§8.3 印刷236–239页 / PDF243–246页，§8.4 印刷239–242页 / PDF246–249页，§8.5 印刷242–246页 / PDF249–253页。第8章习题8、9、15 见印刷247页 / PDF254页。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=243">打开教材</a></li>
+        <li>《矩阵论8》第13–15张给出 SVD、满秩分解和特例，第16–17张列性质与适用条件，第18–21张讲两类方程组及例题。§8.3–8.4 的几何讲法参考逐字稿，正式表述按教材。<a href="../../课件_按单元划分/矩阵论8.ppt">打开课件</a></li>
+        <li>历年题核对了汇编 PDF86–87、93–97页。知识点整理 PNG120–123 的相关公式以教材实数域记号复核。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=97">打开试题汇编</a></li>
+      </ul>
+      <details>
+        <summary>课堂重点与回听位置</summary>
+        <ul>
+          <li><strong>11月20日 14:55，约 24:15、36:04。</strong>概要定位到解集的几何和正交条件，逐字稿用沿零空间移动的解集来解释极小范数。对应本讲第一节。</li>
+          <li><strong>11月24日 14:00 逐字稿。</strong>老师把第1章的正交投影、第4章的 QR 与本章的最小二乘连在一起，从右端项向列空间作垂线。对应第二节的残差分解。</li>
+          <li><strong>11月24日 14:55 逐字稿。</strong>手算优先用行最简形做满秩分解，分别列出两个低阶方阵和它们的逆。算完 $x_0$ 就代回 $Ax_0=b$，再按相容性写解的名称。对应第四、五节。</li>
+          <li><strong>11月27日 14:55，概要约 10:52、22:36 起。</strong>复习强调满秩分解、加号逆和中间步骤。综合题的复习权重据此安排，理论推导帮助检查计算。</li>
+        </ul>
+        <p>11月24日两节在现有概要目录中缺失，对应讲授内容依据术语校对版逐字稿。时间点取自11月20日及27日同节概要。</p>
+      </details>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>按课堂重点读。</strong>11月20日后半节讲了怎样从精确解里选最短的 $x$，11月24日前半节讲了怎样把 $b$ 投到列空间来理解最小二乘。24日后半节与27日复习强调<strong>满秩分解 → 算 $A^+$ → 代回判相容 → 写特解和通解</strong>。时间紧可以先做第四、五节的课件算例。完整推导、SVD、QR 算例和额外性质可展开查阅。</p>
+    </div>
+
+    <h2 id="minimum-norm">一、已经有解，哪一个离原点最近？</h2>
+    <p>回忆第18讲：$Ax=b$ 相容时，解集是一个特解加 $N(A)$。再用第1章的正交投影和勾股定理，就能从这组解里选出最短的一个。本讲沿用 $A=uc^{\mathsf T}$，其中 $u=(1,2)^{\mathsf T}$、$c=(1,2,1)^{\mathsf T}$，所以 $Ax=u(c^{\mathsf T}x)$。</p>
+    <p><strong>教材 §8.3，定理8.3.5–8.3.6。</strong>对相容的 $Ax=b$，在全部精确解中使 $\|x\|_2$ 最小的解称为极小范数解，它唯一。固定的 $G\in\mathbb R^{n\times m}$ 对每个 $b\in R(A)$ 都能给出这个解，当且仅当 $G\in A\{1,4\}$，即 $AGA=A$ 且 $(GA)^{\mathsf T}=GA$。</p>
+    <p>取 $b=3u=(3,6)^{\mathsf T}$。条件只有 $c^{\mathsf T}x=3$。沿 $c$ 方向取 $x_*=(3/6)c=(1/2,1,1/2)^{\mathsf T}$，因为 $c^{\mathsf T}c=6$。第18讲的特解 $(3,0,0)^{\mathsf T}$ 长度平方为 $9$，而 $\|x_*\|_2^2=3/2$。自由方向都满足 $c^{\mathsf T}z=0$，加这些方向只会让解更长。取 $G_m=c(1,0)/6$ 时，$G_m b=x_*$，且 $G_mA=cc^{\mathsf T}/6$ 对称，$AG_mA=A$。</p>
+    <p>若 $x_*\perp N(A)$，加上自由方向 $z\in N(A)$ 后，长度平方变为 $\|x_*\|_2^2+\|z\|_2^2$。第（4）条保证相容时 $Gb$ 与这些方向正交。</p>
+    <details>
+      <summary>选读 · 极小范数解的完整证明</summary>
+      <div class="proof-box">
+        <p><strong>证明骨架。</strong>最短的精确解恰在 $N(A)^\perp$。若 $x_*$ 与零空间正交，则 $\|x_*+z\|_2^2=\|x_*\|_2^2+\|z\|_2^2$，等号只在 $z=0$。反过来，若某个 $z\in N(A)$ 使 $x_*^{\mathsf T}z\ne0$，沿 $tz$ 向合适方向走一小步就会缩短长度，因为平方差是 $2t x_*^{\mathsf T}z+t^2\|z\|_2^2$。</p>
+        <p>若 $AGA=A$ 且 $GA$ 对称，$b=Ay$ 给出精确解 $Gb=GAy$。对 $z\in N(A)$ 有 $(GAy)^{\mathsf T}z=y^{\mathsf T}GAz=0$。反过来，若对每个相容 $b$ 都有最短解 $Gb$，先由第18讲得 $AGA=A$。此时 $GA$ 幂等，$N(GA)=N(A)$（若 $GAz=0$，则 $Az=AGAz=0$），且 $R(GA)\subseteq N(A)^\perp$。每个向量都可分成 $GAy$ 与 $(I-GA)y$ 两部分，后者在 $N(A)$。因此 $GA$ 是正交投影，矩阵对称。唯一性说的是每个相容 $b$ 所对应的解。</p>
+      </div>
+    </details>
+
+    <h2 id="least-squares">二、无精确解，先把右端项投影到列空间</h2>
+    <p><strong>教材 §8.4，定理8.4.5–8.4.7。</strong>对实矩阵 $A$，使残差二范数 $\|Ax-b\|_2$ 最小的 $x$ 叫最小二乘解。它满足 $b-Ax\perp R(A)$，等价于法方程 $A^{\mathsf T}Ax=A^{\mathsf T}b$。$G_l\in A\{1,3\}$（即 $AG_l A=A$ 且 $AG_l$ 对称）时，$G_l b$ 是一个最小二乘解，且全体最小二乘解满足 $Ax=AG_l b$。相容时，最小残差为零。</p>
+    <p>还是同一个 $A$，只换成 $\tilde b=(3,5)^{\mathsf T}$。列空间是直线 $\operatorname{span}\{u\}$。最接近 $\tilde b$ 的输出是 $p=\frac{u^{\mathsf T}\tilde b}{u^{\mathsf T}u}u=\frac{13}{5}u=(13/5,26/5)^{\mathsf T}$，因为 $\tilde b-p=(2/5,-1/5)^{\mathsf T}$ 与 $u$ 的内积等于 $2/5-2/5=0$。只要 $c^{\mathsf T}x=13/5$ 就能达到最小残差 $1/\sqrt5$。例如取 $G_l=e_1u^{\mathsf T}/5$，则 $G_l\tilde b=(13/5,0,0)^{\mathsf T}$，而 $AG_l=uu^{\mathsf T}/5$ 是列空间的正交投影。</p>
+    <p>勾股分解 $\|Ax-b\|_2^2=\|Ax-p\|_2^2+\|b-p\|_2^2$ 说明，最小残差在 $Ax=p$ 时达到。把残差与每一列的内积都写成零，就得到法方程。</p>
+    <details>
+      <summary>选读 · 最小二乘、法方程与 Penrose 条件的推导</summary>
+      <div class="proof-box">
+        <p>设 $p$ 是 $b$ 在 $R(A)$ 上的正交投影。对任意 $x$，$Ax-p$ 在列空间中，$b-p$ 垂直列空间。因此 $\|Ax-b\|_2^2=\|Ax-p\|_2^2+\|b-p\|_2^2$。最小值恰在 $Ax=p$ 时达到，而 $Ax=p$ 等价于 $b-Ax\perp R(A)$，逐列写就是 $A^{\mathsf T}(b-Ax)=0$。</p>
+        <p>由 $AG_l A=A$，$AG_l$ 的值域是 $R(A)$ 且在该空间上恒等，再加上对称性，它就是上面把 $b$ 送到 $p$ 的矩阵。反过来，若 $G_l b$ 对每个 $b$ 都是最小二乘解，$AG_l b$ 对每个 $b$ 都等于该投影，故 $AG_l$ 对称且 $AG_l A=A$。</p>
+      </div>
+    </details>
+    <p>现在已经知道最接近的输出是 $p$。但像 $(13/5,0,0)^{\mathsf T}$ 这样的输入有无穷多个。把 $Ax=p$ 当作相容方程，用上一节的办法再挑一次，得到最短输入 $x_*=(13/30)c$。这两次最小化分别发生在 $\mathbb R^m$ 和 $\mathbb R^n$。</p>
+
+    <h2 id="moore-penrose">三、加号逆把两次选择合到一次乘法</h2>
+    <p><strong>教材定理8.5.1、8.5.4–8.5.6。</strong>任意实矩阵 $A\in\mathbb R^{m\times n}$ 有唯一的 Moore–Penrose 逆 $A^+\in\mathbb R^{n\times m}$，它同时满足四条 Penrose 方程。$x_0=A^+b$ 是全体最小二乘解中二范数最小的一个。若 $Ax=b$ 相容，最小二乘解集就是精确解集，$x_0$ 称为极小范数解。</p>
+    <p>在贯穿例中取 $G=cu^{\mathsf T}/30$，因为 $u^{\mathsf T}u=5$、$c^{\mathsf T}c=6$，有 $AG=uu^{\mathsf T}/5$、$GA=cc^{\mathsf T}/6$，分别是两条直线的正交投影。于是 $AGA=A$、$GAG=G$，再加上两者对称，得 $G=A^+$。把 $b=(3,6)^{\mathsf T}$ 和 $\tilde b=(3,5)^{\mathsf T}$ 分别乘进去，恰好得到前两节的 $c/2$ 和 $13c/30$。</p>
+    <p>$AA^+b$ 是离 $b$ 最近的输出，$A^+b$ 是实现它的最短输入。给输入加上零空间向量，输出和残差都保持相同。</p>
+    <details>
+      <summary>选读 · 两类通解与加号逆唯一性的证明</summary>
+      <div class="proof-box">
+        <p><strong>为什么同一公式能写两类通解？</strong>对任何满足四条方程的 $G$，$AG$ 是到 $R(A)$ 的正交投影，所以所有最小二乘解满足 $Ax=AGb$，即 $x=Gb+z$、$z\in N(A)$。由 $GAG=G$ 得 $Gb=(GA)Gb$，再由 $GA$ 对称和 $GAz=0$，得 $(Gb)^{\mathsf T}z=0$。勾股定理使 $Gb$ 成为唯一的最短输入。若有两个矩阵都满足四条，它们对每个 $b$ 都给同一最短输入，取各单位向量作 $b$ 就可逐列确认两矩阵相同。</p>
+      </div>
+    </details>
+    <details>
+      <summary>选读 · 题目已给 SVD 时怎样求加号逆</summary>
+      <p>若秩 $r&gt;0$，薄 SVD 写为 $A=U_r\Sigma_r V_r^{\mathsf T}$，其中 $U_r,V_r$ 各有 $r$ 个标准正交列，$\Sigma_r=\operatorname{diag}(\sigma_1,\ldots,\sigma_r)$ 且 $\sigma_i&gt;0$。取 $G=V_r\Sigma_r^{-1}U_r^{\mathsf T}$，便有 $AG=U_rU_r^{\mathsf T}$ 与 $GA=V_rV_r^{\mathsf T}$；相乘即可验得 $AGA=A$ 和 $GAG=G$。$A=0$ 时，第二条强制 $A^+=0_{n\times m}$。</p>
+      <p>本例的薄 SVD 为 $(u/\sqrt5)\sqrt{30}(c/\sqrt6)^{\mathsf T}$，加号逆就是 $(c/\sqrt6)(1/\sqrt{30})(u/\sqrt5)^{\mathsf T}=cu^{\mathsf T}/30$。做题时若已经算出 SVD，交换左右角色并取非零奇异值的倒数即可；完整 SVD 中的零位置对应零。11月24日后半节提到此方法，手算例题着重用满秩分解。</p>
+    </details>
+
+    <h2 id="rank-factorization">四、手算主线：只求两个小方阵的逆</h2>
+    <p><strong>教材定理8.5.2。</strong>设 $r=\operatorname{rank}A&gt;0$，作满秩分解 $A=BC$，$B\in\mathbb R^{m\times r}$ 列满秩，$C\in\mathbb R^{r\times n}$ 行满秩。列向量的内积矩阵 $B^{\mathsf T}B$ 和行向量的内积矩阵 $CC^{\mathsf T}$ 都是可逆的 $r$ 阶方阵。公式是</p>
+    $$A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}=C^+B^+.$$
+    <p>沿用秩一例，$B=u$、$C=c^{\mathsf T}$，两个小方阵就是 $(5)$ 和 $(6)$，代入得 $A^+=c(1/6)(1/5)u^{\mathsf T}=cu^{\mathsf T}/30$。可以把 $Ax=BCx$ 想成两段：先用 $B^+b$ 找最合适的中间坐标，再用 $C^+$ 找实现这组坐标的最短 $x$，所以乘法顺序与 $BC$ 相反。</p>
+    <p>两个手算特例直接用。$A$ 列满秩时，$A^+=(A^{\mathsf T}A)^{-1}A^{\mathsf T}$。$A$ 行满秩时，$A^+=A^{\mathsf T}(AA^{\mathsf T})^{-1}$。</p>
+    <details>
+      <summary>选读 · 满秩分解公式的四条方程验算</summary>
+      <div class="proof-box">
+        <p>对 $y\ne0$，$y^{\mathsf T}B^{\mathsf T}By=\|By\|_2^2&gt;0$，$CC^{\mathsf T}$ 则用 $\|C^{\mathsf T}y\|_2^2&gt;0$。令 $U=(B^{\mathsf T}B)^{-1}B^{\mathsf T}$、$V=C^{\mathsf T}(CC^{\mathsf T})^{-1}$，则 $UB=CV=I_r$。令 $G=VU$，算得 $AG=BU$、$GA=VC$ 都对称，且 $AGA=B(UB)C=A$、$GAG=V(CV)U=G$。由唯一性得公式。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>选读 · 薄 QR 怎样做最小二乘</summary>
+      <p>若 $A$ 列满秩且薄 QR 为 $A=QR$，其中 $Q^{\mathsf T}Q=I_n$ 且 $R$ 可逆，那么 $Ax_0$ 是 $QQ^{\mathsf T}b$，左乘 $Q^{\mathsf T}$ 得 $Rx_0=Q^{\mathsf T}b$。所以 $A^+=R^{-1}Q^{\mathsf T}$。例如取 $A=\begin{bmatrix}2&amp;0\\0&amp;3\\0&amp;0\end{bmatrix}$，$b=(2,6,1)^{\mathsf T}$。$Q$ 由 $\mathbb R^3$ 中的前两个单位向量组成，$Q^{\mathsf T}b=(2,6)^{\mathsf T}$，解 $\operatorname{diag}(2,3)x_0=(2,6)^{\mathsf T}$ 得 $x_0=(1,2)^{\mathsf T}$，拟合输出为 $(2,6,0)^{\mathsf T}$，与第三轴上的残差正交。课堂提到 QR 与最小二乘的联系，这里补了数值算例。</p>
+    </details>
+
+    <h3 id="worked-example">课件第21张：完整写出四个因子</h3>
+    <p>设 $D=\begin{bmatrix}-1&amp;0&amp;1\\0&amp;1&amp;0\\1&amp;0&amp;-1\end{bmatrix}$，$b=(1,2,2)^{\mathsf T}$。消去第3行并将第1行乘 $-1$，行最简形的非零行给出 $C$，从原矩阵取第1、2列组成 $B$。第3列是第1列的相反数，所以 $BC=D$。</p>
+    $$B=\begin{bmatrix}-1&amp;0\\0&amp;1\\1&amp;0\end{bmatrix},\qquad
+      C=\begin{bmatrix}1&amp;0&amp;-1\\0&amp;1&amp;0\end{bmatrix}.$$
+    <p>两个小方阵都等于 $\operatorname{diag}(2,1)$，逆都等于 $\operatorname{diag}(1/2,1)$。答卷上把四个因子按顺序摆出来，再做乘法。</p>
+    $$\begin{aligned}
+      D^+&amp;=\begin{bmatrix}1&amp;0\\0&amp;1\\-1&amp;0\end{bmatrix}
+      \begin{bmatrix}1/2&amp;0\\0&amp;1\end{bmatrix}
+      \begin{bmatrix}1/2&amp;0\\0&amp;1\end{bmatrix}
+      \begin{bmatrix}-1&amp;0&amp;1\\0&amp;1&amp;0\end{bmatrix}\\
+      &amp;=\tfrac14\begin{bmatrix}-1&amp;0&amp;1\\0&amp;4&amp;0\\1&amp;0&amp;-1\end{bmatrix}.
+    \end{aligned}$$
+
+    <h2 id="solution-branches">五、先代回，再决定答卷上怎么称呼解</h2>
+    <p><strong>教材定理8.5.4–8.5.6。</strong>令 $x_0=A^+b$，则 $Ax=b$ 相容当且仅当 $Ax_0=b$。两种情形都用 $x=x_0+(I_n-A^+A)y$、$y\in\mathbb R^n$，因为 $R(I_n-A^+A)=N(A)$。相容时写<strong>精确通解</strong>与<strong>极小范数解</strong>；不相容时写<strong>最小二乘通解</strong>与<strong>极小最小二乘解</strong>。后者是教材对极小范数最小二乘解的简称。</p>
+    <p>对上例 $D$，算得 $D^+D=\begin{bmatrix}1/2&amp;0&amp;-1/2\\0&amp;1&amp;0\\-1/2&amp;0&amp;1/2\end{bmatrix}$，所以 $I_3-D^+D$ 的第1、3列均为 $(1/2,0,1/2)^{\mathsf T}$，第2列为零。自由方向只有 $(1,0,1)^{\mathsf T}$，符合 $n-r=1$。</p>
+    <ul>
+      <li>原课件右端项 $b=(1,2,2)^{\mathsf T}$ 给出 $x_0=(1/4,2,-1/4)^{\mathsf T}$、$Dx_0=(-1/2,2,1/2)^{\mathsf T}\ne b$。所以不相容。$x_0$ 是极小最小二乘解；最小二乘通解为 $(1/4+t,2,-1/4+t)^{\mathsf T}$。核对 $D^{\mathsf T}(b-Dx_0)=0$（残差为 $(3/2,0,3/2)^{\mathsf T}$），且 $x_0$ 与自由方向正交。</li>
+      <li>自编变式 $b'=(-1,2,1)^{\mathsf T}$ 给出 $x_0'=(1/2,2,-1/2)^{\mathsf T}$、$Dx_0'=b'$。所以相容。$x_0'$ 是极小范数解；精确通解为 $(1/2+t,2,-1/2+t)^{\mathsf T}$。换右端项后，自由方向仍由 $D$ 决定。</li>
+    </ul>
+    <div class="callout warn">
+      <p><strong>写清判定过程。</strong>题目要求用广义逆判相容，就写出 $A^+b$、$AA^+b$ 与 $b$ 的比较，行关系可用于草稿复核。计算 $I_n-A^+A$ 时，对角元用 $1$ 减，非对角元用 $0$ 减。</p>
+    </div>
+    <details>
+      <summary>选读 · 乘积的加号逆何时能反序</summary>
+      <p>任意矩阵乘积的加号逆一般不能反序。例如教材取 $F=(1,1)$、$H=\begin{bmatrix}1&amp;-1\\0&amp;1\end{bmatrix}$，则 $FH=(1,0)$，$(FH)^+=(1,0)^{\mathsf T}$，而 $H^+F^+=(1,1/2)^{\mathsf T}$。上一节的反序公式用到了左因子列满秩、右因子行满秩。</p>
+    </details>
+
+    <h2 id="exam-map">六、历年题与答题重点</h2>
+    <ul>
+      <li>2011-01-12 A卷第五题（1）依次求 SVD、$A^+$、判相容并求解。三小问各5分（按评分累计分差），汇编 PDF87、93–94页。第4题保留其中（ii）（iii）。</li>
+      <li>2012-01-09 A卷第三题把满秩分解、加号逆、相容性分开给分，依次为8、8、4分，汇编 PDF95、97页。综合小测第6题保留原题，并追加一个自编的最小二乘通解问。</li>
+      <li>最小二乘解唯一性的短证明见课件第21张第（3）问。可直接从“通解等于一个解加 $N(A)$”推出，课后第3题练这条推理。</li>
+    </ul>
+
+    <h2 id="quick-practice">七、即时练习与闭卷回忆</h2>
+    <p>用课件例中的 $D^+$，把右端项改成 $(2,0,0)^{\mathsf T}$；算 $x_0$，判断相容性，写出应当出现的两种解的名称和对应表达式。</p>
+    <details>
+      <summary>即时反馈</summary>
+      <p>$x_0=(-1/2,0,1/2)^{\mathsf T}$，$Dx_0=(1,0,-1)^{\mathsf T}\ne b$，所以不相容。$x_0$ 是极小最小二乘解，最小二乘通解是 $(-1/2+t,0,1/2+t)^{\mathsf T}$，$t\in\mathbb R$。可检验 $b-Dx_0=(1,0,1)^{\mathsf T}$ 垂直于列空间。</p>
+    </details>
+    <div class="callout tip">
+      <p><strong>闭卷复述。</strong>$AA^+$ 把什么投到哪里？$I-A^+A$ 生成哪里的自由方向？在公式的四个因子里，为什么中间两个矩阵可以求逆？若代回不相等，为什么还可以用同一个形式写最小二乘通解？</p>
+    </div>
+
+    <h2 id="exercises">八、课后问答与综合小测</h2>
+    <p>优先做第1、2、4题。第3题是课件上的短证明，可选做。随后闭卷做第5–8题，建议用时50分钟、满分100分。每道小测题下都有分项自评分标准。额外练习可选教材第8章习题8、9（3）和15（1）（2），见印刷247页 / PDF254页。</p>
+    <section id="question-q01" data-question-id="lesson19-q01">
+      <h3>1. 两个最小化分别在算什么</h3>
+      <p>取 $A=\begin{bmatrix}1&amp;1\\0&amp;0\end{bmatrix}$、$b=(2,1)^{\mathsf T}$。求最小残差长度、全部最小二乘解与极小最小二乘解。将 $b$ 换成 $(2,0)^{\mathsf T}$ 后，说明结论应如何表述。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先看 $Ax$ 的第二分量，再考察 $(1,1)^{\mathsf T}$ 是否垂直于自由方向。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先决定 $x_1+x_2$ 取多少才能使残差最小，再在这条直线上用勾股定理找最短的向量。</p>
+          <p class="details-label">完整解答</p>
+          <p>$Ax=(x_1+x_2,0)^{\mathsf T}$，所以残差平方是 $(x_1+x_2-2)^2+1$。最小残差长度为 $1$，全体最小二乘解为 $x=(1,1)^{\mathsf T}+t(1,-1)^{\mathsf T}$。长度平方为 $2+2t^2$，所以唯一的极小最小二乘解是 $(1,1)^{\mathsf T}$。换右端项后，残差最小值为 $0$，相同表达式给出精确通解，$(1,1)^{\mathsf T}$ 称为极小范数解。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson19-q02">
+      <h3>2. 教材第8章习题9（1）</h3>
+      <p>求 $A=\begin{bmatrix}1&amp;1&amp;1\\1&amp;-1&amp;0\end{bmatrix}$ 的 Moore–Penrose 逆，并验算。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两行互相正交，直接求 $AA^{\mathsf T}$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用行满秩的公式，把每一行的长度平方放到 Gram 矩阵对角线上。</p>
+          <p class="details-label">完整解答</p>
+          <p>$AA^{\mathsf T}=\operatorname{diag}(3,2)$，可逆，故 $A$ 行满秩。$A^+=A^{\mathsf T}(AA^{\mathsf T})^{-1}=\begin{bmatrix}1/3&amp;1/2\\1/3&amp;-1/2\\1/3&amp;0\end{bmatrix}$。$AA^+=I_2$，所以前两条三因子等式及 $(AA^+)^{\mathsf T}=AA^+$ 都成立；$A^+A=A^{\mathsf T}\operatorname{diag}(1/3,1/2)A$ 对称，第四条也成立。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson19-q03">
+      <h3>3. 什么时候最小二乘解本身就唯一</h3>
+      <p>《矩阵论8》第21张例2（3）。设 $A\in\mathbb R^{m\times n}$，$b\in\mathbb R^m$ 且 $Ax=b$ 不相容。证明最小二乘解唯一当且仅当 $A$ 列满秩。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>问的是全部最小二乘解有几个。先写出这个解集。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>固定 $x_0=A^+b$。所有能给出相同投影 $Ax_0$ 的输入都与 $x_0$ 相差一个零空间向量。</p>
+          <p class="details-label">完整解答</p>
+          <p>最小二乘解集为 $x_0+N(A)$。若 $A$ 列满秩，则 $N(A)=\{0\}$，解集只有 $x_0$。若 $A$ 不列满秩，由秩—零度定理可取 $0\ne z\in N(A)$，则 $x_0$ 与 $x_0+z$ 是不同的最小二乘解。$x_0$ 在所有这些解中仍是唯一的极小最小二乘解。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson19-q04">
+      <h3>4. 2011-01-12 A卷第五题（1）（ii）（iii）</h3>
+      <p>设 $A=\begin{bmatrix}1&amp;1\\0&amp;1\\1&amp;-1\end{bmatrix}$、$b=(0,1,1)^{\mathsf T}$。计算 $A^+$，用它判断 $Ax=b$ 是否相容。若相容，求其通解；若不相容，求其极小最小二乘解。（两小问各5分，汇编 PDF87、93–94页；原卷前一小问为 SVD。）</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两列互相正交，可用列满秩公式直接核对 $A^+$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>分别求两列的长度平方，算 $A^+$，再先算 $x_0$ 后代回。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A^{\mathsf T}A=\operatorname{diag}(2,3)$，所以 $A^+=\operatorname{diag}(1/2,1/3)A^{\mathsf T}=\begin{bmatrix}1/2&amp;0&amp;1/2\\1/3&amp;1/3&amp;-1/3\end{bmatrix}$。$x_0=A^+b=(1/2,0)^{\mathsf T}$，$Ax_0=(1/2,0,1/2)^{\mathsf T}\ne b$，故不相容，极小最小二乘解为 $x_0$。复核 $A^{\mathsf T}(b-Ax_0)=0$。因 $A$ 列满秩，它也是唯一的最小二乘解。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson19-q05">
+      <h3>5. 小测一：Jordan 链与最小多项式（25分，12分钟）</h3>
+      <p>设 $M=\begin{bmatrix}2&amp;1&amp;0\\0&amp;2&amp;0\\0&amp;1&amp;2\end{bmatrix}$。求它的 Jordan 标准形与最小多项式，给出一个 $P$ 使 $MP=PJ$ 并验证。（自编）</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>考察 $N=M-2I$ 的作用，特别是 $Ne_2$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先由秩和幂零指数确定块，再用 $e_2$ 作链尾，另补一个独立的特征向量。</p>
+          <p class="details-label">完整解答</p>
+          <p>$Ne_2=e_1+e_3$，$Ne_1=Ne_3=0$，故 $\operatorname{rank}N=1$、$N^2=0$ 且 $N\ne0$。$J=\operatorname{diag}(J_2(2),[2])$，最小多项式是 $(\lambda-2)^2$。令 $p_1=e_1+e_3,p_2=e_2,p_3=e_3$，取 $P=[p_1,p_2,p_3]$，其行列式为1。因 $Mp_1=2p_1$、$Mp_2=p_1+2p_2$、$Mp_3=2p_3$，故 $MP=PJ$。自评：幂零指数与秩6分，Jordan 形与最小多项式7分，链、可逆性与验证12分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson19-q06">
+      <h3>6. 小测二：满秩分解与不相容方程（35分，18分钟）</h3>
+      <p>设 $A=\begin{bmatrix}1&amp;1&amp;0&amp;1\\0&amp;1&amp;1&amp;0\\1&amp;2&amp;1&amp;1\end{bmatrix}$、$b=(3,0,4)^{\mathsf T}$。作满秩分解，求 $A^+$，用广义逆判断 $Ax=b$ 是否相容。若相容，求通解；若不相容，求极小最小二乘解。（2012-01-09 A卷第三题，20分，汇编 PDF95、97页。）小测附问：若不相容，再写出最小二乘通解。小测总分35分。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第18讲已练过这个矩阵的分解。算出 $A^+$ 后先代回，再找两个零空间基向量。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用行最简形得到两因子，分别算两个 $2\times2$ 方阵的逆。把两条独立的零空间方向加到 $x_0$ 上，并用残差正交作复核。</p>
+          <p class="details-label">完整解答</p>
+          <p>主元列为第1、2列，取 $B=\begin{bmatrix}1&amp;1\\0&amp;1\\1&amp;2\end{bmatrix}$、$C=\begin{bmatrix}1&amp;0&amp;-1&amp;1\\0&amp;1&amp;1&amp;0\end{bmatrix}$，得 $BC=A$ 且两因子秩均为2。$B^{\mathsf T}B=\begin{bmatrix}2&amp;3\\3&amp;6\end{bmatrix}$，逆为 $\frac13\begin{bmatrix}6&amp;-3\\-3&amp;2\end{bmatrix}$；$CC^{\mathsf T}=\begin{bmatrix}3&amp;-1\\-1&amp;2\end{bmatrix}$，逆为 $\frac15\begin{bmatrix}2&amp;1\\1&amp;3\end{bmatrix}$。故 $C^+=\frac15\begin{bmatrix}2&amp;1\\1&amp;3\\-1&amp;2\\2&amp;1\end{bmatrix}$，$B^+=\frac13\begin{bmatrix}3&amp;-3&amp;0\\-1&amp;2&amp;1\end{bmatrix}$，乘得 $A^+=\frac1{15}\begin{bmatrix}5&amp;-4&amp;1\\0&amp;3&amp;3\\-5&amp;7&amp;2\\5&amp;-4&amp;1\end{bmatrix}$。$x_0=\frac1{15}(19,12,-7,19)^{\mathsf T}$，$Ax_0=\frac13(10,1,11)^{\mathsf T}\ne b$，所以不相容，$x_0$ 是极小最小二乘解。残差 $b-Ax_0=\frac13(-1,-1,1)^{\mathsf T}$ 与各列正交。附问：$Cz=0$ 给出 $z_1=z_3-z_4,z_2=-z_3$，故全体最小二乘解为 $x_0+s(1,-1,1,0)^{\mathsf T}+t(-1,0,0,1)^{\mathsf T}$，两个方向均与 $x_0$ 正交。自评：满秩分解8分，Gram 方阵、求逆及 $A^+$ 12分，相容判断及特解8分，通解与验算7分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson19-q07">
+      <h3>7. 小测三：参数正定性（20分，10分钟）</h3>
+      <p>设 $H(t)=\begin{bmatrix}2&amp;1&amp;0\\1&amp;2&amp;1\\0&amp;1&amp;t\end{bmatrix}$，$t\in\mathbb R$。求正定和半正定的参数范围，并在半正定的边界给出一个非零零空间向量。（自编）</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>左上二阶块已正定。算对最后一个标量 Schur 补。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>把二次型配成左上二阶正定型加一个一元平方项，边界再解 $H(t)z=0$。</p>
+          <p class="details-label">完整解答</p>
+          <p>令 $K=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$、$v=(0,1)^{\mathsf T}$。$K$ 的顺序主子式为 $2,3$，故正定。$K^{-1}v=\frac13(-1,2)^{\mathsf T}$，Schur 补为 $t-v^{\mathsf T}K^{-1}v=t-2/3$。由配方法，正定当且仅当 $t&gt;2/3$，半正定当且仅当 $t\ge2/3$（半正定允许正定）。边界 $t=2/3$ 时取 $z=(1,-2,3)^{\mathsf T}$，逐行乘得 $0,0,0$。自评：证明 $K$ 正定4分，Schur 补6分，两种范围6分，零空间向量计算与验证4分。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson19-q08">
+      <h3>8. 小测四：带交替号的矩阵级数（20分，10分钟）</h3>
+      <p>设 $T=\begin{bmatrix}t&amp;1\\0&amp;t\end{bmatrix}$，$t\in\mathbb R$。判断 $\sum_{k=1}^{\infty}(-1)^kT^k$ 何时收敛，并在收敛时求和。说明 $t=\pm1$ 为什么不收敛。（自编）</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>公比是 $-T$，首项从 $k=1$ 开始。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>从三角矩阵读谱半径。收敛时由从零次幂开始的和减去首个单位阵。</p>
+          <p class="details-label">完整解答</p>
+          <p>$-T$ 的两个特征值为 $-t$，故谱半径为 $|t|$，收敛的充要条件为 $|t|&lt;1$。在 $t=\pm1$ 时，通项对角元 $(-t)^k$ 不趋于零，级数发散。收敛时和为 $(I+T)^{-1}-I=\begin{bmatrix}-t/(1+t)&amp;-1/(1+t)^2\\0&amp;-t/(1+t)\end{bmatrix}$。验算 $[(I+T)^{-1}-I](I+T)=-T$，与从一次幂开始的有限部分和极限一致。自评：谱半径与范围6分，边界4分，处理起始下标4分，显式求和与验证6分。</p>
+        </div>
+      </details>
+    </section>
+    <nav class="lesson-nav" aria-label="讲义导航">
+      <a href="../lesson18-generalized-inverse-consistency/lesson18.html">← 第18讲 · 广义逆与线性方程组的相容性</a>
+      <a href="#question-q05">开始综合小测 ↓</a>
+      <a href="../lesson20-ch1-exam-review/lesson20.html">期末复习 · 第1章考点 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson19-moore-penrose-least-squares", chapterId: "chapter-08", day: 19 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

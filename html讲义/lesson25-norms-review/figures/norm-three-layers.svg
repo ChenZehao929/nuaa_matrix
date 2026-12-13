@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="向量范数、矩阵范数、相容矩阵范数、算子范数四层关系图">
+  <defs>
+    <style>
+      .t{font:700 17px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .hd{font:700 14px -apple-system,"PingFang SC",sans-serif;fill:#fff}
+      .b{font:13px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .f{font:italic 14px "Times New Roman",serif;fill:#1b3a5c}
+      .note{font:12px -apple-system,"PingFang SC",sans-serif;fill:#576579}
+      .warn{font:12px -apple-system,"PingFang SC",sans-serif;fill:#a33}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6472"/>
+    </marker>
+  </defs>
+  <rect width="680" height="430" fill="#fff"/>
+  <text class="t" x="24" y="30">四种“范数”的包含关系：条件层层加码</text>
+
+  <rect x="24" y="46" width="632" height="58" rx="8" fill="#eaf4fb" stroke="#7ba4c9"/>
+  <text class="hd" x="38" y="66" fill="#1b3a5c">① 向量范数（定义 6.1.1）</text>
+  <text class="b" x="38" y="86">三条公理：正定性 ‖x‖&gt;0(x≠0)；齐次性 ‖kx‖=|k|‖x‖；三角不等式 ‖x+y‖≤‖x‖+‖y‖</text>
+
+  <rect x="24" y="116" width="632" height="58" rx="8" fill="#f2f7fc" stroke="#9db8d1"/>
+  <text class="hd" x="38" y="136" fill="#1b3a5c">② 矩阵范数（同三条公理，把向量换成矩阵）</text>
+  <text class="b" x="38" y="156">只是一个“距离尺”：‖A‖&gt;0、‖kA‖=|k|‖A‖、‖A+B‖≤‖A‖+‖B‖。不要求与乘法相容</text>
+
+  <rect x="24" y="186" width="632" height="58" rx="8" fill="#fff8ee" stroke="#d3a877"/>
+  <text class="hd" x="38" y="206" fill="#7a4a1e">③ 相容矩阵范数（定义 6.2.2）</text>
+  <text class="b" x="38" y="226">再加一条乘法不等式 ‖AB‖≤‖A‖‖B‖。F 范数相容；∞′（元素最大绝对值）不相容</text>
+
+  <rect x="24" y="256" width="632" height="58" rx="8" fill="#fdeeee" stroke="#e0a0a0"/>
+  <text class="hd" x="38" y="276" fill="#a03030">④ 算子范数（定义 6.2.3，由向量范数导出）</text>
+  <text class="b" x="38" y="296">‖A‖=max_{‖x‖=1}‖Ax‖，必相容且 ‖I‖=1。F 相容却非算子范数（‖I‖_F=√n&gt;1）</text>
+
+  <path d="M664 205 L664 215 M664 275 L664 285" stroke="#9aa6b4" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+
+  <rect x="24" y="332" width="632" height="44" rx="7" fill="#eef1f5"/>
+  <text class="b" x="38" y="352">四个常用值的算法：‖A‖₁=最大绝对列和，‖A‖∞=最大绝对行和，‖A‖₂=√(λ_max(AᴴA))，‖A‖_F=√Σ|aᵢⱼ|²</text>
+  <text class="note" x="38" y="370">谱半径 ρ(A)=max|λᵢ| ≤ 任一相容矩阵范数（定理 6.2.3）。</text>
+</svg>

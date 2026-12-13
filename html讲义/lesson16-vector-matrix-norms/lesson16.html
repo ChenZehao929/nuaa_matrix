@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第16讲 · 向量范数与矩阵范数</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第6章 §6.1–6.2 · 第16讲</div>
+    <h1>向量范数与矩阵范数</h1>
+    <p class="subtitle">先选一把尺量输入，再问矩阵最多能把它放大多少。</p>
+    <ul class="goals">
+      <li>用非负性、齐次性和三角不等式检验新范数，能说明有限维范数为什么等价。</li>
+      <li>分清矩阵范数、乘法相容性和算子范数，能分别写出题目要求的证明。</li>
+      <li>手算同一个复矩阵的 $1,2,\infty,F$ 四种范数，并找出三个算子范数的取等输入。</li>
+      <li>从 $Ax=\lambda x$ 证明谱半径上界，会用它推导一个常见的范数不等式。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与课堂导出</strong>
+      <ul>
+        <li>戴华《矩阵论》§6.1，印刷169–175页上部 / PDF176–182页上部。§6.2，印刷175页下部–182页 / PDF182–189页，止于 §6.3 标题前。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=176">打开教材</a></li>
+        <li>《矩阵论6》第2–17张对应向量范数，第18–37张对应矩阵范数。其中第22–27张讲相容性，第28–34张从单位向量讲到算子范数的计算公式。<a href="../../课件_按单元划分/矩阵论6.ppt">打开课件</a></li>
+        <li>2012-01-09 A卷第二题（1）10分、（2）（i）5分，见汇编 PDF96页。2012 年另收录的一份参考答案第二题第1问10分，见汇编 PDF100–101页。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=96">A卷题面与评分</a></li>
+      </ul>
+      <details>
+        <summary>课堂回听位置与本讲重点</summary>
+        <p>日期为授课教师 2026 年授课日期，分钟数采用对应《课程概要》的章节导航。讲解重点结合「字幕整理_术语校对」中的同节逐字稿，术语和公式以教材为准。</p>
+        <ul>
+          <li><strong>11月10日 14:55，从约 26:53 起。</strong>为什么要量大小、向量范数的三条条件和复数模的计算。</li>
+          <li><strong>11月13日 14:00，约 13:31、38:32。</strong>证明三角不等式、找与向量无关的等价常数、补查矩阵乘法条件。</li>
+          <li><strong>11月13日 14:55，约 00:10、25:19、37:58。</strong>展开 $AB$ 的元素证相容性，四种矩阵范数的计算，识别 Hermite 矩阵简化谱范数。</li>
+          <li><strong>11月17日 14:00，约 14:22、26:31、38:11。</strong>证明计算公式要兼顾上界与取等，先区分任意输入向量与用于取等的特征向量，再用相容性控制特征值。</li>
+          <li><strong>11月17日 14:55，约 01:40、11:42、25:32。</strong>复习范数等价、三种算子范数的比较以及正规矩阵的谱范数。</li>
+        </ul>
+        <p>11月13日 14:00 的概要在约 38:32 处混用了相容矩阵范数和算子范数。随后的逐字稿明确举出 Frobenius 范数作为相容范数的例子，并把「由向量范数导出」作为判别算子范数的条件。正文采用教材定义 6.2.2 和 6.2.3。</p>
+      </details>
+    </div>
+
+    <h2 id="prerequisites">一、从向量的长度走到矩阵的放大能力</h2>
+    <div class="intuition-box">
+      <p><strong>先回忆两件事。</strong>第14讲里，奇异值来自 $A^{\mathsf H}A$ 的特征值。第15讲里，$x^{\mathsf H}A^{\mathsf H}Ax=\|Ax\|_2^2$，所以这个二次型一定非负。比如 $A=\operatorname{diag}(2,1)$，输入 $e_1$ 的长度从 $1$ 到 $2$，输入 $e_2$ 则从 $1$ 到 $1$。同一个矩阵对不同方向的放大不同。</p>
+      <p>如果关心最大的单项误差，可以量坐标模的最大值。如果关心所有误差加起来有多少，可以量坐标模之和。先决定怎么量向量，再谈矩阵最多会把误差放大到多少。要追踪 $ABx$，还要能把 $B$ 和 $A$ 的影响一步一步乘起来。</p>
+    </div>
+
+    <h2 id="vector-norms">二、怎样才算一把量向量的尺？</h2>
+    <p><strong>定义6.1.1。</strong>在数域 $P$ 上的线性空间 $V$ 中，范数把每个 $x\in V$ 对应到一个非负实数。它须满足下列三条。具有范数的 $V$ 称为赋范线性空间。</p>
+    <ol>
+      <li>非负性。$\|x\|\ge 0$，且 $\|x\|=0\iff x=0$。非零输入必须能量出来。</li>
+      <li>齐次性。任取 $c\in P$ 和 $x\in V$，有 $\|cx\|=|c|\|x\|$。把输入整体放大，读数按标量的模放大。</li>
+      <li>三角不等式。任取 $x,y\in V$，有 $\|x+y\|\le\|x\|+\|y\|$。两次变动的合成大小，至多是两次分别量出的大小之和。</li>
+    </ol>
+    <p>在 $\mathbb C^n$ 上，先把每个坐标化成模 $|x_j|$，再按下式汇总。实向量用同样的公式。</p>
+    $$
+    \|x\|_1=\sum_j|x_j|,\qquad \|x\|_\infty=\max_j|x_j|.
+    $$
+    $$
+    \|x\|_2=\left(\sum_j|x_j|^2\right)^{1/2}.
+    $$
+    <p>取 $x=(3+4\mathrm i,-2)^{\mathsf T}$，两项的模分别是 $5,2$，因此三种读数是 $\|x\|_1=7$、$\|x\|_2=\sqrt{29}$、$\|x\|_\infty=5$。用 $c=-2\mathrm i$ 乘 $x$，新坐标是 $8-6\mathrm i$ 和 $4\mathrm i$，新模为 $10,4$，一范数恰好从 $7$ 到 $14$。再取 $y=(-(3+4\mathrm i),0)^{\mathsf T}$，$\|x+y\|_1=2\le7+5$。两个第一坐标抵消了，所以三角不等式可以严格成立。</p>
+    <div class="proof-box">
+      <p><strong>写证明时逐条核对。</strong>上述三种读数都由非负的模汇总，归零等价于每个模都为零。齐次性来自 $|cx_j|=|c||x_j|$。对三角不等式，$1$ 范数把 $|x_j+y_j|\le |x_j|+|y_j|$ 逐项相加。$\infty$ 范数把右边每项统一放成 $\|x\|_\infty+\|y\|_\infty$，再取左边最大值。$2$ 范数先展开平方，用 Cauchy–Schwarz 将 $\operatorname{Re}(x^{\mathsf H}y)$ 放成 $\|x\|_2\|y\|_2$，得 $\|x+y\|_2^2\le(\|x\|_2+\|y\|_2)^2$，两边开根号。</p>
+    </div>
+    <p>用同一把尺量 $x-y$，便得到距离 $d(x,y)=\|x-y\|$。三角不等式还给出 $|\|x\|-\|y\||\le\|x-y\|$，因为 $x=(x-y)+y$，交换 $x,y$ 后可得反方向的差值界。上面的 $x,y$ 满足 $\|x-y\|_1=12$ 和 $|\|x\|_1-\|y\|_1|=2$。这说明两个向量的读数差至多等于它们之间的距离。</p>
+
+    <h3 id="equivalence">尺不同，为什么会判断出同一个极限？</h3>
+    <p><strong>定义6.1.2、定理6.1.7。</strong>在同一个有限维空间中，两范数等价指存在与 $x$ 无关的正数 $c,C$，对每个 $x$ 都有 $c\|x\|_b\le\|x\|_a\le C\|x\|_b$。有限维空间上的任意两种向量范数都等价。</p>
+    <p>例如在 $\mathbb C^n$ 中，逐项用 $|x_j|\le\|x\|_\infty$ 得 $\|x\|_\infty\le\|x\|_1\le n\|x\|_\infty$。同理将平方相加再开根号，得 $\|x\|_\infty\le\|x\|_2\le\sqrt n\|x\|_\infty$。展开非负项之和的平方以及用 Cauchy–Schwarz，还得 $\|x\|_2\le\|x\|_1\le\sqrt n\|x\|_2$。在 $\mathbb C^2$ 中，$(1,0)^{\mathsf T}$ 的 $1$ 与 $\infty$ 范数之比是 $1$，$(1,1)^{\mathsf T}$ 的比是 $2$。同一对常数 $1,2$ 能罩住两个方向，也能罩住其他所有方向。</p>
+    <details>
+      <summary>有限维等价的证明与向量极限</summary>
+      <p>选一组基 $e_1,\ldots,e_n$，用坐标的 $2$ 范数给空间定一个参考范数。对任意范数 $N$，三角不等式和 Cauchy–Schwarz 给出 $N(\sum_j x_je_j)\le\|x\|_2(\sum_j N(e_j)^2)^{1/2}$。结合反三角不等式，$N$ 对坐标连续。坐标的单位球面闭且有界，因此 $N$ 在上面能取得最小值 $m$ 和最大值 $M$。球面上每个点都非零，取到最小值的点也非零，所以 $m&gt;0$。把非零输入除以其坐标 $2$ 范数，再用齐次性乘回去，得到 $m\|x\|_2\le N(\sum_j x_je_j)\le M\|x\|_2$，零向量同样成立。分别对两种范数使用此界即可比较。</p>
+      <p>定理6.1.8说，在 $\mathbb C^n$ 中，逐坐标收敛等价于误差的任一种范数趋零。逐坐标收敛意味着有限个坐标误差的最大值趋零。反过来，各坐标的误差都被这个最大值控制。再用等价常数换成其他范数即可。例如 $x^{(k)}=(1+1/k,-2/k)^{\mathsf T}$ 趋于 $(1,0)^{\mathsf T}$，误差的 $1,2,\infty$ 范数分别为 $3/k,\sqrt5/k,2/k$。</p>
+    </details>
+    <details>
+      <summary>一般 $p$ 范数与新范数的构造</summary>
+      <p>教材定理6.1.3给出 $\|x\|_p=(\sum_j|x_j|^p)^{1/p}$，其中 $1\le p&lt;\infty$。例如 $(1,2)^{\mathsf T}$ 的 $3$ 范数为 $\sqrt[3]{9}$。当 $p\to\infty$，由 $\|x\|_\infty\le\|x\|_p\le n^{1/p}\|x\|_\infty$ 夹出极限 $\|x\|_\infty$。</p>
+      <p>一般 $p$ 的难点是三角不等式。Young 不等式在 $a,b\ge0$、$p,q&gt;1$、$1/p+1/q=1$ 时给出 $ab\le a^p/p+b^q/q$，例如 $p=q=2$、$a=1,b=2$ 时为 $2\le5/2$。它可由 $t^\alpha\le 1-\alpha+\alpha t$（$t\ge0$，$\alpha=1/p$，凹函数在 $t=1$ 的切线界）推出。对非零 $x,y$，将 $a=|x_j|/\|x\|_p$、$b=|y_j|/\|y\|_q$ 代入并求和，便得 Hölder 不等式 $\sum_j|x_j y_j|\le\|x\|_p\|y\|_q$。零向量时两边均为零。譬如 $x=(1,2)^{\mathsf T}$、$y=(2,1)^{\mathsf T}$，取 $p=q=2$，左边为 $4$，右边为 $5$。</p>
+      <p>接着令 $z=x+y$。当 $p&gt;1$、$z\ne0$，把 $\sum_j |z_j|^p$ 拆为 $|z_j|\,|z_j|^{p-1}$ 的和，再把第一因子放大为 $|x_j|+|y_j|$，分别对两组和用 Hölder。由于 $(p-1)q=p$，得到 $\|z\|_p^p\le(\|x\|_p+\|y\|_p)\|z\|_p^{p-1}$，约去正因子即得到 Minkowski 不等式，正是 $p$ 范数的三角不等式。$z=0$ 时显然成立，$p=1$ 已用逐项三角不等式证明。</p>
+      <p>定理6.1.4还说，若 $T$ 列满秩，$x\mapsto\|Tx\|$ 是输入空间上的范数。比如 $T=\operatorname{diag}(2,1)$，则 $N(x)=\|Tx\|_2$，$N((1,1)^{\mathsf T})=\sqrt5$。关键是 $Tx=0$ 能推出 $x=0$，齐次性和三角不等式则由 $T$ 的线性及旧范数直接继承。若 $T=\operatorname{diag}(2,0)$，$N(e_2)=0$ 就破坏了第一条。教材定理6.1.5的坐标构造也是同一道理，选基后，由坐标唯一性保证非零向量的坐标非零。</p>
+    </details>
+
+    <h2 id="matrix-norms">三、给矩阵量大小，再给乘法加一条约束</h2>
+    <p><strong>定义6.2.1。</strong>固定矩阵尺寸 $m\times n$，在 $\mathbb C^{m\times n}$ 上满足非负性（仅零矩阵取零）、齐次性和三角不等式的非负实值函数，称为矩阵范数。把矩阵的 $mn$ 个元素排成一个长向量，就能得到下列三种读数。</p>
+    $$
+    \|A\|_1'=\sum_{i,j}|a_{ij}|,\qquad \|A\|_\infty'=\max_{i,j}|a_{ij}|.
+    $$
+    $$
+    \|A\|_F=\sqrt{\sum_{i,j}|a_{ij}|^2}=\sqrt{\operatorname{tr}(A^{\mathsf H}A)}.
+    $$
+    <p>分别沿用长向量的 $1,\infty,2$ 范数即可验证三条公理。迹等于所有列的长度平方之和，因为 $A^{\mathsf H}A$ 的第 $j$ 个对角元正是第 $j$ 列的内积。用后面还要重算的矩阵</p>
+    $$A=\begin{bmatrix}1&amp;2\mathrm i&amp;0\\0&amp;0&amp;1\end{bmatrix},$$
+    <p>逐元素得到 $\|A\|_1'=4$、$\|A\|_\infty'=2$、$\|A\|_F=\sqrt6$。撇号对应整个矩阵的元素总和或单元素最大值。下一节的无撇号 $1,\infty$ 要先在一列或一行内求和，再比较。</p>
+    <p>定理6.2.1把有限维等价性用在固定尺寸的矩阵空间中。例如 $\|A\|_\infty'\le\|A\|_F\le\sqrt{mn}\|A\|_\infty'$，因为平方和至少含最大项的平方，至多有 $mn$ 个同样大的平方。上面的矩阵给出 $2\le\sqrt6\le 2\sqrt6$。这个比较只需要三条范数公理，没有涉及矩阵相乘。</p>
+
+    <h3 id="compatibility">乘积的大小能否用各自的大小控制？</h3>
+    <p><strong>定义6.2.2。</strong>若对每个 $A\in\mathbb C^{m\times n}$、$B\in\mathbb C^{n\times k}$ 都有 $\|AB\|_\gamma\le\|A\|_\alpha\|B\|_\beta$，就说相应尺寸上的三个范数相容。同阶方阵使用同一种范数时，简记为 $\|AB\|\le\|A\|\|B\|$，此时称为自相容。取 $k=1$ 就得到矩阵与向量的相容性，输入、输出各用对应维数的向量范数。</p>
+    <p>数值对照。取教材反例 $S=\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$、$T=\begin{bmatrix}1&amp;0\\1&amp;1\end{bmatrix}$，则 $ST=\begin{bmatrix}2&amp;1\\1&amp;1\end{bmatrix}$。换三种尺量这同一次乘法。</p>
+    <ul>
+      <li>单元素最大值。输入各为 $1$，乘积为 $2$，$2&gt;1\cdot1$。于是 $\|\cdot\|_\infty'$ 的相容性被一个反例推翻。</li>
+      <li>元素模总和。输入各为 $3$，乘积为 $5\le9$，与一般结论一致。</li>
+      <li>Frobenius 范数。输入各为 $\sqrt3$，乘积为 $\sqrt7\le3$。如果第二个输入换成 $e_2$，$\|Se_2\|_2=\sqrt2\le\sqrt3\cdot1$，此处左边量的是向量。</li>
+    </ul>
+    <div class="proof-box">
+      <p><strong>Frobenius 的相容性证明。</strong>先用第 $i$ 行和第 $j$ 列做内积型估计，再对所有输出位置求和。复数情形仍可用 Cauchy–Schwarz，同时注意取模。</p>
+      $$
+      |(AB)_{ij}|^2
+      =\left|\sum_\ell a_{i\ell}b_{\ell j}\right|^2
+      \le\left(\sum_\ell |a_{i\ell}|^2\right)
+      \left(\sum_\ell |b_{\ell j}|^2\right).
+      $$
+      <p>右边第一个括号只随 $i$ 变，第二个只随 $j$ 变。对 $i,j$ 求和后可分成两个总和的乘积，给出 $\|AB\|_F^2\le\|A\|_F^2\|B\|_F^2$。开根号即得结论。当 $B=x$ 是一列时，$\|x\|_F=\|x\|_2$，所以 $\|Ax\|_2\le\|A\|_F\|x\|_2$。</p>
+      <p>元素总和范数也相容。先用逐项三角不等式，再令 $c_\ell=\sum_i|a_{i\ell}|$、$r_\ell=\sum_j|b_{\ell j}|$，得 $\|AB\|_1'\le\sum_\ell c_\ell r_\ell\le(\sum_\ell c_\ell)(\sum_\ell r_\ell)=\|A\|_1'\|B\|_1'$。最后一个不等式来自补上非负的交叉项。</p>
+    </div>
+    <p>相容性给了一个能用的上界。接下来问一个更精确的问题。固定输入和输出的尺，在所有输入上都成立的放大系数，最小能取多少？</p>
+
+    <h2 id="induced-norm">四、算子范数把上界压到恰好够用</h2>
+    <p><strong>定义6.2.3、定理6.2.4。</strong>给 $A\in\mathbb C^{m\times n}$ 固定输入范数 $\|\cdot\|_\nu$ 和输出范数 $\|\cdot\|_\mu$。下式定义算子范数，表示对所有非零输入能取得的最大放大倍数。</p>
+    $$
+    \|A\|_{\mu,\nu}
+    =\max_{\|x\|_\nu=1}\|Ax\|_\mu
+    =\max_{x\ne0}\frac{\|Ax\|_\mu}{\|x\|_\nu}.
+    $$
+    <p>例如 $D=\operatorname{diag}(2,1)$，输入和输出都用 $2$ 范数。输入 $(1,1)^{\mathsf T}$ 时比值为 $\sqrt5/\sqrt2$，输入 $(3,3)^{\mathsf T}$ 时比例相同。对任意 $x$，$4|x_1|^2+|x_2|^2\le4(|x_1|^2+|x_2|^2)$，所以比值至多 $2$。输入 $e_1$ 恰好取到 $2$，这才确定 $\|D\|_2=2$。把二范数的相容上界换成 $\|D\|_F=\sqrt5$ 也能保证所有方向，只是界更宽。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架。</strong>先把任意非零 $x$ 化成单位向量 $x/\|x\|_\nu$，再处理最大值。范数等价保证单位球面有界，连续性保证球面闭、输出范数在其上取得最大值。于是齐次性直接给出 $\|Ax\|_\mu\le\|A\|_{\mu,\nu}\|x\|_\nu$，$x=0$ 时也成立。这是对所有 $x$ 成立的最小常数，因为总有单位输入取等。</p>
+      <p>验证三条公理。每个输出范数非负，最大值为零时所有单位输入输出为零，特别是各 $e_j/\|e_j\|_\nu$，因此每一列为零。标量的模能从最大值中提出。对任一单位输入，$\|(A+B)x\|_\mu\le\|Ax\|_\mu+\|Bx\|_\mu\le\|A\|_{\mu,\nu}+\|B\|_{\mu,\nu}$，再取最大值得三角不等式。</p>
+      <p><strong>串联两个矩阵。</strong>若 $B$ 把 $\omega$ 范数的输入送到 $\nu$ 范数的中间空间，$A$ 再送到 $\mu$ 范数的输出空间，则</p>
+      $$
+      \begin{aligned}
+      \|A(Bx)\|_\mu
+      &amp;\le\|A\|_{\mu,\nu}\|Bx\|_\nu\\
+      &amp;\le\|A\|_{\mu,\nu}\|B\|_{\nu,\omega}\|x\|_\omega.
+      \end{aligned}
+      $$
+      <p>对 $\omega$ 范数为 $1$ 的 $x$ 取最大值，就得到定理6.2.5。中间的 $\nu$ 必须一致。特别地，同一向量范数诱导的方阵范数自相容（定理6.2.6）。</p>
+    </div>
+    <p>例如输入、输出都量 $2$ 范数，$B=\operatorname{diag}(1,3)$、$A=\operatorname{diag}(2,1)$，各自最多放大 $3$ 和 $2$，乘积 $\operatorname{diag}(2,3)$ 最多放大 $3\le6$。两个最强方向分别是 $e_2$ 和 $e_1$，串联时不一定能同时取等。</p>
+    <div class="callout warn">
+      <p><strong>看题干决定证明到哪一步。</strong>「矩阵范数」查三条。「相容」还要写出乘积界。「由某个向量范数导出」要回到最大放大比。课堂口头的「第五个条件」指这个导出公式。对同一向量范数诱导的方阵范数，$\|I_n\|=1$，因为每个单位输入原样输出。当 $n\ge2$，$\|I_n\|_F=\sqrt n&gt;1$，所以在这个方阵情形下，$F$ 范数相容，却无法由同一向量范数诱导。</p>
+    </div>
+
+    <h2 id="compute-four">五、同一个复矩阵，手算四种范数</h2>
+    <p><strong>定理6.2.7。</strong>对 $A=(a_{ij})\in\mathbb C^{m\times n}$，当输入、输出同用下标所示的向量范数时，$1$ 范数是最大绝对列和，$\infty$ 范数是最大绝对行和，$2$ 范数是 $A^{\mathsf H}A$ 最大特征值的平方根。$F$ 范数另按元素模的平方和计算。</p>
+    <p>继续用 $A=\begin{bmatrix}1&amp;2\mathrm i&amp;0\\0&amp;0&amp;1\end{bmatrix}$。它从 $\mathbb C^3$ 送到 $\mathbb C^2$，所以取等输入都要有三项。</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="矩阵四种范数的计算">
+      <table>
+        <thead><tr><th scope="col">范数</th><th scope="col">代入计算</th><th scope="col">结果</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\|A\|_1$</th><td>列和为 $1,2,1$，取最大值</td><td>$2$</td></tr>
+          <tr><th scope="row">$\|A\|_\infty$</th><td>行和为 $3,1$，取最大值</td><td>$3$</td></tr>
+          <tr><th scope="row">$\|A\|_2$</th><td>Gram 矩阵最大特征值为 $5$，见下方</td><td>$\sqrt5$</td></tr>
+          <tr><th scope="row">$\|A\|_F$</th><td>所有元素模平方相加，得 $1+4+1$</td><td>$\sqrt6$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    $$
+    A^{\mathsf H}A=\begin{bmatrix}
+      1&amp;2\mathrm i&amp;0\\-2\mathrm i&amp;4&amp;0\\0&amp;0&amp;1
+    \end{bmatrix}.
+    $$
+    <p>左上块的迹为 $5$，行列式为 $1\cdot4-(2\mathrm i)(-2\mathrm i)=0$，得到两根 $5,0$，再加右下角的 $1$。所以 $\|A\|_2=\sqrt5$。验算 $\|A\|_F^2=\operatorname{tr}(A^{\mathsf H}A)=5+1=6$，且 $\|A\|_2^2=5\le 2\cdot3$。矩阵是复数时要对 $2\mathrm i$ 取共轭。</p>
+    <details>
+      <summary>为什么是这三个公式？逐个找上界和取等向量</summary>
+      <p><strong>$1$ 范数。</strong>记 $a_j$ 为第 $j$ 列。$Ax=\sum_jx_ja_j$，所以 $\|Ax\|_1\le\sum_j|x_j|\|a_j\|_1\le(\max_j\|a_j\|_1)\|x\|_1$。取最大列对应的 $x=e_j$，就只留下那一列。上例取 $e_2$，得 $Ae_2=(2\mathrm i,0)^{\mathsf T}$，输出一范数是 $2$。</p>
+      <p><strong>$\infty$ 范数。</strong>$|(Ax)_i|\le (\sum_j|a_{ij}|)\|x\|_\infty$，对行取最大值得到上界。若 $A\ne0$，在最大行 $i$ 取 $x_j=\overline{a_{ij}}/|a_{ij}|$（$a_{ij}=0$ 时取 $0$），则 $\|x\|_\infty=1$，且这一行中的各个乘积都是非负实数，刚好加成行和。实数时就是把符号配齐。上例取 $(1,-\mathrm i,0)^{\mathsf T}$，输出 $(3,0)^{\mathsf T}$，取到 $3$。$A=0$ 时任何单位向量都取等。</p>
+      <p><strong>$2$ 范数。</strong>对任意 $\|x\|_2=1$，写 $A^{\mathsf H}A=U\Lambda U^{\mathsf H}$，其中 $U$ 酉，$\Lambda$ 为非负实对角阵。令 $y=U^{\mathsf H}x$，则 $\sum_j|y_j|^2=1$，从而</p>
+      $$
+      \|Ax\|_2^2=x^{\mathsf H}A^{\mathsf H}Ax
+      =\sum_j\lambda_j|y_j|^2\le\lambda_{\max}.
+      $$
+      <p>这是按权重 $|y_j|^2$ 对特征值求平均。要取最大值，就把全部权重放在一个最大特征值上，即令 $x$ 为对应的单位特征向量。上例取 $x=(1,-2\mathrm i,0)^{\mathsf T}/\sqrt5$，有 $Ax=(\sqrt5,0)^{\mathsf T}$ 和 $A^{\mathsf H}Ax=5x$。上界证明使用任意单位向量，最后一步才刻意选特征向量。</p>
+    </details>
+    <p>教材例6.2.2的列和为 $3,5,3$，行和为 $3,5,3$，Gram 矩阵的特征值为 $5,15,3$。对应四个结果为 $5,\sqrt{15},5,\sqrt{23}$（按 $1,2,\infty,F$ 顺序）。列和与行和碰巧都取 $5$，本节的复矩阵可以用来练习区分这两个下标。</p>
+
+    <h2 id="spectral-radius">六、从特征向量得到短证明</h2>
+    <p><strong>定理6.2.2–6.2.3。</strong>设 $A$ 为复方阵。谱半径 $\rho(A)$ 是 $A$ 的特征值模的最大值。对任一自相容矩阵范数 $N$，都有 $\rho(A)\le N(A)$。例如 $N=\|\cdot\|_F$，$D=\operatorname{diag}(2,1)$，则 $\rho(D)=2\le\sqrt5$。</p>
+    <div class="proof-box">
+      <p><strong>先找配套的向量范数。</strong>固定非零 $b\in\mathbb C^n$，令 $n_b(x)=N(xb^{\mathsf T})$。由于 $b$ 至少有一个非零坐标，$xb^{\mathsf T}=0$ 当且仅当 $x=0$。其余两条公理由映射 $x\mapsto xb^{\mathsf T}$ 的线性和 $N$ 的公理得到。所以 $n_b$ 是向量范数，且 $n_b(Ax)=N(A(xb^{\mathsf T}))\le N(A)n_b(x)$。例如取 $b=e_1$ 时，$xb^{\mathsf T}$ 只把 $x$ 放进矩阵第一列，其余列为零。若 $N=\|\cdot\|_F$，这时 $n_b(x)=\|x\|_2$。</p>
+      <p><strong>在特征方向上约去向量的长度。</strong>任取特征对 $Ax=\lambda x$、$x\ne0$。由齐次性和相容性，$|\lambda|n_b(x)=n_b(Ax)\le N(A)n_b(x)$。因 $n_b(x)&gt;0$ 可约得 $|\lambda|\le N(A)$，最后对所有特征值取最大。</p>
+    </div>
+    <p><strong>一个常考的放缩。</strong>对任意长方阵，$A^{\mathsf H}A$ 是半正定方阵，于是</p>
+    $$
+    \begin{aligned}
+    \|A\|_2^2&amp;=\rho(A^{\mathsf H}A)\le\|A^{\mathsf H}A\|_1\\
+    &amp;\le\|A^{\mathsf H}\|_1\|A\|_1=\|A\|_\infty\|A\|_1.
+    \end{aligned}
+    $$
+    <p>最后一步因共轭转置把行和列交换，共轭又保留模。上节的复矩阵给出 $5\le6$。若题目给出矩阵所有元素非负且各行和同为 $s$，可从另一方向取等。全 $1$ 向量 $\mathbf 1$ 满足 $A\mathbf1=s\mathbf1$，所以 $\rho(A)\ge s$。又因为 $\|A\|_\infty=s$，上界刚好压到 $s$。例如 $\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$ 的行和全为 $3$，由此可直接判定谱半径为 $3$。</p>
+    <h3 id="spectral-properties">什么时候能从 $A$ 的特征值直接读出二范数？</h3>
+    <p>若复方阵 $A$ 正规，即 $A^{\mathsf H}A=AA^{\mathsf H}$，可酉相似对角化为 $A=U\operatorname{diag}(\lambda_i)U^{\mathsf H}$。因此 $A^{\mathsf H}A=U\operatorname{diag}(|\lambda_i|^2)U^{\mathsf H}$，所以 $\|A\|_2=\max_i|\lambda_i|=\rho(A)$。Hermite 矩阵属于此情形。取 $H=\begin{bmatrix}0&amp;\mathrm i\\-\mathrm i&amp;0\end{bmatrix}$，其特征值为 $1,-1$，$H^{\mathsf H}H=I$，两种方法都得 $\|H\|_2=1$。对一般方阵 $J=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}$，$\rho(J)=0$，但 $J^{\mathsf H}J=\operatorname{diag}(0,4)$，所以 $\|J\|_2=2$。它能在一步内把 $e_2$ 变成 $2e_1$，却有 $J^2=0$。这也为下一讲的矩阵幂极限做了区分。</p>
+    <details>
+      <summary>酉不变性、奇异值与 Frobenius 范数</summary>
+      <p><strong>定理6.2.8–6.2.9。</strong>对 $A\in\mathbb C^{m\times n}$，若 $U,V$ 分别为 $m,n$ 阶酉矩阵，则 $\|UAV\|_F=\|A\|_F$，$\|UAV\|_2=\|A\|_2$。因为 $(UAV)^{\mathsf H}(UAV)=V^{\mathsf H}(A^{\mathsf H}A)V$，它与 $A^{\mathsf H}A$ 相似，迹和最大特征值分别保持。比如 $A=\operatorname{diag}(2,1)$，$U$ 交换两行，$V=I$，两矩阵的 $F$ 范数都是 $\sqrt5$，$2$ 范数都是 $2$。</p>
+      <p>所以 $\|A\|_2=\sigma_1$（最大奇异值），$\|A\|_F^2=\sum_{j=1}^r\sigma_j^2$（$r$ 为秩）。例如本讲的复矩阵正奇异值为 $\sqrt5,1$，$5+1=6$。对 $A\ne0$，有 $\|A\|_2\le\|A\|_F\le\sqrt r\|A\|_2$，因为平方和至少包含最大项，至多有 $r$ 个按最大项估计的贡献。$A=0$ 时各范数均为零。</p>
+      <p>对任意 $A$，由 $A^{\mathsf H}A$ 半正定还得 $\|A^{\mathsf H}A\|_2=\|A\|_2^2$。由 SVD 可知 $A,A^{\mathsf H},A^{\mathsf T}$ 的正奇异值相同，所以三者 $2$ 范数相等。定理中的另一种写法是 $\|A\|_2=\max_{\|x\|_2=\|y\|_2=1}|y^{\mathsf H}Ax|$，$x\in\mathbb C^n$、$y\in\mathbb C^m$。上界由 Cauchy–Schwarz 得到。若 $A\ne0$，先用最大右奇异向量作 $x$，再用 $y=Ax/\|Ax\|_2$ 取等。$A=0$ 时两边都是零。在上节复矩阵的取等输入上，$y=(1,0)^{\mathsf T}$ 即可。</p>
+    </details>
+
+    <h2 id="exam-map">七、历年题怎么问</h2>
+    <ul>
+      <li><strong>四种范数直接计算。</strong>2012-01-09 A卷第二题（1）10分，对应下方<a href="#question-q06">第6题</a>。原评分给列和、谱范数、行和、Frobenius 分别 $2,4,2,2$ 分。容易失分的地方是 Gram 矩阵的列顺序和谱范数漏开根号。</li>
+      <li><strong>从旧范数构造新范数。</strong>汇编 PDF100–101页的「2012年矩阵论试题参考答案」第二题第1问10分，对应<a href="#question-q02">第2题</a>。题面的新向量分为两块，证明归零时要说明两块同时归零。</li>
+      <li><strong>用迹和酉矩阵写证明。</strong>2012-01-09 A卷第二题（2）（i）5分，对应<a href="#question-q07">第7题</a>。先用 $U^{\mathsf H}U=I$ 消掉中间一对因子，再移动迹内的因子消掉 $V,V^{\mathsf H}$。同题（ii）将它接到奇异值平方和。</li>
+      <li><strong>用范数给谱半径压上界。</strong>2013-01-15 A卷第四题（1）10分、（2）5分，见汇编 PDF110页。原题的 $\|A\|_\infty=3$，$\|A\|_2=\sqrt6&lt;3$，所以谱半径严格小于 $3$。这一步用本讲，级数收敛和求和留给第17讲。</li>
+    </ul>
+
+    <h2 id="practice">八、即时练习与回忆检查</h2>
+    <p>合上正文，先做两分钟。令 $C=\begin{bmatrix}1&amp;-2\\0&amp;0\end{bmatrix}$，手算四种范数并给出行和范数的一个取等输入。再口头回答，为什么仅有 $\|AB\|\le\|A\|\|B\|$ 还不能直接说它是算子范数？</p>
+    <details>
+      <summary>核对即时练习</summary>
+      <p>列和为 $1,2$，行和为 $3,0$，$\|C\|_F=\sqrt5$。$C^{\mathsf H}C=\begin{bmatrix}1&amp;-2\\-2&amp;4\end{bmatrix}$ 的迹为 $5$、行列式为 $0$，因此 $\|C\|_2=\sqrt5$。取 $x=(1,-1)^{\mathsf T}$，$\|x\|_\infty=1$ 且 $Cx=(3,0)^{\mathsf T}$。乘积界说明相容性，要证明算子范数还须按指定向量范数找最大输出与输入之比。$F$ 范数在同一向量范数诱导的方阵情形可用 $I_n$ 辨别。</p>
+    </details>
+    <div class="callout tip">
+      <p><strong>闭卷回忆。</strong>写出范数三条公理和矩阵乘法相容性。说清楚证明 $\|A\|_1$、$\|A\|_\infty$、$\|A\|_2$ 时分别选哪个向量取等。用一行式子从 $Ax=\lambda x$ 推出 $|\lambda|\le N(A)$，说出被约去的量为什么为正。</p>
+    </div>
+
+    <h2 id="questions">九、课后问答</h2>
+    <p>建议先做第1–5题，再用第6–7题按原卷分值自测。第8题巩固谱半径的放缩。每题先独立写，再按需展开提示。</p>
+    <section id="question-q01" data-question-id="lesson16-q01">
+      <h3>1. 复向量的三种长度</h3>
+      <p>求 $x=(1-\mathrm i,-2,0)^{\mathsf T}$ 的 $1,2,\infty$ 范数，再说出 $\|-3\mathrm i x\|_2$ 的值和依据。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先把每项换成实数模。最后一次缩放可用齐次性。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>对同一组坐标模分别求和、求平方和开根号、取最大值。</p>
+          <p class="details-label">完整解答</p>
+          <p>各坐标的复数模为 $\sqrt2,2,0$，故 $\|x\|_1=2+\sqrt2$，$\|x\|_2=\sqrt{2+4}=\sqrt6$，$\|x\|_\infty=2$。齐次性给出 $\|-3\mathrm i x\|_2=|-3\mathrm i|\|x\|_2=3\sqrt6$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson16-q02">
+      <h3>2. 真题：把两块向量的范数相加</h3>
+      <p>【2012年矩阵论试题参考答案第二题第1问，10分】设 $\|\cdot\|_a,\|\cdot\|_b$ 分别为 $\mathbb C^m,\mathbb C^n$ 上的向量范数。对 $x=(\xi_1,\ldots,\xi_{m+n})^{\mathsf T}$ 令 $u=(\xi_1,\ldots,\xi_m)^{\mathsf T}$、$v=(\xi_{m+1},\ldots,\xi_{m+n})^{\mathsf T}$。定义 $N(x)=\|u\|_a+\|v\|_b$。证明 $N$ 是 $\mathbb C^{m+n}$ 上的向量范数。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两块的值都非负。两块同时归零意味着什么？</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>把输入拆成前后两块。数乘和相加都逐块进行，逐条继承旧范数的条件。</p>
+          <p class="details-label">完整解答</p>
+          <p>对 $x=(u^{\mathsf T},v^{\mathsf T})^{\mathsf T}$，$N(x)\ge0$。因为两项非负，$N(x)=0$ 当且仅当 $u=v=0$，即 $x=0$。对任意 $c\in\mathbb C$，$N(cx)=\|cu\|_a+\|cv\|_b=|c|N(x)$，这是齐次性。设 $y$ 的两块为 $s,t$，由三角不等式，$N(x+y)=\|u+s\|_a+\|v+t\|_b\le\|u\|_a+\|s\|_a+\|v\|_b+\|t\|_b=N(x)+N(y)$。三条成立。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson16-q03">
+      <h3>3. 普通矩阵范数与乘法相容性</h3>
+      <p>令 $M(A)=\max_{i,j}|a_{ij}|$。证明它是同阶方阵空间的矩阵范数，并在 $2$ 阶时用同一个矩阵的平方否定相容性。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>每个位置都可以单独用三角不等式。试试全 $1$ 矩阵。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先查三条范数条件，再单独检查 $M(A^2)\le M(A)^2$ 是否总成立。</p>
+          <p class="details-label">完整解答</p>
+          <p>所有元素的模非负，最大值为零当且仅当所有元素为零。$M(cA)=|c|M(A)$。任意位置都满足 $|a_{ij}+b_{ij}|\le|a_{ij}|+|b_{ij}|\le M(A)+M(B)$，对位置取最大值得三角不等式，故 $M$ 是单元素最大值范数。令 $E=\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}$，则 $E^2=2E$，所以 $M(E^2)=2&gt;1=M(E)^2$，这个矩阵范数在 $2$ 阶时不自相容。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson16-q04">
+      <h3>4. 用两次相容性处理两个矩阵</h3>
+      <p>对 $A\in\mathbb C^{m\times n}$、$B\in\mathbb C^{n\times k}$，从诱导范数定义证明 $\|AB\|_2\le\|A\|_2\|B\|_2$。为什么可以量 $Bx=0$ 的情形？</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把 $ABx$ 看成 $A(Bx)$。证明中无需除以 $\|Bx\|_2$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先证一个矩阵作用在任意向量上的上界，再把它用两次。最后对原输入 $x$ 取最大值。</p>
+          <p class="details-label">完整解答</p>
+          <p>对任意矩阵 $C$ 和非零输入 $y$，$y/\|y\|_2$ 是单位向量。由定义及齐次性，$\|Cy\|_2\le\|C\|_2\|y\|_2$。$y=0$ 时两边均为零，因此上界也适用。于是对任意单位向量 $x\in\mathbb C^k$，有 $\|ABx\|_2\le\|A\|_2\|Bx\|_2\le\|A\|_2\|B\|_2$。对这些 $x$ 取最大值，得到所需相容性。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson16-q05">
+      <h3>5. 复矩阵的最大行怎样取等？</h3>
+      <p>对 $B=\begin{bmatrix}-2&amp;1+\mathrm i\\0&amp;1\end{bmatrix}$，算 $\|B\|_\infty$。构造一个 $\|x\|_\infty=1$ 的输入，使 $\|Bx\|_\infty=\|B\|_\infty$，并回代验证。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把最大行的每个非零元素与它的单位共轭相位相乘。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>比较行和，令输入的每个坐标分别消掉对应行元素的符号或复相位，使那一行里的贡献全为非负实数。</p>
+          <p class="details-label">完整解答</p>
+          <p>两行的模之和是 $2+\sqrt2$ 和 $1$，所以 $\|B\|_\infty=2+\sqrt2$。取 $x=(-1,(1-\mathrm i)/\sqrt2)^{\mathsf T}$，两个坐标各有模 $1$。第一项 $-2(-1)+(1+\mathrm i)(1-\mathrm i)/\sqrt2=2+\sqrt2$，第二项 $(1-\mathrm i)/\sqrt2$ 的模为 $1$，故 $\|Bx\|_\infty=2+\sqrt2$，达到最大值。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson16-q06">
+      <h3>6. 真题：四种矩阵范数</h3>
+      <p>【2012-01-09 A卷第二题（1），10分】设 $A=\begin{bmatrix}2&amp;1\\-1&amp;2\\0&amp;-3\end{bmatrix}$，求 $\|A\|_1,\|A\|_2,\|A\|_\infty,\|A\|_F$。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先算两列的模和和三行的模和。算谱范数时检查两列的内积。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>逐列和逐行汇总绝对值。两列正交，Gram 矩阵是对角阵。Frobenius 范数可与 Gram 矩阵的迹交叉验算。</p>
+          <p class="details-label">完整解答</p>
+          <p>列的模和为 $3,6$，故 $\|A\|_1=6$。行的模和为 $3,3,3$，故 $\|A\|_\infty=3$。两列内积是 $2\cdot1+(-1)\cdot2+0\cdot(-3)=0$，两列平方长度是 $5,14$，因此 $A^{\mathsf H}A=\operatorname{diag}(5,14)$，$\|A\|_2=\sqrt{14}$。逐元素平方和为 $19=5+14$，所以 $\|A\|_F=\sqrt{19}$。原参考解把 Gram 矩阵的两个对角元写成 $14,5$，这里按题面列顺序重算。四个范数的结果与原评分一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson16-q07">
+      <h3>7. 真题：酉变换下 Frobenius 范数保持</h3>
+      <p>【2012-01-09 A卷第二题（2）（i），5分】设 $A\in\mathbb C^{m\times n}$。证明对任意 $m$ 阶酉矩阵 $U$ 和 $n$ 阶酉矩阵 $V$，有 $\|UAV\|_F=\|A\|_F$。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把 Frobenius 范数的平方改写为迹。先消 $U$，再移动 $V$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>展开共轭转置时倒序。用酉性消去中间的一对因子，再用迹的循环性质，让剩下一对相邻。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\|UAV\|_F^2=\operatorname{tr}(V^{\mathsf H}A^{\mathsf H}U^{\mathsf H}UAV)=\operatorname{tr}(V^{\mathsf H}A^{\mathsf H}AV)=\operatorname{tr}(A^{\mathsf H}AVV^{\mathsf H})=\operatorname{tr}(A^{\mathsf H}A)=\|A\|_F^2$。第二个等号用 $U^{\mathsf H}U=I_m$，第三个等号用迹的循环性质，第四个等号用 $VV^{\mathsf H}=I_n$。范数非负，两边开根号。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson16-q08">
+      <h3>8. 从谱半径推一个范数不等式</h3>
+      <p>对任意 $A\in\mathbb C^{m\times n}$，证明 $\|A\|_2^2\le\|A\|_1\|A\|_\infty$。再用 $A=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}$ 验证该不等式，并给出 $\rho(A)$。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把左边换成一个半正定方阵的谱半径。共轭转置会交换行和列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用谱半径上界，再用一范数的相容性，最后把 $A^{\mathsf H}$ 的列和改成 $A$ 的行和。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A^{\mathsf H}A$ 半正定，故 $\|A\|_2^2=\lambda_{\max}(A^{\mathsf H}A)=\rho(A^{\mathsf H}A)\le\|A^{\mathsf H}A\|_1\le\|A^{\mathsf H}\|_1\|A\|_1=\|A\|_\infty\|A\|_1$。最后一步来自共轭保持元素模且转置交换行列。给定矩阵的最大列和与最大行和都是 $2$，$A^{\mathsf H}A=\operatorname{diag}(0,4)$，故 $\|A\|_2^2=4=2\cdot2$。$A$ 的特征值全为零，$\rho(A)=0$。这道题取谱半径上界的对象是 $A^{\mathsf H}A$。</p>
+        </div>
+      </details>
+    </section>
+    <p><strong>课后任务。</strong>做教材第6章习题2、7、10（2）和12（1），对应印刷198–199页 / PDF205–206页。第2题练等价不等式，第7题练谱半径与取逆，第10（2）练四种范数，第12（1）用奇异值比较 $2$ 与 $F$ 范数。做完只看自己的草稿，检查是否写清了量词、所用的范数以及取等向量。</p>
+    <nav class="lesson-nav" aria-label="讲义导航">
+      <a href="../lesson15-positive-definite-matrix-order/lesson15.html">← 第15讲 · 正定矩阵、矩阵不等式与特征值估计</a>
+      <a href="../lesson17-matrix-series-perturbation/lesson17.html">第17讲 · 矩阵序列、矩阵级数与扰动 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson16-vector-matrix-norms", chapterId: "chapter-06", day: 16 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

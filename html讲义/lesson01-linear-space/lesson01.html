@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1 单元：集合、数域与线性空间</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 1 章 · 第 1 单元</div>
+    <h1>集合、数域与线性空间</h1>
+    <p class="subtitle">从“向量是什么”开始，建立后续矩阵论的共同语言</p>
+    <ul class="goals">
+      <li>会使用集合、映射和数域的基本记号。</li>
+      <li>能准确写出数域上的线性空间定义及八条公理。</li>
+      <li>能判断典型对象是否构成线性空间，并说明理由。</li>
+      <li>能证明零元素、负元素等基本性质，并识别常见误用。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>教材：第 1 章 1.1–1.2，教材印刷第 1–8 页，约对应 PDF 第 8–15 页。</li>
+        <li>课件：《矩阵论1》，幻灯片第 2–3、30、34 页。</li>
+        <li>历年题：本单元先建立语言和判别能力，具体考试题在后续“线性映射与线性变换”单元集中训练。</li>
+        <li>辅助材料：知识点整理 PNG 的第 1 章相关页面，仅用于复习结构，不作为定理依据。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>前置直觉：为什么矩阵论先讲“空间”？</strong><br>
+      以后我们会把数字列、矩阵、多项式、函数甚至方程组的解都看成“向量”。它们外表不同，但只要加法和数乘遵守同一套规则，就可以用同一套定理处理。线性空间的作用，就是把这些不同对象放进同一个可计算的框架。
+    </div>
+
+    <h2>一、预备语言：集合、映射和数域</h2>
+
+    <h3>1. 集合与运算</h3>
+    <p>集合是由某种性质确定的对象总体。若 $a$ 是集合 $A$ 的元素，记为 $a\in A$；若不是，记为 $a\notin A$。常用运算包括并集、交集和差集：</p>
+    <div class="math-block">
+      $$
+      A\cup B=\{x\mid x\in A\text{ 或 }x\in B\},\qquad
+      A\cap B=\{x\mid x\in A\text{ 且 }x\in B\}.
+      $$
+    </div>
+    <p>后续判断子空间时，会反复使用“对加法和数乘封闭”这个思想。集合运算是它的基础语言。</p>
+
+    <h3>2. 映射</h3>
+    <p>映射 $f:A\to B$ 给 $A$ 中每个元素 $x$ 指定 $B$ 中唯一的像 $f(x)$。定义域是 $A$，陪域是 $B$，所有像组成的集合称为值域。</p>
+    <table>
+      <tr><th>名称</th><th>判别方式</th><th>直觉</th></tr>
+      <tr><td>单射</td><td>$f(x_1)=f(x_2)\Rightarrow x_1=x_2$</td><td>不同输入不会撞到同一个输出</td></tr>
+      <tr><td>满射</td><td>对任意 $y\in B$，存在 $x\in A$ 使 $f(x)=y$</td><td>陪域中的每个位置都被覆盖</td></tr>
+      <tr><td>双射</td><td>既是单射又是满射</td><td>输入和输出一一对应</td></tr>
+    </table>
+
+    <h3>3. 数域</h3>
+    <p>数域 $P$ 是包含 $0,1$ 的数集，并且对加、减、乘以及除数不为零时的除法封闭。常见数域有 $\mathbb{R}$ 和 $\mathbb{C}$。线性空间中的“系数”都来自某个数域，后面写“数域 $P$ 上的线性空间”就是在说明允许使用哪些标量。</p>
+
+    <div class="figure source">
+      <img src="figures/source/textbook-p01-pdf08-ch1.png" alt="教材第一章开头和集合定义页面">
+      <div class="caption">教材原文截图：教材印刷第 1 页，PDF 第 8 页。截图用于保留原始排版，正文中的定义已转写为可复制文本。</div>
+    </div>
+
+    <h2>二、线性空间的定义</h2>
+
+    <p>设 $V$ 是一个非空集合，$P$ 是一个数域。在 $V$ 上定义加法，在 $P$ 与 $V$ 之间定义数乘。如果这些运算满足下面八条规则，就称 $V$ 是数域 $P$ 上的线性空间。</p>
+
+    <div class="callout tip">
+      <strong>定义的关键：</strong>线性空间不是“看起来像箭头的东西”，而是“一个集合 + 两种运算 + 八条公理”。对象可以是列向量，也可以是矩阵、函数或多项式。
+    </div>
+
+    <table>
+      <tr><th>编号</th><th>线性空间公理</th><th>作用</th></tr>
+      <tr><td>1</td><td>$\alpha+\beta=\beta+\alpha$</td><td>加法交换律</td></tr>
+      <tr><td>2</td><td>$(\alpha+\beta)+\gamma=\alpha+(\beta+\gamma)$</td><td>加法结合律</td></tr>
+      <tr><td>3</td><td>存在 $0\in V$，使 $\alpha+0=\alpha$</td><td>零元素存在</td></tr>
+      <tr><td>4</td><td>对每个 $\alpha\in V$，存在 $-\alpha\in V$，使 $\alpha+(-\alpha)=0$</td><td>负元素存在</td></tr>
+      <tr><td>5</td><td>$1\cdot\alpha=\alpha$</td><td>单位元数乘</td></tr>
+      <tr><td>6</td><td>$k(m\alpha)=(km)\alpha$</td><td>数乘结合</td></tr>
+      <tr><td>7</td><td>$(k+m)\alpha=k\alpha+m\alpha$</td><td>标量加法分配</td></tr>
+      <tr><td>8</td><td>$k(\alpha+\beta)=k\alpha+k\beta$</td><td>向量加法分配</td></tr>
+    </table>
+
+    <p>其中 $k,m\in P$，$\alpha,\beta,\gamma\in V$。注意：标量来自 $P$，向量来自 $V$，两者的身份不能混淆。</p>
+
+    <div class="figure source">
+      <img src="figures/source/slides1-p30-linear-space-definition.png" alt="教师课件中的线性空间定义和八条公理">
+      <div class="caption">课件原文截图：教师课件《矩阵论1》幻灯片第 30 页。课件使用“数域 $P$ 上的线性空间”的表述，与教材定义一致。</div>
+    </div>
+
+    <h2>三、典型例子：同一个定义覆盖许多对象</h2>
+
+    <h3>1. 列向量空间 $\mathbb{R}^n$</h3>
+    <p>普通的 $n$ 维实列向量按分量相加、按实数逐分量相乘，构成 $\mathbb{R}$ 上的线性空间。熟悉的几何向量空间就是它的直观原型。</p>
+
+    <h3>2. 矩阵空间 $\mathbb{R}^{m\times n}$</h3>
+    <p>所有 $m\times n$ 实矩阵按通常的矩阵加法和数乘构成线性空间。这里的“向量”是矩阵，零元素是零矩阵。</p>
+
+    <h3>3. 多项式空间</h3>
+    <p>次数小于 $n$ 的实系数多项式全体，按通常的多项式加法和数乘构成线性空间。多项式不需要长得像列向量，只要运算满足八条公理即可。</p>
+
+    <h3>4. 齐次线性方程组的解集</h3>
+    <p>设 $A$ 是固定矩阵，则齐次方程组 $Ax=0$ 的解集关于通常的向量加法和数乘构成线性空间：两个解相加仍是解，数乘一个解仍是解。非齐次方程组 $Ax=b$ 的解集一般不经过零向量，因此通常不是线性空间。</p>
+
+    <div class="figure source">
+      <img src="figures/source/slides1-p34-examples.png" alt="教师课件中矩阵运算和齐次方程组解集的线性空间例子">
+      <div class="caption">课件原文截图：教师课件《矩阵论1》幻灯片第 34 页。课件用矩阵运算和方程组解集引导判断“是否构成线性空间”。</div>
+    </div>
+
+    <h2>四、由公理推出的基本性质</h2>
+
+    <h3>1. 零元素和负元素唯一</h3>
+    <div class="proof-box">
+      <p>若 $0_1,0_2$ 都是零元素，则</p>
+      $$0_1=0_1+0_2=0_2.$$
+      <p>所以零元素唯一。若 $\beta,\gamma$ 都是 $\alpha$ 的负元素，则</p>
+      $$
+      \beta=\beta+0=\beta+(\alpha+\gamma)=(\beta+\alpha)+\gamma=0+\gamma=\gamma.
+      $$
+      <p>所以负元素也唯一。</p>
+    </div>
+
+    <h3>2. 零标量、零向量和负号</h3>
+    <p>由公理可以推出：</p>
+    <div class="math-block">
+      $$0\alpha=0,\qquad k0=0,\qquad (-1)\alpha=-\alpha.$$
+    </div>
+    <p>例如，利用 $0=0+0$：</p>
+    <div class="math-block">
+      $$
+      0\alpha=(0+0)\alpha=0\alpha+0\alpha.
+      $$
+    </div>
+    <p>两边同时加上 $-(0\alpha)$，得到 $0\alpha=0$。这里的“消去”不是凭直觉，而是使用了加法逆元。</p>
+
+    <h3>3. 消去律</h3>
+    <div class="callout tip">
+      如果 $k\alpha=0$，其中 $k\in P$、$\alpha\in V$，那么 $k=0$ 或 $\alpha=0$。当 $k\neq0$ 时，数域中的 $k^{-1}$ 存在，于是 $\alpha=k^{-1}(k\alpha)=0$。
+    </div>
+
+    <h2>五、一个重要的非例子</h2>
+
+    <p>不能只因为一个集合里的对象“看起来像向量”就宣布它是线性空间。必须检查指定的运算。</p>
+    <p>例如，在 $\mathbb{R}^{n\times n}$ 上定义</p>
+    <div class="math-block">
+      $$A\oplus B=AB,\qquad k\circ A=A^k.$$
+    </div>
+    <p>这种运算一般不构成线性空间：矩阵乘法通常不满足交换律，所以 $A\oplus B$ 不一定等于 $B\oplus A$；同时 $k\circ A=A^k$ 也不是通常意义上的标量乘法。</p>
+
+    <div class="callout warn">
+      <strong>常见误区：</strong>判定线性空间时，集合本身和运算必须一起检查。同一个集合换一套运算，可能从线性空间变成非线性空间。
+    </div>
+
+    <h2>六、本单元必须带走的结论</h2>
+
+    <div class="callout tip">
+      <ol>
+        <li>线性空间由“集合、加法、数乘、八条公理”共同定义。</li>
+        <li>标量来自数域 $P$，向量来自集合 $V$。</li>
+        <li>列向量、矩阵、多项式和齐次方程组解集都可以成为线性空间。</li>
+        <li>判断解集是否为线性空间，首先检查是否包含零元素，再检查加法和数乘封闭。</li>
+        <li>零元素和负元素唯一，且 $0\alpha=0$、$k0=0$、$(-1)\alpha=-\alpha$。</li>
+        <li>任何结论都必须依赖指定的运算，不能只看对象的外形。</li>
+      </ol>
+    </div>
+
+    <h2>七、课后问答</h2>
+
+    <p>先独立回答，再展开提示或答案。建议第一日完成第 1–4 题，第 5–6 题作为巩固。</p>
+
+    <details id="question-q01" data-question-id="lesson01-q01">
+      <summary>1. 用自己的话说明：什么是数域上的线性空间？八条公理可以分成哪几组？</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="4" placeholder="先独立回答，再查看提示和完整答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>不要只说“向量可以相加和数乘”，要说清楚对象集合、两种运算、标量所属数域和公理条件。</p>
+        <p class="details-label">完整答案</p>
+        <p>线性空间是一个非空集合 $V$，其上定义加法以及数域 $P$ 到 $V$ 的数乘，并满足八条公理。八条公理可分为加法交换与结合、零元素与负元素、单位元数乘、数乘结合、两种分配律。</p>
+      </div>
+    </details>
+
+    <details id="question-q02" data-question-id="lesson01-q02">
+      <summary>2. 判断：所有 $m\times n$ 实矩阵关于通常矩阵加法和数乘是否构成线性空间？零元素是什么？</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="4" placeholder="先独立回答，再查看提示和完整答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>把矩阵看成“向量”，检查通常矩阵运算是否满足八条公理。</p>
+        <p class="details-label">完整答案</p>
+        <p>构成。矩阵加法和数乘逐元素定义，满足线性空间公理。零元素是 $m\times n$ 零矩阵。</p>
+      </div>
+    </details>
+
+    <details id="question-q03" data-question-id="lesson01-q03">
+      <summary>3. 证明：线性空间中的零元素唯一，任意向量的负元素唯一。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="4" placeholder="写出证明关键步骤"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>把两个候选零元素分别代入对方；负元素使用 $\beta+\alpha=0$ 和 $\alpha+\gamma=0$。</p>
+        <p class="details-label">完整答案</p>
+        <p>若 $0_1,0_2$ 都是零元素，则 $0_1=0_1+0_2=0_2$。若 $\beta,\gamma$ 都是 $\alpha$ 的负元素，则</p>
+        $$\beta=\beta+0=\beta+(\alpha+\gamma)=(\beta+\alpha)+\gamma=0+\gamma=\gamma.$$
+        <p>所以两者均唯一。</p>
+      </div>
+    </details>
+
+    <details id="question-q04" data-question-id="lesson01-q04">
+      <summary>4. 说明为什么齐次方程组 $Ax=0$ 的解集是线性空间，而非齐次方程组 $Ax=b$ 的解集一般不是。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="4" placeholder="分别检查零向量、加法封闭和数乘封闭"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>检查零向量、解的和以及解的数乘。</p>
+        <p class="details-label">完整答案</p>
+        <p>若 $Ax=0$、$Ay=0$，则 $A(x+y)=Ax+Ay=0$；对任意标量 $k$，有 $A(kx)=kAx=0$；并且 $A0=0$，所以解集构成线性空间。若 $Ax=b$ 且 $b\neq0$，零向量不在解集中，因此该解集一般不是线性空间。</p>
+      </div>
+    </details>
+
+    <details id="question-q05" data-question-id="lesson01-q05">
+      <summary>5. 判断矩阵运算 $A\oplus B=AB$ 是否可以作为矩阵空间上的线性空间加法，并说明最直接的理由。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="4" placeholder="先检查加法交换律"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>先检查加法交换律。</p>
+        <p class="details-label">完整答案</p>
+        <p>一般不可以。若它是线性空间加法，必须满足 $A\oplus B=B\oplus A$，即 $AB=BA$。但一般矩阵不满足交换律，所以该运算不构成线性空间加法。</p>
+      </div>
+    </details>
+
+    <details id="question-q06" data-question-id="lesson01-q06">
+      <summary>6. 证明：若 $k\alpha=0$，其中 $k$ 是数域中的标量，则 $k=0$ 或 $\alpha=0$。</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="4" placeholder="分 k=0 和 k≠0 两种情况"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>分 $k=0$ 和 $k\neq0$ 两种情况；第二种情况使用 $k^{-1}$。</p>
+        <p class="details-label">完整答案</p>
+        <p>若 $k=0$，结论成立。若 $k\neq0$，因为 $P$ 是数域，所以 $k^{-1}\in P$。于是</p>
+        $$\alpha=1\alpha=(k^{-1}k)\alpha=k^{-1}(k\alpha)=k^{-1}0=0.$$
+        <p>因此 $k=0$ 或 $\alpha=0$。</p>
+      </div>
+    </details>
+
+    <h2>八、学习记录</h2>
+
+    <div class="source-box">
+      <p>完成问答后记录：</p>
+      <ul>
+        <li>我能否不看材料写出八条公理？</li>
+        <li>我能否区分标量、向量和运算？</li>
+        <li>我判断解集是否为线性空间时，是否先检查零元素？</li>
+        <li>今天的错误属于概念、条件、计算还是表达？</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav class="lesson-nav">
+    <a href="../../学习工作台/">返回学习工作台</a>
+    <span class="placeholder">下一单元：第 1 章 1.3–1.4（待制作）</span>
+  </nav>
+</body>
+</html>

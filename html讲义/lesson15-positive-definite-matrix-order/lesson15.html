@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第15讲 · 正定矩阵、矩阵不等式与特征值估计</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第5章 5.2–5.4 · 第15讲</div>
+    <h1>正定矩阵、矩阵不等式与特征值估计</h1>
+    <p class="subtitle">第五章课堂重点是 §5.2。先学怎么判正定、怎么写证明，再手算一次 Cholesky 分解。</p>
+    <ul class="goals">
+      <li>从二次型解释正定与半正定，能说明为什么先检查 Hermite 条件。</li>
+      <li>会根据题目给的信息选判据，算出含参矩阵的正定范围并检查端点。</li>
+      <li>能写出相合保持正定和平方和判据的证明，会逐列计算并验算 Cholesky 分解。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与历年题</strong>
+      <p>课堂顺序依据授课教师 2026-11-06 14:00–14:50 的 AI 转写整理，定义、公式和定理条件以教材为准。</p>
+      <ul>
+        <li>戴华《矩阵论》5.2，印刷151–158页 / PDF158–165页。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=158">教材 5.2</a> · <a href="../../课件_按单元划分/矩阵论5.ppt">《矩阵论5》第20–35张</a></li>
+        <li>5.3，印刷159–162页上部 / PDF166–169页上部。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=166">教材 5.3</a> · <a href="../../课件_按单元划分/矩阵论5.ppt">《矩阵论5》第36–44张</a></li>
+        <li>5.4 为教材星号节，印刷162页下部–166页 / PDF169–173页（至习题前）。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=169">教材 5.4</a></li>
+        <li>2010-01-12 A卷第四题（1）（2），第四题全题20分。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=84">汇编PDF84页</a></li>
+        <li>2011-01-12 A卷第四题（2），累计分由2到9，按分差为7分。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=87">题面 PDF87页</a> · <a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=92">评分 PDF92页</a></li>
+      </ul>
+    </div>
+
+    <p>先读正文前三节，再用真题检验自己会不会算、能不能证明。想接着看教材里广义特征值、矩阵不等式和特征值估计的内容，可直接跳到<a href="#generalized">教材拓展</a>。</p>
+
+    <h2 id="bridge">一、正定到底在判断什么？</h2>
+    <p>给一个列向量 $x$，先算 $Ax$，再用 $x^{\mathsf H}$ 左乘，得到一个数 $x^{\mathsf H}Ax$。第14讲已经说明，$A$ 是 Hermite 矩阵时，这个数等于自己的复共轭，所以一定是实数，可以和零比大小。复矩阵先检查 $A^{\mathsf H}=A$，也就是转置后再取共轭，仍得到原矩阵。实矩阵只需检查 $A^{\mathsf T}=A$。</p>
+    <p>假设你正在判断 $2|x_1|^2+2|x_2|^2$ 会不会取到零。只要输入非零，至少有一个坐标有贡献，答案很快就出来了。现在加上交叉项 $2\operatorname{Re}(\overline{x_1}x_2)$，它可能拉低原来的值。本节要解决的就是<strong>有交叉项时，怎样确定每个非零方向上的结果仍然为正</strong>。</p>
+    <div class="callout tip">
+      <p><strong>定义5.2.1。</strong>设 $A$ 为 $n$ 阶 Hermite 矩阵。如果每个非零 $x\in\mathbb C^n$ 都满足 $x^{\mathsf H}Ax&gt;0$，二次型和它的系数矩阵都称为正定，记作 $A&gt;0$。如果每个 $x$ 都满足 $x^{\mathsf H}Ax\ge0$，则称为半正定，也叫非负定，记作 $A\ge0$。右边的 $0$ 代表同阶零矩阵。严格不等式排除零向量，因为它代进去必得零。</p>
+    </div>
+    <p>看两个带交叉项的例子。$A=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$ 的二次型是 $|x_1+x_2|^2+|x_1|^2+|x_2|^2$。即使第一项抵消，后两项仍能保证非零输入时严格为正。把两个对角元改成 $1$，就只剩 $|x_1+x_2|^2$。在两条坐标轴上各试一次都得正值，沿 $(1,-1)^{\mathsf T}$ 却正好是零。这时矩阵半正定，严格正性失败。要证正定，得照顾所有非零方向。要推翻正定，找出一个取零或取负的非零向量就够了。</p>
+    <p>对 $-A$ 检查正定或半正定，就能判断 $A$ 是否负定或半负定。如果同一个二次型在某些方向取正、在另一些方向取负，就叫不定。例如 $\operatorname{diag}(1,-1)$ 沿两条坐标轴分别取 $1$ 和 $-1$。</p>
+
+    <h2 id="criteria">二、拿到一道题，先选哪条判据？</h2>
+    <ul>
+      <li><strong>有具体数字或参数，特征值不好算。</strong>先看左上角逐阶行列式。正定要求它们全都严格为正。</li>
+      <li><strong>已经给了特征值，或矩阵容易对角化。</strong>直接检查特征值的符号。</li>
+      <li><strong>题目要你证明一个新矩阵正定。</strong>先交代它为什么是 Hermite，再看能不能换元，或者把二次型写成一段向量长度的平方。此时要问自己，那个向量什么时候会变成零。</li>
+    </ul>
+
+    <h3 id="spectral-tests">特征值、相合和平方和为什么能判断同一件事？</h3>
+    <p><strong>定理5.2.1（课件第21张）。</strong>设 $A$ 为 $n$ 阶 Hermite 矩阵，以下六条等价。按教材的编号读，后面证明会用到它们。</p>
+    <ol>
+      <li>$A$ 正定，即二次型在每个非零方向上都严格为正。</li>
+      <li>对<strong>任意</strong>同阶可逆矩阵 $P$，$P^{\mathsf H}AP$ 都是 Hermite 正定矩阵。可逆换元只改变输入的坐标，保留二次型的正性。</li>
+      <li>$A$ 的特征值全为正数。用酉矩阵 $U$ 把 $A$ 对角化之后，特征值就是各平方项的系数。酉矩阵满足 $U^{\mathsf H}=U^{-1}$，因此这一步既是相似也是相合。</li>
+      <li><strong>存在</strong>同阶可逆矩阵 $P$，使 $P^{\mathsf H}AP=I$。把对角化后的每个方向按对应的特征值缩放，就能把正系数全调成 $1$。</li>
+      <li>存在同阶可逆矩阵 $Q$，使 $A=Q^{\mathsf H}Q$。代入二次型就变成 $\|Qx\|_2^2$。可逆保证 $x$ 非零时 $Qx$ 也非零。</li>
+      <li>存在同阶可逆的 Hermite 矩阵 $S$，使 $A=S^2$。这一条给出了第（5）条的一种具体构造，因为 $S^{\mathsf H}=S$。</li>
+    </ol>
+    <p>用 $D=\operatorname{diag}(4,1)$ 试一遍。它的二次型是 $4|x_1|^2+|x_2|^2$。把第一个输入坐标改成原来的一半，即取 $P=\operatorname{diag}(1/2,1)$，第一项的系数就变成 $4(1/2)^2=1$，于是 $P^{\mathsf H}DP=I_2$。这一步是相合，前后的特征值分别为 $4,1$ 和 $1,1$。再取 $Q=P^{-1}=\operatorname{diag}(2,1)$，也可取 $S=Q$。例如 $x=(1,\mathrm i)^{\mathsf T}$ 时，$Qx=(2,\mathrm i)^{\mathsf T}$，长度平方为 $5$，恰好就是二次型的值。</p>
+    <details>
+      <summary>展开证明 · 教材的五步闭环和矩阵平方</summary>
+      <div class="proof-box">
+        <p>按（1）→（2）→（3）→（4）→（5）→（1）走一圈，再处理（6）。</p>
+        <ol>
+          <li><strong>（1）→（2），做换元。</strong>设 $P$ 可逆。由 $A^{\mathsf H}=A$，得 $(P^{\mathsf H}AP)^{\mathsf H}=P^{\mathsf H}AP$。任取 $y\ne0$，令 $x=Py$。若 $Py=0$，左乘 $P^{-1}$ 就会得到 $y=0$，故 $x\ne0$。于是 $y^{\mathsf H}(P^{\mathsf H}AP)y=x^{\mathsf H}Ax&gt;0$。</li>
+          <li><strong>（2）→（3），挑一个好用的 $P$。</strong>由 $A$ 为 Hermite，存在酉矩阵 $U$，使 $U^{\mathsf H}AU=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$，其中 $\lambda_j$ 是 $A$ 的特征值。$U$ 可逆，所以由（2）对角矩阵正定。逐个代入坐标向量 $e_j$，得到 $\lambda_j&gt;0$。</li>
+          <li><strong>（3）→（4），把正系数缩成 $1$。</strong>沿用这个 $U$，取 $P=U\operatorname{diag}(1/\sqrt{\lambda_1},\ldots,1/\sqrt{\lambda_n})$。两个因子都可逆。每个 $\lambda_j$ 左右各乘一次 $1/\sqrt{\lambda_j}$，所以 $P^{\mathsf H}AP=I$。</li>
+          <li><strong>（4）→（5），把 $P$ 移到另一边。</strong>由 $P^{\mathsf H}AP=I$，两侧分别左乘 $(P^{-1})^{\mathsf H}$、右乘 $P^{-1}$，得 $A=Q^{\mathsf H}Q$，其中 $Q=P^{-1}$ 可逆。</li>
+          <li><strong>（5）→（1），回到定义。</strong>任取 $x\ne0$，由 $Q$ 可逆得 $Qx\ne0$，所以 $x^{\mathsf H}Ax=(Qx)^{\mathsf H}(Qx)=\|Qx\|_2^2&gt;0$。</li>
+        </ol>
+        <p><strong>（1）⇔（6）。</strong>正定时已经知道每个 $\lambda_j&gt;0$，于是取 $S=U\operatorname{diag}(\sqrt{\lambda_1},\ldots,\sqrt{\lambda_n})U^{\mathsf H}$。对角元都是正实数，所以 $S$ 是可逆 Hermite 矩阵。用 $U^{\mathsf H}U=I$ 计算得 $S^2=A$。反过来，如果 $A=S^2$ 且 $S$ 是可逆 Hermite 矩阵，就有 $A=S^{\mathsf H}S$，直接沿用（5）→（1）。</p>
+      </div>
+    </details>
+    <p><strong>定理5.2.2（课件第24张）。</strong>对 Hermite 矩阵，半正定等价于特征值全非负、任意可逆相合后仍半正定、相合于 $\operatorname{diag}(I_r,0)$，也等价于能写成 $Q^{\mathsf H}Q$ 或 Hermite 矩阵 $S$ 的平方，其中 $r=\operatorname{rank}A=\operatorname{rank}Q$。例如把 $D$ 换成 $\operatorname{diag}(4,0)$，取 $Q=S=\operatorname{diag}(2,0)$。这时 $\|Qx\|_2^2=4|x_1|^2$，沿 $e_2$ 就取到零。</p>
+    <details>
+      <summary>展开证明 · 半正定时怎样处理零特征值</summary>
+      <div class="proof-box">
+        <p>在酉坐标 $y=U^{\mathsf H}x$ 下，二次型为 $\sum_j\lambda_j|y_j|^2$。逐个取 $y=e_j$ 得到非负特征值，反过来每项非负也保证和非负。可逆换元 $x=Py$ 遍及全空间，所以保持半正定，反向取 $P^{-1}$ 即可。相合标准形中，将正特征值排在前面，用 $1/\sqrt{\lambda_j}$ 把对应系数化为 $1$，零特征值处用缩放因子 $1$，保持为零。反过来，标准形本身半正定，换回去仍半正定。</p>
+        <p>要构造 $S$，对所有非负特征值逐个开方，零开方仍为零。这样得到 $A=S^2=S^{\mathsf H}S$，而且 $S$ 与 $A$ 的秩相同，所以也可取 $Q=S$。反过来，$A=Q^{\mathsf H}Q$ 的二次型是长度平方，始终非负。若给的是 Hermite 矩阵的平方，先用 $S^2=S^{\mathsf H}S$，再用同一个理由。</p>
+      </div>
+    </details>
+
+    <h3 id="principal-minors">特征值难算，就看左上角逐阶行列式</h3>
+    <p>从第3章的子式往回想。取第 $1,3$ 行和第 $1,3$ 列，行列编号完全一样，得到的是一个<strong>主子式</strong>。固定取前 $k$ 行、前 $k$ 列，所得行列式叫 $k$ 阶<strong>顺序主子式</strong>，记作 $\Delta_k$。三阶矩阵只有三个顺序主子式，分别来自左上角一个数、左上角的二阶块和整个矩阵。</p>
+    <p><strong>定理5.2.3–5.2.5（课件第26–29张）。</strong>对 Hermite 矩阵，正定等价于所有顺序主子式严格为正，也等价于所有主子式严格为正。判断半正定时，条件是<strong>所有主子式非负</strong>。</p>
+    <p>用一个含参矩阵做完整计算，其中 $t\in\mathbb R$。</p>
+    <div class="math-block">$$A(t)=\begin{bmatrix}2&amp;1&amp;0\\1&amp;2&amp;t\\0&amp;t&amp;2\end{bmatrix}.$$</div>
+    <p>考场上先写 $A(t)$ 实对称。左上角第一阶给出 $\Delta_1=2$，前两阶给出 $\Delta_2=2\cdot2-1\cdot1=3$，第三阶沿首行展开得 $\Delta_3=2(4-t^2)-2=6-2t^2$。前两阶始终为正，最后只需解 $6-2t^2&gt;0$，所以 $A(t)$ 正定的范围是 $|t|&lt;\sqrt3$。取端点时第三阶行列式为零，严格正定到这里就已经排除了。端点是否半正定，下一步用配方来判断。</p>
+    <div class="callout warn">
+      <p>为什么不能把顺序主子式判据里的“全正”改成“全非负”？教材反例 $M=\begin{bmatrix}1&amp;-1&amp;0\\-1&amp;1&amp;0\\0&amp;0&amp;-1\end{bmatrix}$ 的顺序主子式是 $1,0,0$，但选第 $3$ 行和第 $3$ 列得到的主子式是 $-1$。直接代 $e_3$，二次型也等于 $-1$。只查左上角会漏掉这个方向。</p>
+    </div>
+
+    <h3 id="schur-complement">把前两项配成平方，就能看清参数端点</h3>
+    <p>对上面的 $A(t)$，先令第三个坐标为零。前两个坐标的二次型已经正定，因为它就是第一节的二阶例子。现在允许第三个坐标变化，把它和前两项的交叉项消掉，看看第三个坐标最后还剩多少。</p>
+    <p><strong>教材例5.2.1（课件第23张）。</strong>把 Hermite 矩阵写成 $\begin{bmatrix}B&amp;C\\C^{\mathsf H}&amp;D\end{bmatrix}$。整个矩阵正定，当且仅当 $B&gt;0$，且剩下的块 $S=D-C^{\mathsf H}B^{-1}C$ 正定。这个剩下的块叫 $B$ 的 Schur 补。在 $B&gt;0$ 已知时，整个矩阵半正定也等价于 $S\ge0$。</p>
+    <p>这里 $B=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$，$C=(0,t)^{\mathsf T}$，$D=[2]$。解 $Bz=C$ 得 $z=(-t,2t)^{\mathsf T}/3$，所以 $C^{\mathsf T}z=2t^2/3$，剩下 $S=2-2t^2/3$。当 $|t|=\sqrt3$ 时，最后一项正好变成零，其余平方项仍非负，所以端点也半正定。取 $x=(t/3,-2t/3,1)^{\mathsf T}$，可令前两项同时取零。直接乘得 $A(t)x=(0,0,2-2t^2/3)^{\mathsf T}$，二次型值就是 $S$。这个向量在端点给出零，在区间外给出负值。因此半正定范围是 $|t|\le\sqrt3$。</p>
+    <details>
+      <summary>展开证明 · Schur 补和主子式判据</summary>
+      <div class="proof-box">
+        <p><strong>分块配方。</strong>将输入分成上半段 $u$ 和下半段 $v$。当 $B&gt;0$ 时，令 $x=\begin{bmatrix}u\\v\end{bmatrix}$、$w=u+B^{-1}Cv$，展开可得</p>
+        <div class="math-block">$$x^{\mathsf H}Ax=w^{\mathsf H}Bw+v^{\mathsf H}Sv.$$</div>
+        <p>若 $A&gt;0$，先令 $v=0$ 得 $B&gt;0$，再令 $w=0$ 并取任意非零 $v$ 得 $S&gt;0$。反过来，$B$ 和 $S$ 都正定时，由于换元可逆，非零输入总有 $w$ 或 $v$ 非零，因此两项相加严格为正。$B&gt;0$ 时，令 $w=0$ 检查必要性，再把两个非负项相加，就得到半正定版。</p>
+        <p>对应的换元矩阵为 $P=\begin{bmatrix}I&amp;-B^{-1}C\\0&amp;I\end{bmatrix}$，满足 $P^{\mathsf H}AP=\operatorname{diag}(B,S)$。这个 $P$ 的行列式为 $1$，所以 $\det A=\det B\det S$。</p>
+        <p><strong>主子式判据。</strong>只保留选定编号上的分量，其他分量设为零，主子矩阵就继承原矩阵的正定或半正定。它的行列式是特征值的乘积，所以对应主子式为正或非负。这证明了必要性。</p>
+        <p>正定的充分性从第一阶往上推。第一阶是 $\Delta_1&gt;0$。如果前 $k-1$ 阶已经正定，由行列式乘积公式，第 $k$ 阶配方剩下的数是 $\Delta_k/\Delta_{k-1}&gt;0$，所以第 $k$ 阶也正定。所有主子式为正自然包含顺序主子式为正。</p>
+        <p>半正定的充分性用 $A+\varepsilon I$，其中 $\varepsilon&gt;0$。对每个左上块 $B$，展开 $\det(B+\varepsilon I)$，除最高次项 $\varepsilon^{\dim B}$ 外，各次幂的系数是 $B$ 的同阶主子式之和。它们非负，而最高次项严格为正，所以 $A+\varepsilon I$ 的所有顺序主子式为正。固定任意 $x$，由 $x^{\mathsf H}(A+\varepsilon I)x\ge0$ 令 $\varepsilon\to0^+$，得到 $x^{\mathsf H}Ax\ge0$。</p>
+      </div>
+    </details>
+
+    <h2 id="cholesky">三、Cholesky 分解怎么一列一列算？</h2>
+    <p><strong>定理5.2.6（课件第31–32张）。</strong>Hermite 矩阵 $A$ 正定，当且仅当存在可逆下三角矩阵 $L$，使 $A=LL^{\mathsf H}$。手算取 $L$ 的对角元为正。每一列先确定对角元，再用它求下面的元素。</p>
+    <p>取刚才的 $A(1)$。它已经通过正定判据。因为是实矩阵，我们把 $LL^{\mathsf T}$ 的对应位置和 $A(1)$ 对齐。</p>
+    <ol>
+      <li><strong>第一列。</strong>第一行只有 $l_{11}$，所以 $l_{11}^2=2$，取 $l_{11}=\sqrt2$。下面两项分别由 $l_{21}l_{11}=1$、$l_{31}l_{11}=0$ 得出 $l_{21}=1/\sqrt2$、$l_{31}=0$。</li>
+      <li><strong>第二列。</strong>第二行的长度平方为 $2$，先扣掉第一列已经贡献的 $1/2$，得 $l_{22}=\sqrt{3/2}$。第三行和第二行的内积为 $1$，第一列在此处的贡献是 $0$，所以 $l_{32}=1/l_{22}=\sqrt{2/3}$。</li>
+      <li><strong>第三列。</strong>第三行的长度平方也为 $2$，前两列已经贡献 $0+2/3$，所以 $l_{33}=\sqrt{4/3}$。</li>
+    </ol>
+    <div class="math-block">$$L=\begin{bmatrix}\sqrt2&amp;0&amp;0\\1/\sqrt2&amp;\sqrt{3/2}&amp;0\\0&amp;\sqrt{2/3}&amp;\sqrt{4/3}\end{bmatrix}.$$</div>
+    <p>回乘检查三行长度平方都是 $2$，相邻两行内积都是 $1$，首尾两行内积是 $0$。最后一个开方前的 $4/3$ 就是 $t=1$ 时配方剩下的数，也是 $\Delta_3/\Delta_2$。所以同一道题里，顺序主子式、配方和 Cholesky 可以互相验算。</p>
+    <details>
+      <summary>展开证明 · 第12讲的 LDU 怎样接到 Cholesky</summary>
+      <div class="proof-box">
+        <p>正定时 $\Delta_j&gt;0$，故存在唯一的 $A=L_1DU_1$，两边三角因子对角为 $1$，$d_j=\Delta_j/\Delta_{j-1}&gt;0$（$\Delta_0=1$）。取共轭转置并用唯一性得 $U_1=L_1^{\mathsf H}$，取 $L=L_1D^{1/2}$，就得到 $A=LL^{\mathsf H}$。反过来，可逆 $L$ 使非零 $x$ 对应的 $L^{\mathsf H}x$ 非零，故 $x^{\mathsf H}Ax=\|L^{\mathsf H}x\|_2^2&gt;0$。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>延伸 · Hadamard 不等式限制行列式有多大</summary>
+      <p>若 $A\ge0$，则 $\det A\le\prod_j a_{jj}$。例如 $A(1)$ 的行列式是 $4$，三个对角元的乘积是 $8$。在 $A=LL^{\mathsf H}&gt;0$ 下，$\det A=\prod_j|l_{jj}|^2$，每个 $a_{jj}=\sum_{k\le j}|l_{jk}|^2\ge|l_{jj}|^2$。正定时等号要求每行在对角线左边全零，即 $A$ 对角。半正定情形对 $A+\varepsilon I$ 应用不等式后取极限。</p>
+    </details>
+
+
+    <h2 id="exam">四、真题怎么问？</h2>
+    <ul>
+      <li><strong>2010 A卷第四题（1）。</strong>给一个带参数的实对称矩阵，求正定范围。按本讲步骤，先写实对称，再算三个顺序主子式，最后解严格不等式。完整题面在第7题。</li>
+      <li><strong>2010 A卷第四题（2）。</strong>紧接着要求证明半正定与特征值全非负等价。这道题检验你能否分清两个证明方向。下面就按原题练一遍。</li>
+      <li><strong>2011 A卷第四题（2）。</strong>先把 $A^{\mathsf T}A$ 的二次型写成长度平方，知道它的特征值都非负，再解释行列式为什么至少为 $1$，以及什么时候取等。完整题面在第8题。</li>
+    </ul>
+    <details>
+      <summary>即时练习 · 2010 A卷第四题（2）</summary>
+      <p>设 $A$ 是 $n$ 阶 Hermite 矩阵。证明 $A$ 半正定的充要条件是 $A$ 的特征值均为非负实数。</p>
+      <details>
+        <summary>核对两个证明方向</summary>
+        <p>先证必要性。取任一特征值 $\lambda$ 的非零特征向量 $u$。由半正定，$0\le u^{\mathsf H}Au=\lambda\|u\|_2^2$，故 $\lambda\ge0$。再证充分性。用 Hermite 谱定理取酉矩阵 $U$，使 $U^{\mathsf H}AU=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$。对任意 $x$ 令 $y=U^{\mathsf H}x$，则 $x^{\mathsf H}Ax=\sum_j\lambda_j|y_j|^2\ge0$，因此 $A$ 半正定。</p>
+      </details>
+    </details>
+
+    <h2 id="recall">五、合上讲义，能不能讲出这四步？</h2>
+    <ol>
+      <li>证明一个复矩阵正定时，第一句写什么？为什么定义要排除零向量？</li>
+      <li>写出 $y^{\mathsf H}(P^{\mathsf H}AP)y$ 的换元。可逆条件用在哪一步？</li>
+      <li>什么时候可以只算顺序主子式？在 $A(t)$ 的端点，哪个向量能让二次型取零？</li>
+      <li>算 Cholesky 的第二列时，开方前为什么要先扣掉第一列的贡献？</li>
+    </ol>
+    <p>闭卷做第7、8题，分别练含参计算和等号证明。再做第2题，核对能否从第一列算到最后一列并回乘验算。教材第5章习题19（印刷167页 / PDF174页）可继续练 Cholesky。</p>
+
+    <h2 id="questions">六、课后问答</h2>
+    <p>第1–3、7–8题练课堂主线。第4–6题可在读完后面的教材拓展后再做。</p>
+
+    <section id="question-q01" data-question-id="lesson15-q01">
+      <h3>1. 两种正性差在哪里</h3>
+      <p>令 $A=\begin{bmatrix}2&amp;2\mathrm i\\-2\mathrm i&amp;2\end{bmatrix}$。把 $x^{\mathsf H}Ax$ 写成模平方，判断 $A$ 的正定性，并找出一个非零零值方向。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>尝试展开 $|x_1+\mathrm i x_2|^2$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先核对共轭对称，再通过模平方证明对所有输入非负，最后让模平方中的线性式取零。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A^{\mathsf H}=A$，且 $x^{\mathsf H}Ax=2|x_1+\mathrm i x_2|^2\ge0$。取 $x=(1,\mathrm i)^{\mathsf T}$，括号内为 $1+\mathrm i^2=0$，且 $Ax=0$，所以 $A$ 半正定，严格正性失败。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson15-q02">
+      <h3>2. 用 Cholesky 找到最后一个主元</h3>
+      <p>对 $A=\begin{bmatrix}4&amp;2&amp;0\\2&amp;5&amp;2\\0&amp;2&amp;2\end{bmatrix}$ 求对角元为正的 Cholesky 分解，验算并求 $\det A$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第一列先用 $l_{11}=\sqrt{a_{11}}$，再用第一列的非对角元求 $l_{21},l_{31}$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>逐列对齐 $LL^{\mathsf T}$ 的元素。对角元开方前要扣掉先前列已经贡献的平方。</p>
+          <p class="details-label">完整解答</p>
+          <p>$l_{11}=2,\ l_{21}=1,\ l_{31}=0$。$l_{22}=\sqrt{5-1^2}=2,\ l_{32}=(2-0)/2=1$。最后 $l_{33}=\sqrt{2-1^2}=1$。</p>
+          <div class="math-block">$$L=\begin{bmatrix}2&amp;0&amp;0\\1&amp;2&amp;0\\0&amp;1&amp;1\end{bmatrix}.$$</div>
+          <p>三行长度平方依次为 $4,5,2$，两两内积为 $2,0,2$（按 $12,13,23$ 的次序），因此 $LL^{\mathsf T}=A$。$\det A=(2\cdot2\cdot1)^2=16$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson15-q03">
+      <h3>3. 半正定要看哪些主子式</h3>
+      <p>令 $M=\begin{bmatrix}0&amp;0&amp;0\\0&amp;1&amp;2\\0&amp;2&amp;1\end{bmatrix}$。计算顺序主子式，找一个能否定半正定的主子式，并给出二次型取负的向量。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>左上角总包含第一行和第一列。另选编号 $\{2,3\}$ 看看。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>分别用主子式判据和二次型定义核对。同一反例用两条方法得到一致的判断。</p>
+          <p class="details-label">完整解答</p>
+          <p>三个顺序主子式均为0，因为对应的左上块首行全零。$\{2,3\}$ 主子式为 $1-4=-3$，故 $M$ 不是半正定。取 $x=(0,1,-1)^{\mathsf T}$ 得 $Mx=(0,-1,1)^{\mathsf T}$，所以 $x^{\mathsf T}Mx=-2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson15-q04">
+      <h3>4. 广义特征值换回原坐标</h3>
+      <p>求 $Ax=\lambda Bx$ 的全部特征值和对应的一组非零特征向量，其中 $A=\begin{bmatrix}4&amp;2\\2&amp;1\end{bmatrix}$，$B=\operatorname{diag}(4,1)$。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先分解 $B=LL^{\mathsf T}$。求出的新坐标 $y$ 要用 $x=L^{-\mathsf T}y$ 换回。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先让右边的 $B$ 变成单位阵，再用二阶实对称矩阵的普通特征值算法。</p>
+          <p class="details-label">完整解答</p>
+          <p>$L=\operatorname{diag}(2,1)$，于是 $L^{-1}AL^{-\mathsf T}=\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}$，其特征值为 $2,0$，对应 $y=(1,1)^{\mathsf T},(1,-1)^{\mathsf T}$。换回并乘2，可取 $x_+=(1,2)^{\mathsf T}$、$x_0=(1,-2)^{\mathsf T}$。直接代入，$Ax_+=(8,4)^{\mathsf T}=2Bx_+$，$Ax_0=0$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson15-q05">
+      <h3>5. 用取逆反序证明一个新不等式</h3>
+      <p>设 $A,B$ 同阶 Hermite 且 $A\ge B&gt;0$。证明对任意 $C\ge0$（同阶 Hermite），$(B+C)^{-1}\ge(A+C)^{-1}$。再取 $A=\operatorname{diag}(3,2)$、$B=\operatorname{diag}(1,2)$、$C=\operatorname{diag}(2,1)$，算出逆矩阵之差。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先证明两个和都有逆，再调用取逆定理。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>同加 $C$ 时差矩阵未变。要用取逆定理，还要从二次型证明较小的一方正定。</p>
+          <p class="details-label">完整解答</p>
+          <p>$(A+C)-(B+C)=A-B\ge0$。任取非零 $x$，有 $x^{\mathsf H}(B+C)x=x^{\mathsf H}Bx+x^{\mathsf H}Cx&gt;0$，故 $A+C\ge B+C&gt;0$。由取逆反序得到所求。算例中 $A+C=\operatorname{diag}(5,3)$、$B+C=\operatorname{diag}(3,3)$，故 $(B+C)^{-1}-(A+C)^{-1}=\operatorname{diag}(2/15,0)\ge0$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson15-q06">
+      <h3>6. 同一矩阵先做交错，再做扰动</h3>
+      <p>设 $A=\begin{bmatrix}3&amp;0&amp;1\\0&amp;2&amp;0\\1&amp;0&amp;3\end{bmatrix}$。算出 $A$ 与其二阶左上主子矩阵的特征值，写成交错链。再对 $E=\operatorname{diag}(0,0,1)$，不直接解 $A+E$ 的特征方程，给出其三个特征值的区间。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$e_2$ 自己是一个特征方向。$E$ 的两个端点从对角线直接读。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>交错是在同一个二次型上少用一个坐标。扰动是保留三个坐标、给矩阵加上 $E$，分别寻找所需的界。</p>
+          <p class="details-label">完整解答</p>
+          <p>$Ae_2=2e_2$。$(1,0,1)^{\mathsf T}$ 和 $(1,0,-1)^{\mathsf T}$ 分别对应 $4,2$，所以降序为 $4,2,2$。二阶左上块为 $\operatorname{diag}(3,2)$，得到 $4\ge3\ge2\ge2\ge2$。</p>
+          <p>$E$ 的最小、最大特征值是 $0,1$。由扰动界，$A+E$ 三个特征值按降序分别落在 $[4,5],[2,3],[2,3]$。作为核对，$e_2$ 仍给出特征值2，符合最小特征值的区间，且 $A+E\ge A$ 也保证没有一个按序特征值降低。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson15-q07">
+      <h3>7. 2010 A卷 · 含参正定</h3>
+      <p>2010-01-12 A卷第四题（1），第四题全题20分，题面见汇编PDF84页。设 $t$ 为实数，求使下列矩阵正定的全部 $t$。</p>
+      <div class="math-block">$$A=\begin{bmatrix}4&amp;0&amp;-1\\0&amp;4&amp;t\\-1&amp;t&amp;4\end{bmatrix}.$$</div>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>前两个顺序主子式是常数。也可对左上 $4I_2$ 求 Schur 补。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>写出 Hermite 条件。解出三阶顺序主子式严格为正的范围，再检查边界为什么排除。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A$ 实对称。$\Delta_1=4,\ \Delta_2=16$，且 $\Delta_3=16[4-(1+t^2)/4]=60-4t^2$。由正定判据，$A&gt;0\iff |t|&lt;\sqrt{15}$。在 $t=\pm\sqrt{15}$ 时，$x=(1/4,-t/4,1)^{\mathsf T}$ 使 $Ax=(0,0,4-(1+t^2)/4)^{\mathsf T}=0$，故端点不能取。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson15-q08">
+      <h3>8. 2011 A卷 · 行列式的等号</h3>
+      <p>2011-01-12 A卷第四题（2），按评分累计分差为7分。设 $A\in\mathbb R^{m\times n}$，证明 $\det(I_n+A^{\mathsf T}A)\ge1$，并证明等号成立当且仅当 $A=0$。题面见汇编PDF87页，评分见第92页。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$I_n+A^{\mathsf T}A$ 的每个特征值都是原来 Gram 矩阵的特征值加1。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先证明每个乘积因子至少为1，再追问哪个条件能让所有因子同时等于1。</p>
+          <p class="details-label">完整解答</p>
+          <p>$G=A^{\mathsf T}A$ 对称，且对任意 $x$ 有 $x^{\mathsf T}Gx=\|Ax\|_2^2\ge0$。设 $G$ 的特征值为 $\lambda_1,\ldots,\lambda_n$，都非负。$I_n+G$ 的特征值为 $1+\lambda_i$，因此 $\det(I_n+G)=\prod_i(1+\lambda_i)\ge1$。乘积等于1恰好当 $\lambda_i=0$ 对所有 $i$ 成立。$G$ 可正交对角化，因而 $G=0$。这时每个 $x$ 都有 $\|Ax\|_2^2=0$，所以 $A=0$。反过来若 $A=0$，行列式就是 $\det I_n=1$。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="generalized">教材拓展 · 用 Cholesky 处理广义特征值</h2>
+    <p>若 $A,B$ 同阶 Hermite 且 $B&gt;0$，把 $B=LL^{\mathsf H}$ 代入，令 $y=L^{\mathsf H}x$。原式左乘 $L^{-1}$ 后成为 $\widehat Ay=\lambda y$，其中 $\widehat A=L^{-1}A(L^{-1})^{\mathsf H}$ 仍为 Hermite。先把 $B$ 化成单位阵，再对 $\widehat A$ 做一次酉对角化，就得到定理5.2.7的 $P^{\mathsf H}BP=I,\ P^{\mathsf H}AP=\Lambda$。具体取 $P=(L^{-1})^{\mathsf H}Q$，这里 $Q$ 是 $\widehat A$ 的标准正交特征向量矩阵。</p>
+    <p>取 $A=\begin{bmatrix}2&amp;2\\2&amp;2\end{bmatrix}$，$B=\operatorname{diag}(4,1)$。由 $L=\operatorname{diag}(2,1)$ 得 $\widehat A=\begin{bmatrix}1/2&amp;1\\1&amp;2\end{bmatrix}$，它的单位特征向量为 $(1,2)^{\mathsf T}/\sqrt5$、$(-2,1)^{\mathsf T}/\sqrt5$，对应 $\lambda=5/2,0$。将第一根向量换回 $x=(L^{-1})^{\mathsf T}y$，去掉公因子可取 $x=(1,4)^{\mathsf T}$。回代 $Ax=(10,10)^{\mathsf T}=(5/2)Bx$。第二根换回可取 $x=(-1,1)^{\mathsf T}$，恰好 $Ax=0$。</p>
+
+    <h2 id="matrix-order">教材拓展 §5.3 · 矩阵不等式怎么看？</h2>
+    <p>按这节课的课堂进度，先读懂比较符号就够了。取逆、平方等性质可按教材继续学。</p>
+    <p><strong>定义5.3.1。</strong>对同阶 Hermite 矩阵，$A\ge B$ 表示 $A-B\ge0$，即对每个 $x$ 都有 $x^{\mathsf H}Ax\ge x^{\mathsf H}Bx$。$A&gt;B$ 要求非零 $x$ 上处处严格。取教材第161页的矩阵</p>
+    <div class="math-block">$$A=\begin{bmatrix}3&amp;1\\1&amp;4\end{bmatrix},\qquad B=\begin{bmatrix}2&amp;0\\0&amp;3\end{bmatrix},
+    \qquad A-B=\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}.$$</div>
+    <p>两者都正定，差矩阵的二次型为 $|x_1+x_2|^2$。取 $(1,1)^{\mathsf T}$，两者相差4。取 $(1,-1)^{\mathsf T}$，两者一样大。所以 $A\ge B$，而且存在非零方向打平。若差矩阵为 $\operatorname{diag}(1,-1)$，两根坐标轴分别给出 $1,-1$，两个方向会给出相反的比较结果。</p>
+    <p><strong>定理5.3.1。</strong>相加、乘正数和可逆相合保持顺序，乘负号使顺序反转。若 $A\ge B$，对任意 $n\times m$ 的换元矩阵 $P$ 都有 $P^{\mathsf H}AP\ge P^{\mathsf H}BP$。因为其差的二次型就是 $(Py)^{\mathsf H}(A-B)(Py)$。若 $A&gt;B$，要保持严格性，$P$ 需列满秩，保证 $y\ne0$ 时 $Py\ne0$。例如 $A=I_2,\ B=0,\ P=\begin{bmatrix}1&amp;0\\0&amp;0\end{bmatrix}$ 时，$P^{\mathsf T}(A-B)P=\operatorname{diag}(1,0)$，严格性丢在第二个坐标上。</p>
+
+    <details>
+      <summary>两分钟练习 · 先看差，再看最小特征值</summary>
+      <p>取 $C=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$。分别判断 $C\ge I_2$ 和 $C&gt;I_2$ 是否成立，并给出一个取等方向。</p>
+      <details>
+        <summary>核对</summary>
+        <p>$C-I_2=\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}$，二次型为 $|x_1+x_2|^2$，所以 $C\ge I_2$。沿 $(1,-1)^{\mathsf T}$ 差值为零，严格比较不成立。这个方向恰对应 $C$ 的最小特征值1。</p>
+      </details>
+    </details>
+
+    <h3 id="inverse-order">取逆反序时先把一边变成单位阵</h3>
+    <p><strong>定理5.3.4。</strong>若 $A\ge B&gt;0$，则 $B^{-1}\ge A^{-1}&gt;0$。若原比较严格，逆矩阵比较也严格。对上面的二阶例，$\det A=11$，直接求逆得到</p>
+    <div class="math-block">$$B^{-1}-A^{-1}
+    =\begin{bmatrix}1/2&amp;0\\0&amp;1/3\end{bmatrix}
+    -\frac1{11}\begin{bmatrix}4&amp;-1\\-1&amp;3\end{bmatrix}
+    =\frac1{66}\begin{bmatrix}3\\2\end{bmatrix}\begin{bmatrix}3&amp;2\end{bmatrix}\ge0.$$</div>
+    <p>这个差矩阵的二次型等于 $|3x_1+2x_2|^2/66$。取 $(2,-3)^{\mathsf T}$ 得零，可见这个例子取逆后仍有打平方向。</p>
+    <details>
+      <summary>证明 · 为什么可以对角元逐个取倒数</summary>
+      <div class="proof-box">
+        <p>因为 $B&gt;0$，用上一节的相合得到 $P^{\mathsf H}BP=I,\ P^{\mathsf H}AP=\Lambda$。原不等式给出 $\Lambda\ge I$，即每个 $\lambda_j\ge1$。倒数满足 $0&lt;\lambda_j^{-1}\le1$，故 $\Lambda^{-1}\le I$。换回原矩阵，$B^{-1}=PP^{\mathsf H}$，$A^{-1}=P\Lambda^{-1}P^{\mathsf H}$，所以差为 $P(I-\Lambda^{-1})P^{\mathsf H}\ge0$。原不等式严格时，每个 $\lambda_j&gt;1$，最后的差严格正定。</p>
+      </div>
+    </details>
+
+    <h3 id="square-order">平方顺序需要检查乘法是否可交换</h3>
+    <p><strong>定理5.3.5。</strong>若 $A,B$ 均为 Hermite 正定且 $AB=BA$，则 $A\ge B$ 推出 $A^2\ge B^2$，严格情形也保持严格。弱式可放宽到 $A,B\ge0$。例如把上面算例的 $A$ 改成 $\operatorname{diag}(3,4)$，保留 $B=\operatorname{diag}(2,3)$，于是 $A-B=\operatorname{diag}(1,1)&gt;0$，$A^2-B^2=\operatorname{diag}(5,7)&gt;0$。</p>
+    <p>一般证明用共同的标准正交特征基。$AB=BA$ 时，$B$ 把 $A$ 的每个特征空间映回自己。在每个空间中再对 $B$ 做 Hermite 对角化，于是对角系数一一满足 $a_j\ge b_j\ge0$，且 $a_j^2-b_j^2=(a_j-b_j)(a_j+b_j)\ge0$。原比较严格时，每一项差都严格为正。这也说明可交换的两个 Hermite 半正定矩阵的乘积仍半正定。</p>
+    <div class="callout warn">
+      <p>回到未修改的教材矩阵，$A=\begin{bmatrix}3&amp;1\\1&amp;4\end{bmatrix}$、$B=\operatorname{diag}(2,3)$。$AB$ 与 $BA$ 的 $(1,2)$ 元分别为3与2。此时 $A^2-B^2=\begin{bmatrix}6&amp;7\\7&amp;8\end{bmatrix}$，行列式为 $48-49=-1$。直接取 $x=(7,-6)^{\mathsf T}$，二次型值为 $-6$。把 $(A-B)(A+B)$ 展开时会多出 $AB-BA$，换一个乘法顺序就可能改变结论。</p>
+    </div>
+    <details>
+      <summary>选读 · 用谱半径比较，以及用投影得到不等式</summary>
+      <p><strong>定理5.3.2。</strong>若 $A\ge0,B&gt;0$，则 $B\ge A$ 等价于 $\rho(AB^{-1})\le1$，严格比较对应 $&lt;1$。这里谱半径 $\rho$ 是特征值的最大模。用 $P$ 将 $B$ 化为 $I$、将 $A$ 化为 $\Lambda\ge0$，则 $AB^{-1}=P^{-\mathsf H}\Lambda P^{\mathsf H}$ 与 $\Lambda$ 相似，因此只需比较最大对角元与1。在广义特征值算例 $A=\begin{bmatrix}2&amp;2\\2&amp;2\end{bmatrix},B=\operatorname{diag}(4,1)$ 中，比值的最大值为 $5/2$。差 $B-A=\begin{bmatrix}2&amp;-2\\-2&amp;-1\end{bmatrix}$ 沿 $e_2$ 取 $-1$，和判据一致。</p>
+      <p><strong>定理5.3.6。</strong>若 $R\in\mathbb C^{m\times n}$ 行满秩、$Z\in\mathbb C^{n\times k}$，令 $T=R^{\mathsf H}(RR^{\mathsf H})^{-1}R$，即到 $R^{\mathsf H}$ 列空间的正交投影。$T=T^{\mathsf H}=T^2$，所以</p>
+      <div class="math-block">$$Z^{\mathsf H}Z-(RZ)^{\mathsf H}(RR^{\mathsf H})^{-1}(RZ)
+      =[(I-T)Z]^{\mathsf H}[(I-T)Z]\ge0.$$</div>
+      <p>等号成立恰好当残差全零，也就是 $Z=R^{\mathsf H}C$。取 $R=[1,1]$、$Z=(2,0)^{\mathsf T}$，两侧分别为 $4$ 与 $2^2/2=2$，残差是 $(1,-1)^{\mathsf T}$，长度平方为2。若改取 $Z=(2,2)^{\mathsf T}$，两侧同为8。</p>
+    </details>
+
+    <h2 id="rayleigh">教材拓展 §5.4 · 怎样估计特征值？</h2>
+    <p>这一节按教材作拓展。先看一个向量能给出怎样的估计，再看限制到子空间或改变矩阵时，能推导出哪些界。</p>
+    <p>矩阵不等式比较各方向上的二次型值。为了让同一方向长度不同的向量可以直接比较，把值除以输入长度平方。对 Hermite 矩阵 $A$、$x\ne0$，定义 $R_A(x)=x^{\mathsf H}Ax/(x^{\mathsf H}x)$。若 $\lambda_1\ge\cdots\ge\lambda_n$，则 $\lambda_n\le R_A(x)\le\lambda_1$，两端分别沿最小、最大特征值方向达到。这也等价于 $\lambda_nI\le A\le\lambda_1I$（定理5.3.3、5.4.1）。若 $A\ge0$，则最大特征值不超过迹，故 $A\le\operatorname{tr}(A)I$。</p>
+    <p>回到 $A(1)=\begin{bmatrix}2&amp;1&amp;0\\1&amp;2&amp;1\\0&amp;1&amp;2\end{bmatrix}$。取 $x=(1,1,0)^{\mathsf T}$，则 $Ax=(3,3,1)^{\mathsf T}$，$R_A(x)=6/2=3$。取 $2x$，分子与分母都变成4倍，商仍是3。取 $w_\pm=(1,\pm\sqrt2,1)^{\mathsf T}$，直接乘得 $Aw_\pm=(2\pm\sqrt2)w_\pm$，而 $w_0=(1,0,-1)^{\mathsf T}$ 对应特征值2。于是 $2-\sqrt2\le 3\le 2+\sqrt2$，两个端点各有实际方向达到。</p>
+    <details>
+      <summary>证明 · Rayleigh 商是特征值的加权平均</summary>
+      <div class="proof-box">
+        <p>若 $x=\sum_j c_ju_j$，其中 $u_j$ 是标准正交特征向量，则 $R_A(x)=\sum_j\lambda_j|c_j|^2/\sum_j|c_j|^2$。权重非负且总和为1，所以商落在最小和最大的特征值之间。只允许 $x$ 在 $u_i,\ldots,u_j$ 的张成空间内时，平均只涉及这几项，最大为 $\lambda_i$、最小为 $\lambda_j$（定理5.4.2）。</p>
+      </div>
+    </details>
+
+    <h3 id="minmax">极大极小用子空间刻画中间特征值</h3>
+    <p><strong>定理5.4.3。</strong>把内层的取值范围限制在子空间中的非零向量。按特征值从大到小排序，有</p>
+    <div class="math-block">$$\lambda_i=
+      \max_{\dim V=i}\ \min_{0\ne x\in V} R_A(x)
+      =\min_{\dim W=n-i+1}\ \max_{0\ne x\in W} R_A(x).$$</div>
+    <p>例如 $A(1)$ 的第二大特征值是2。选由 $w_+,w_0$ 张成的二维空间，其中二次型的商只能在 $[2,2+\sqrt2]$ 内，所以最小恰好为2。任取另一个二维空间，它都与 $\operatorname{span}\{w_0,w_-\}$ 至少共享一条非零方向，因为两者维数之和 $2+2$ 超过3。该方向的商至多为2，因此其他空间能保证的最小值也至多是2。</p>
+    <details>
+      <summary>证明 · 维数相加超过总维数，必能找到公共方向</summary>
+      <div class="proof-box">
+        <p>任一 $i$ 维 $V$ 必与 $\operatorname{span}\{u_i,\ldots,u_n\}$ 有非零交集，故在 $V$ 上的最小商 $\le\lambda_i$。取 $V=\operatorname{span}\{u_1,\ldots,u_i\}$，所有商都 $\ge\lambda_i$，且 $u_i$ 取等。另一式用任意 $n-i+1$ 维 $W$ 与 $\operatorname{span}\{u_1,\ldots,u_i\}$ 的非零交集，故其最大商 $\ge\lambda_i$。取 $W=\operatorname{span}\{u_i,\ldots,u_n\}$ 时最大值恰为 $\lambda_i$。各子空间的极值可在其单位球面上取得。</p>
+      </div>
+    </details>
+
+    <h3 id="interlacing">交错来自少一维的子空间</h3>
+    <p><strong>定理5.4.4。</strong>若 $U\in\mathbb C^{n\times(n-1)}$ 且 $U^{\mathsf H}U=I_{n-1}$，令 $A'=U^{\mathsf H}AU$。把两组特征值各自降序排列，则 $\lambda_i(A)\ge\lambda_i(A')\ge\lambda_{i+1}(A)$。取 $U=[e_1,e_2]$，就把 $A(1)$ 限制到 $x_3=0$。所得 $A'=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$，它把 $(1,1)^{\mathsf T}$ 变成3倍，把 $(1,-1)^{\mathsf T}$ 变成1倍，于是得到整条交错链 $2+\sqrt2\ge3\ge2\ge1\ge2-\sqrt2$。</p>
+    <details>
+      <summary>证明 · 选子空间的范围一收窄，两条界就出现</summary>
+      <div class="proof-box">
+        <p>令 $S=\operatorname{ran}U$，则 $R_{A'}(y)=R_A(Uy)$，且 $U$ 保持长度。极大极小式中，要从 $S$ 内选 $i$ 维空间，选择范围比原空间小，故结果 $\le\lambda_i(A)$。极小极大式中，压缩矩阵要选 $(n-1)-i+1=n-i$ 维空间，也只能从 $S$ 内选，故结果 $\ge\lambda_{i+1}(A)$，后者是在全空间选同样维数所得的最小值。</p>
+      </div>
+    </details>
+
+    <h3 id="perturbation">扰动界估计特征值能移多远</h3>
+    <p><strong>定理5.4.5–5.4.6。</strong>若 $A,E$ 同阶 Hermite，令 $B=A+E$，每一组特征值分别降序。记 $e_{\min},e_{\max}$ 为 $E$ 的两端特征值，则 $\lambda_i(A)+e_{\min}\le\lambda_i(B)\le\lambda_i(A)+e_{\max}$。特别地，$A\ge B$ 时有 $\lambda_i(A)\ge\lambda_i(B)$。证明时，由 $R_B=R_A+R_E$ 和 $e_{\min}\le R_E\le e_{\max}$，将上下界代入同一个极大极小式，常数可移出内外两层极值。若 $A-B\ge0$，对 $A=B+(A-B)$ 用下界即可。迹可对排序后的特征值求和，若两边都半正定还可相乘得到行列式同序。</p>
+    <p>从 $A(0)=\begin{bmatrix}2&amp;1&amp;0\\1&amp;2&amp;0\\0&amp;0&amp;2\end{bmatrix}$ 到上面的 $A(1)$，只加了 $E=\begin{bmatrix}0&amp;0&amp;0\\0&amp;0&amp;1\\0&amp;1&amp;0\end{bmatrix}$。在前坐标为零的平面里，$E$ 交换后两坐标，因此 $E$ 的特征值为 $1,0,-1$。原来三根是 $3,2,1$，扰动后分别落在 $[2,4],[1,3],[0,2]$。用已算出的 $2+\sqrt2,2,2-\sqrt2$ 逐一核对，三个区间都满足。</p>
+
+    <nav class="lesson-nav">
+      <a href="../lesson14-svd-hermite-inertia/lesson14.html">← 第14讲 · 奇异值分解、惯性与 Hermite 二次型</a>
+      <a href="../lesson16-vector-matrix-norms/lesson16.html">第16讲 · 向量范数与矩阵范数 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson15-positive-definite-matrix-order", chapterId: "chapter-05", day: 15 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

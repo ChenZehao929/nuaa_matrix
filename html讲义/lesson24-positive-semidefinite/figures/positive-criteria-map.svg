@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" width="680" height="480" role="img" aria-label="正定与半正定充要条件对照图">
+  <defs>
+    <style>
+      .t{font:700 17px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .hd{font:700 14px -apple-system,"PingFang SC",sans-serif;fill:#fff}
+      .b{font:13.5px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .f{font:italic 14px "Times New Roman",serif;fill:#1b3a5c}
+      .note{font:12px -apple-system,"PingFang SC",sans-serif;fill:#576579}
+    </style>
+  </defs>
+  <rect width="680" height="480" fill="#ffffff"/>
+  <text class="t" x="24" y="30">正定 A&gt;0 与半正定 A≥0：六套充要条件对照</text>
+
+  <rect x="24" y="46" width="632" height="30" rx="7" fill="#2c5f8a"/>
+  <text class="hd" x="38" y="66">定义 5.2.1（前提：A 是 Hermite 阵，Aᴴ=A）</text>
+
+  <rect x="24" y="88" width="308" height="34" rx="7" fill="#eaf4fb" stroke="#7ba4c9"/>
+  <text class="b" x="38" y="110">正定 A&gt;0：∀x≠0，xᴴAx &gt; 0</text>
+  <rect x="348" y="88" width="308" height="34" rx="7" fill="#f2f7fc" stroke="#9db8d1"/>
+  <text class="b" x="362" y="110">半正定 A≥0：∀x，xᴴAx ≥ 0</text>
+
+  <rect x="24" y="136" width="632" height="28" rx="6" fill="#eef1f5"/>
+  <text class="b" x="38" y="155">充要条件（定理 5.2.1 / 5.2.2）——任一条成立即等价</text>
+
+  <rect x="24" y="172" width="632" height="34" rx="6" fill="#ffffff" stroke="#d5dde6"/>
+  <text class="f" x="38" y="194">① 特征值</text>
+  <text class="b" x="150" y="194">A&gt;0 ⟺ 全部 λᵢ &gt; 0</text>
+  <text class="b" x="392" y="194">A≥0 ⟺ 全部 λᵢ ≥ 0</text>
+
+  <rect x="24" y="210" width="632" height="34" rx="6" fill="#ffffff" stroke="#d5dde6"/>
+  <text class="f" x="38" y="232">② 合同标准形</text>
+  <text class="b" x="150" y="232">∃可逆 P：PᴴAP = I</text>
+  <text class="b" x="392" y="232">∃可逆 P：PᴴAP = diag(Iᵣ,0)</text>
+
+  <rect x="24" y="248" width="632" height="34" rx="6" fill="#ffffff" stroke="#d5dde6"/>
+  <text class="f" x="38" y="270">③ 平方因子</text>
+  <text class="b" x="150" y="270">∃可逆 S：A = S²</text>
+  <text class="b" x="392" y="270">∃ Hermite S：A = S²</text>
+
+  <rect x="24" y="286" width="632" height="34" rx="6" fill="#fff8ee" stroke="#d3a877"/>
+  <text class="f" x="38" y="308">④ 顺序主子式</text>
+  <text class="b" x="150" y="308">全部 Δₖ &gt; 0（定理 5.2.3）</text>
+  <text class="b" x="392" y="308">✗ 不充分！见下方警示</text>
+
+  <rect x="24" y="324" width="632" height="34" rx="6" fill="#fff8ee" stroke="#d3a877"/>
+  <text class="f" x="38" y="346">⑤ 全部主子式</text>
+  <text class="b" x="150" y="346">全部主子式 &gt; 0（5.2.4）</text>
+  <text class="b" x="392" y="346">全部主子式 ≥ 0（5.2.5）</text>
+
+  <rect x="24" y="362" width="632" height="34" rx="6" fill="#ffffff" stroke="#d5dde6"/>
+  <text class="f" x="38" y="384">⑥ 行列式/tr</text>
+  <text class="b" x="150" y="384">|A|&gt;0；tr(A)≥λᵢ</text>
+  <text class="b" x="392" y="384">|A|≥0；tr(A)≥λᵢ</text>
+
+  <rect x="24" y="410" width="632" height="56" rx="7" fill="#fdeeee" stroke="#e0a0a0"/>
+  <text class="note" x="38" y="431">⚠ 高频陷阱：Hermite 阵的「全部顺序主子式 ≥ 0」推不出半正定！</text>
+  <text class="note" x="38" y="452">反例 A = [[1,−1,0],[−1,1,0],[0,0,−1]]：Δ₁=1,Δ₂=0,Δ₃=0 全非负，但 A 不是半正定。半正定必须查「全部主子式」（含非顺序的）。</text>
+</svg>

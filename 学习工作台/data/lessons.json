@@ -1,0 +1,471 @@
+[
+  {
+    "id": "lesson01-linear-space",
+    "chapter_id": "chapter-01",
+    "day": 1,
+    "title": "集合、数域与线性空间",
+    "path": "html讲义/lesson01-linear-space/lesson01.html",
+    "answer_path": "html讲义/lesson01-linear-space/lesson01-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第1章1.1–1.2，教材印刷第1–8页，约对应PDF第8–15页",
+      "slides": "《矩阵论1》，幻灯片第2–3、30、34页",
+      "notes": "知识点整理 PNG 仅用于复习结构"
+    },
+    "question_ids": [
+      "lesson01-q01",
+      "lesson01-q02",
+      "lesson01-q03",
+      "lesson01-q04",
+      "lesson01-q05",
+      "lesson01-q06"
+    ]
+  },
+  {
+    "id": "lesson02-basis-subspace-inner-product",
+    "chapter_id": "chapter-01",
+    "day": 2,
+    "title": "基、子空间、内积与正交化",
+    "path": "html讲义/lesson02-basis-subspace-inner-product/lesson02.html",
+    "answer_path": "html讲义/lesson02-basis-subspace-inner-product/lesson02-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第1章1.3–1.6，教材印刷第13–40页，约PDF第20–47页；习题印刷第41–43页，约PDF第48–50页",
+      "slides": "《矩阵论1》，幻灯片第45–107页",
+      "exams": "试卷汇编 PDF 第55、63、107页",
+      "notes": "知识点整理 PNG 正文从第3章开始，本单元不作为来源"
+    },
+    "question_ids": [
+      "lesson02-q01",
+      "lesson02-q02",
+      "lesson02-q03",
+      "lesson02-q04",
+      "lesson02-q05",
+      "lesson02-q06"
+    ]
+  },
+  {
+    "id": "lesson03-linear-mapping-matrix",
+    "chapter_id": "chapter-02",
+    "day": 3,
+    "title": "线性映射与矩阵表示",
+    "path": "html讲义/lesson03-linear-mapping-matrix/lesson03.html",
+    "answer_path": "html讲义/lesson03-linear-mapping-matrix/lesson03-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第2章2.1，印刷第45–54页 / PDF第52–61页；第1章习题11、12、14，印刷第42页 / PDF第49页",
+      "slides": "《矩阵论1》第45–50张；《矩阵论2》第3–15张（浏览第1–17张）",
+      "exams": "2016–2017学年试卷（2016级），2017-01-05，汇编PDF第2页前两问各5分",
+      "notes": "教材扫描页已核对；知识点整理PNG从第3章开始，不作本日依据"
+    },
+    "question_ids": [
+      "lesson03-q01",
+      "lesson03-q02",
+      "lesson03-q03",
+      "lesson03-q04",
+      "lesson03-q05",
+      "lesson03-q06",
+      "lesson03-q07",
+      "lesson03-q08"
+    ]
+  },
+  {
+    "id": "lesson04-range-kernel-transformation",
+    "chapter_id": "chapter-02",
+    "day": 4,
+    "title": "值域、核与线性变换",
+    "path": "html讲义/lesson04-range-kernel-transformation/lesson04.html",
+    "answer_path": "html讲义/lesson04-range-kernel-transformation/lesson04-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "2.2–2.3，印刷第55–60页 / PDF第62–67页；定义与定理主体在印刷56–60页 / PDF63–67页",
+      "slides": "《矩阵论2》第18–27张",
+      "exams": "2007–2008学年（2008-01-16），PDF63页第二题第(4)问；2011–2012学年（2012-01-09），PDF99页第五题前三问15分",
+      "notes": "每个抽象定义或定理后配数字例子与通俗解释；关键结论已核对教材扫描页"
+    },
+    "question_ids": [
+      "lesson04-q01",
+      "lesson04-q02",
+      "lesson04-q03",
+      "lesson04-q04",
+      "lesson04-q05",
+      "lesson04-q06",
+      "lesson04-q07",
+      "lesson04-q08"
+    ]
+  },
+  {
+    "id": "lesson05-eigenvalues-eigenvectors",
+    "chapter_id": "chapter-02",
+    "day": 5,
+    "title": "特征值、特征向量与特征子空间",
+    "path": "html讲义/lesson05-eigenvalues-eigenvectors/lesson05.html",
+    "answer_path": "html讲义/lesson05-eigenvalues-eigenvectors/lesson05-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第2章2.4，印刷第60–68页 / PDF第67–75页；定义2.4.1–2.4.2、定理2.4.1–2.4.6",
+      "slides": "《矩阵论2》第28–39张",
+      "exams": "2017–2018学年（2018-01-05），PDF6页第一题第(1)问5分；2016–2017学年（2017-01-05），PDF2页第二题第(3)问5分；特征子空间参数讨论为新增训练",
+      "notes": "教材扫描页已核对；标准描述后紧跟数字计算与通俗解释，一般证明单列；完整题面及8道三层问答"
+    },
+    "question_ids": [
+      "lesson05-q01",
+      "lesson05-q02",
+      "lesson05-q03",
+      "lesson05-q04",
+      "lesson05-q05",
+      "lesson05-q06",
+      "lesson05-q07",
+      "lesson05-q08"
+    ]
+  },
+  {
+    "id": "lesson06-diagonalization-invariant-orthogonal",
+    "chapter_id": "chapter-02",
+    "day": 6,
+    "title": "相似对角化、不变子空间与正交变换",
+    "path": "html讲义/lesson06-diagonalization-invariant-orthogonal/lesson06.html",
+    "answer_path": "html讲义/lesson06-diagonalization-invariant-orthogonal/lesson06-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第2章2.5–2.7，印刷第69–77页 / PDF第76–84页；定义2.5.1–2.5.2、定理2.5.1–2.5.5、定义2.6.1、定理2.6.5、定义2.7.1–2.7.2、定理2.7.1–2.7.2",
+      "slides": "《矩阵论2》第40–47张",
+      "exams": "2016–2017学年（2017-01-05），汇编PDF第2页第2题；2017–2018学年（2018-01-05），汇编PDF第7页第2题",
+      "notes": "教材扫描页已核对；抽象定义/定理均紧跟数字例子和通俗解释；完整题面及8道三层问答"
+    },
+    "question_ids": [
+      "lesson06-q01",
+      "lesson06-q02",
+      "lesson06-q03",
+      "lesson06-q04",
+      "lesson06-q05",
+      "lesson06-q06",
+      "lesson06-q07",
+      "lesson06-q08"
+    ]
+  },
+  {
+    "id": "lesson07-chapters01-02-review",
+    "chapter_id": "chapter-02",
+    "day": 7,
+    "title": "第1–2章闭环复习：从空间、坐标到变换结构",
+    "path": "html讲义/lesson07-chapters01-02-review/lesson07.html",
+    "answer_path": "html讲义/lesson07-chapters01-02-review/lesson07-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第1章1.3–1.4、1.6：印刷13–24、27–37页 / PDF20–31、34–44页；第2章2.1–2.7关键页：印刷51–77页 / PDF58–84页；习题27印刷81页 / PDF88页",
+      "slides": "《矩阵论1》第45–72、95–106张；《矩阵论2》第13–15、18–19、27–29、31–33、37–46张",
+      "exams": "2011–2012学年（2012-01-09）PDF99页第五题20分；2007–2008学年（2008-01-16）PDF63页第二题20分，题面均完整；延伸另标",
+      "notes": "按30天计划复习第1–2章；100分钟100分为自编训练配置；复用既有知识节点，不新增同义节点或修改个人进度"
+    },
+    "question_ids": [
+      "lesson07-q01",
+      "lesson07-q02",
+      "lesson07-q03",
+      "lesson07-q04",
+      "lesson07-q05",
+      "lesson07-q06",
+      "lesson07-q07",
+      "lesson07-q08"
+    ]
+  },
+  {
+    "id": "lesson08-polynomial-lambda-smith",
+    "chapter_id": "chapter-03",
+    "day": 8,
+    "title": "多项式、λ-矩阵与相抵标准形",
+    "path": "html讲义/lesson08-polynomial-lambda-smith/lesson08.html",
+    "answer_path": "html讲义/lesson08-polynomial-lambda-smith/lesson08-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第3章3.1–3.2：印刷82–93页上半部 / PDF89–100页上半部；定义3.1.1–3.1.4、定理3.1.1–3.1.2，定义3.2.1–3.2.6、定理3.2.1–3.2.3、引理3.2.1、例3.2.2–3.2.3",
+      "slides": "《矩阵论3》第1–27张；第26张矩阵与教材例3.2.2不同，正文已区分",
+      "exams": "2007–2008学年第1学期A卷，考试2008-01-16，汇编PDF62页第一题(1)6分（大题20分）；答案PDF55页。Smith附问为自编，不计入原卷小问分值",
+      "notes": "标准描述后紧接数字例子与通俗解释；8道三层问答；Smith唯一性及行列式因子法留第9日；制作不等于个人掌握"
+    },
+    "question_ids": [
+      "lesson08-q01",
+      "lesson08-q02",
+      "lesson08-q03",
+      "lesson08-q04",
+      "lesson08-q05",
+      "lesson08-q06",
+      "lesson08-q07",
+      "lesson08-q08"
+    ]
+  },
+  {
+    "id": "lesson09-determinantal-elementary-divisors",
+    "chapter_id": "chapter-03",
+    "day": 9,
+    "title": "行列式因子、不变因子与初等因子",
+    "path": "html讲义/lesson09-determinantal-elementary-divisors/lesson09.html",
+    "answer_path": "html讲义/lesson09-determinantal-elementary-divisors/lesson09-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》3.3，印刷93页下半部–102页上半部 / PDF100–109页相应部分",
+      "slides": "《矩阵论3》第28–39张",
+      "exams": "2008-01-16 A卷第一题(2)7分，题面PDF62/答案PDF55；2011-01-12 A卷第一题(1)(ii)8分（累计分差），题面PDF86/答案PDF91",
+      "notes": "使用教材定义与证明。例3.3.1核对D3与d3；两道原卷小问完整解答；含8道三层问答。"
+    },
+    "question_ids": [
+      "lesson09-q01",
+      "lesson09-q02",
+      "lesson09-q03",
+      "lesson09-q04",
+      "lesson09-q05",
+      "lesson09-q06",
+      "lesson09-q07",
+      "lesson09-q08"
+    ]
+  },
+  {
+    "id": "lesson10-matrix-similarity",
+    "chapter_id": "chapter-03",
+    "day": 10,
+    "title": "矩阵相似的条件与 Jordan 标准形",
+    "path": "html讲义/lesson10-matrix-similarity/lesson10.html",
+    "answer_path": "html讲义/lesson10-matrix-similarity/lesson10-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "第3章3.4及3.5前半（止于例3.5.1），印刷102页下半部–107页 / PDF109–114页；第3章习题6（1）、7，印刷115页 / PDF122页。",
+      "slides": "《矩阵论3》第40–48张",
+      "exams": "2011-01-12 A卷第一题（2）和（1）（iii），题面PDF86页，答案PDF91页，两小问各4分（累计分差）。",
+      "notes": "19天计划第10日。先由特征矩阵的三种因子判相似，再由初等因子确定 Jordan 块及标准形。包含8道三层问答。"
+    },
+    "question_ids": [
+      "lesson10-q01",
+      "lesson10-q02",
+      "lesson10-q03",
+      "lesson10-q04",
+      "lesson10-q05",
+      "lesson10-q06",
+      "lesson10-q07",
+      "lesson10-q08"
+    ]
+  },
+  {
+    "id": "lesson11-jordan-minimal-polynomial",
+    "chapter_id": "chapter-03",
+    "day": 11,
+    "title": "Jordan 链、Cayley–Hamilton 定理与最小多项式",
+    "path": "html讲义/lesson11-jordan-minimal-polynomial/lesson11.html",
+    "answer_path": "html讲义/lesson11-jordan-minimal-polynomial/lesson11-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》3.5后半、3.6，印刷107页末–113页 / PDF114–120页；第3章习题10（1）、18，印刷116页 / PDF123页。",
+      "slides": "《矩阵论3》第49–57张",
+      "exams": "2008-01-16 A卷第一题（3）（4），题面PDF62、评分PDF55，各4分和3分；2012-01-09 A卷第一题（2）9分，题面与评分PDF95。",
+      "notes": "19天课表第11日。承接第10日教材例3.5.1的 J，求 P，再讲 Cayley–Hamilton 定理、最小多项式与降幂。8道分层问答。"
+    },
+    "question_ids": [
+      "lesson11-q01",
+      "lesson11-q02",
+      "lesson11-q03",
+      "lesson11-q04",
+      "lesson11-q05",
+      "lesson11-q06",
+      "lesson11-q07",
+      "lesson11-q08"
+    ]
+  },
+  {
+    "id": "lesson12-elementary-rank-lu",
+    "chapter_id": "chapter-04",
+    "day": 12,
+    "title": "初等矩阵、满秩分解与三角分解",
+    "path": "html讲义/lesson12-elementary-rank-lu/lesson12.html",
+    "answer_path": "html讲义/lesson12-elementary-rank-lu/lesson12-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》4.1–4.3，印刷117–130页上部 / PDF124–137页相应部分；第4章习题6、9（2）、10（2），印刷143页 / PDF150页。",
+      "slides": "《矩阵论4》第2–35张，提问截图对应第3张。",
+      "exams": "2012-01-09 A卷第三题（1）8分，汇编PDF97页；2017-01-05 A卷第三题第2小问，评分条目5分，汇编PDF3页。",
+      "notes": "19天课表第12日。逐项解释初等矩阵记号，从单位矩阵演示行列变换，再由消元讲满秩分解及 LU、LDU 和 PA 的三角分解。8道分层问答。"
+    },
+    "question_ids": [
+      "lesson12-q01",
+      "lesson12-q02",
+      "lesson12-q03",
+      "lesson12-q04",
+      "lesson12-q05",
+      "lesson12-q06",
+      "lesson12-q07",
+      "lesson12-q08"
+    ]
+  },
+  {
+    "id": "lesson13-qr-schur-normal",
+    "chapter_id": "chapter-04",
+    "day": 13,
+    "title": "QR 分解、Schur 定理与正规矩阵",
+    "path": "html讲义/lesson13-qr-schur-normal/lesson13.html",
+    "answer_path": "html讲义/lesson13-qr-schur-normal/lesson13-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》4.4–4.5，印刷130页下部–138页 / PDF137–145页相应部分；第4章习题12、14、16、17、21见印刷143–144页 / PDF150–151页。",
+      "slides": "《矩阵论4》第36–49张。第42张为三阶 QR 算例。",
+      "exams": "2018-01-05 A卷第三题第1问10分，汇编PDF8页；2011-01-12 A卷第二题（2），题面PDF86页、评分PDF91–92页，按累计分差12分。",
+      "notes": "19天课表第13日。用数字算例讲 Gram–Schmidt 和 Householder QR、矩形与秩亏情形、Schur 三角化、正规性判定和谱分解，含8道分层问答。"
+    },
+    "question_ids": [
+      "lesson13-q01",
+      "lesson13-q02",
+      "lesson13-q03",
+      "lesson13-q04",
+      "lesson13-q05",
+      "lesson13-q06",
+      "lesson13-q07",
+      "lesson13-q08"
+    ]
+  },
+  {
+    "id": "lesson14-svd-hermite-inertia",
+    "chapter_id": "chapter-04",
+    "day": 14,
+    "title": "奇异值分解、惯性与 Hermite 二次型",
+    "path": "html讲义/lesson14-svd-hermite-inertia/lesson14.html",
+    "answer_path": "html讲义/lesson14-svd-hermite-inertia/lesson14-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》4.6，印刷139–142页 / PDF146–149页（至习题前）。5.1，印刷146–151页 / PDF153–158页（至5.2前）。第4章习题24，印刷145页 / PDF152页。",
+      "slides": "《矩阵论4》第50–54张，《矩阵论5》第2–19张。",
+      "exams": "2011-01-12 A卷第四题（1）2分、第五题（1）（i）5分，题面PDF87页，评分分别见PDF92、93页。",
+      "notes": "第14讲跨第4、5章。从课件的宽矩阵 SVD 出发，沿同一 Gram 矩阵讲解 Hermite 二次型、相合、惯性和符号判断。"
+    },
+    "question_ids": [
+      "lesson14-q01",
+      "lesson14-q02",
+      "lesson14-q03",
+      "lesson14-q04",
+      "lesson14-q05",
+      "lesson14-q06",
+      "lesson14-q07"
+    ]
+  },
+  {
+    "id": "lesson15-positive-definite-matrix-order",
+    "chapter_id": "chapter-05",
+    "day": 15,
+    "title": "正定矩阵、矩阵不等式与特征值估计",
+    "path": "html讲义/lesson15-positive-definite-matrix-order/lesson15.html",
+    "answer_path": "html讲义/lesson15-positive-definite-matrix-order/lesson15-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》5.2–5.4，印刷151–166页 / PDF158–173页（5.2起至第5章习题前）。第5章习题19，印刷167页 / PDF174页。",
+      "slides": "《矩阵论5》第20–35张（5.2）、第36–44张（5.3）。5.4按教材。",
+      "exams": "2010-01-12 A卷第四题（1），题面PDF84页，第四题整题20分。2011-01-12 A卷第四题（2），题面PDF87页、评分PDF92页，累计分差7分。",
+      "notes": "从含参正定判定接到 Cholesky 分解、广义特征值、矩阵不等式与 Hermite 谱估计。"
+    },
+    "question_ids": [
+      "lesson15-q01",
+      "lesson15-q02",
+      "lesson15-q03",
+      "lesson15-q04",
+      "lesson15-q05",
+      "lesson15-q06",
+      "lesson15-q07",
+      "lesson15-q08"
+    ]
+  },
+  {
+    "id": "lesson16-vector-matrix-norms",
+    "chapter_id": "chapter-06",
+    "day": 16,
+    "title": "向量范数与矩阵范数",
+    "path": "html讲义/lesson16-vector-matrix-norms/lesson16.html",
+    "answer_path": "html讲义/lesson16-vector-matrix-norms/lesson16-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》§6.1–6.2，印刷169–182页 / PDF176–189页，止于 §6.3 标题前。第6章习题见印刷198–199页 / PDF205–206页。",
+      "slides": "《矩阵论6》第2–37张。",
+      "exams": "2012-01-09 A卷第二题（1）10分、（2）（i）5分，汇编 PDF96页。另见汇编 PDF100–101页「2012年矩阵论试题参考答案」第二题第1问10分，以及2013-01-15 A卷第四题，PDF110页。",
+      "notes": "结合授课教师 2026-11-10、11-13、11-17 的逐字稿与概要，重点讲范数定义、乘法相容性、同一个复矩阵的四种范数及取等证明。"
+    },
+    "question_ids": [
+      "lesson16-q01",
+      "lesson16-q02",
+      "lesson16-q03",
+      "lesson16-q04",
+      "lesson16-q05",
+      "lesson16-q06",
+      "lesson16-q07",
+      "lesson16-q08"
+    ]
+  },
+  {
+    "id": "lesson17-matrix-series-perturbation",
+    "chapter_id": "chapter-06",
+    "day": 17,
+    "title": "矩阵序列、矩阵级数与扰动",
+    "path": "html讲义/lesson17-matrix-series-perturbation/lesson17.html",
+    "answer_path": "html讲义/lesson17-matrix-series-perturbation/lesson17-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》§6.3，印刷182页末–189页上部 / PDF189页末–196页上部。§6.4，印刷189页下部–198页上部 / PDF196页下部–205页上部。",
+      "slides": "《矩阵论6》第38–56张，谱半径上界见第26张。§6.4 依据教材。",
+      "exams": "2011-01-12 A卷第五题（2）5分，汇编 PDF87、94页。2013-01-15 A卷第四题20分，PDF107、110页。盖尔圆盘题见汇编「2012年矩阵论试题参考答案」第五题14分，PDF103–105页。",
+      "notes": "课堂逐字稿与概要用于确认谱半径上界、相容性短证明与归一化条件。现有导出未见两节系统讲授，按教材和课件讲矩阵幂、几何级数与扰动，特征值扰动列为选读。"
+    },
+    "question_ids": [
+      "lesson17-q01",
+      "lesson17-q02",
+      "lesson17-q03",
+      "lesson17-q04",
+      "lesson17-q05",
+      "lesson17-q06",
+      "lesson17-q07",
+      "lesson17-q08"
+    ]
+  },
+  {
+    "id": "lesson18-generalized-inverse-consistency",
+    "chapter_id": "chapter-08",
+    "day": 18,
+    "title": "广义逆与线性方程组的相容性",
+    "path": "html讲义/lesson18-generalized-inverse-consistency/lesson18.html",
+    "answer_path": "html讲义/lesson18-generalized-inverse-consistency/lesson18-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》§8.1–8.2，印刷233–236页 / PDF240–243页（至 §8.3 前）。习题2、3见印刷246页 / PDF253页。",
+      "slides": "《矩阵论8》第2–12张。第14、18、21张用于衔接第19讲。",
+      "exams": "2011-01-12 A卷第五题（1）（iii），PDF87、93–94页；2012-01-09 A卷第三题，PDF95、97页；汇编《2012年矩阵论试题参考答案》第六题第1、3问，PDF100、105–106页。",
+      "notes": "结合11月20日两节的逐字稿与概要，重点讲减号逆的量词、零空间的双向证明和先判相容再命名。11月24、27日逐字稿用于明确加号逆的计算衔接。"
+    },
+    "question_ids": [
+      "lesson18-q01",
+      "lesson18-q02",
+      "lesson18-q03",
+      "lesson18-q04",
+      "lesson18-q05",
+      "lesson18-q06",
+      "lesson18-q07",
+      "lesson18-q08"
+    ]
+  },
+  {
+    "id": "lesson19-moore-penrose-least-squares",
+    "chapter_id": "chapter-08",
+    "day": 19,
+    "title": "极小范数解、最小二乘与 Moore–Penrose 逆",
+    "path": "html讲义/lesson19-moore-penrose-least-squares/lesson19.html",
+    "answer_path": "html讲义/lesson19-moore-penrose-least-squares/lesson19-answer.md",
+    "status": "active",
+    "source": {
+      "textbook": "戴华《矩阵论》§8.3–8.5，印刷236–246页 / PDF243–253页。第8章习题8、9、15见印刷247页 / PDF254页。",
+      "slides": "《矩阵论8》第13–21张，§8.3–8.4 的理论按教材和11月20、24日课堂。",
+      "exams": "2011-01-12 A卷第五题（1）（ii）（iii），各5分，PDF87、93–94页。2012-01-09 A卷第三题，20分，PDF95、97页。",
+      "notes": "课堂主线覆盖最短解与列空间投影、满秩分解求加号逆、代回判相容及两类通解。完整证明、SVD 与 QR 算例可选读。包含50分钟综合小测。"
+    },
+    "question_ids": [
+      "lesson19-q01",
+      "lesson19-q02",
+      "lesson19-q03",
+      "lesson19-q04",
+      "lesson19-q05",
+      "lesson19-q06",
+      "lesson19-q07",
+      "lesson19-q08"
+    ]
+  }
+]

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第17讲 · 矩阵序列、矩阵级数与扰动</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第6章 §6.3–6.4 · 第17讲</div>
+    <h1>矩阵序列、矩阵级数与扰动</h1>
+    <p class="subtitle">用谱半径判矩阵反复相乘会怎样，再用几何级数估计输入变动对解的影响。</p>
+    <ul class="goals">
+      <li>区分矩阵序列收敛、固定矩阵的幂趋零、矩阵级数收敛。</li>
+      <li>会用谱半径或相容范数判断收敛，能说明 Jordan 块为什么要检查超对角线。</li>
+      <li>会从有限部分和推导几何级数的和，处理交替号、起始下标与截断误差。</li>
+      <li>能用 $B^{-1}E$ 检查扰动后的可逆性，并估计逆矩阵的相对误差。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与课堂导出</strong>
+      <ul>
+        <li>戴华《矩阵论》§6.3，印刷182页末–189页上部 / PDF189页末–196页上部。§6.4，印刷189页下部–198页上部 / PDF196页下部–205页上部。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=190">打开教材</a></li>
+        <li>《矩阵论6》第38–56张讲矩阵序列、矩阵级数和几何级数。第26张的谱半径上界是本讲的前置结论。§6.4 按教材和习题。<a href="../../课件_按单元划分/矩阵论6.ppt">打开课件</a></li>
+        <li>历年题据汇编 PDF87、94、103–105、107、110页核对。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=87">打开试题汇编</a></li>
+      </ul>
+      <details>
+        <summary>课堂回听位置与本讲侧重</summary>
+        <ul>
+          <li><strong>11月10日 14:55，约 26:53。</strong>老师从迭代误差与小扰动讲起，说明范数为什么能用来研究收敛和稳定性。对应本讲开头以及扰动算例。</li>
+          <li><strong>11月17日 14:55，约 11:42、39:28。</strong>逐字稿里反复使用 $\rho(A)\le\|A\|$，并用非负矩阵的常行和构造特征向量。本讲把这个证明方法接到参数收敛题。</li>
+          <li><strong>11月27日 14:55，约 10:52。</strong>复习课强调四种矩阵范数、谱半径、相容性的短证明，以及相容范数和算子范数对 $\|I\|$ 的区别。本讲在逆矩阵上界和截断误差公式处明确写出 $\|I\|=1$。</li>
+        </ul>
+        <p>时间点取自同节《课程概要》，内容用「字幕整理_术语校对」逐字稿核对。11月17日后半节收尾，11月20日前半节进入广义逆。现有导出中未见 §6.3–6.4 的系统讲授。复习时先读谱半径和几何级数，再用一个算例了解扰动。一般幂级数、条件数和盖尔圆盘可按需展开。</p>
+      </details>
+    </div>
+
+    <h2 id="prerequisites">一、一次放得大，多乘几次会怎样？</h2>
+    <p>第16讲说，方阵的谱半径 $\rho(A)=\max_{\lambda\in\sigma(A)}|\lambda|$ 不超过任何相容矩阵范数。谱半径看的是特征方向上的倍数，算子范数看所有方向中一步最多能放大多少。本讲先看同一个矩阵连续作用时的结果，再看把每一步的结果加起来会怎样。</p>
+    <div class="intuition-box">
+      <p>贯穿本讲的矩阵是 $A=\begin{bmatrix}1/2&amp;1\\0&amp;1/2\end{bmatrix}$。输入 $e_2=(0,1)^{\mathsf T}$，一次变成 $(1,1/2)^{\mathsf T}$，两次变成 $(1,1/4)^{\mathsf T}$。第一坐标连续两步都是 $1$。判断最后会不会趋零，需要看 $k$ 步的公式。先回忆最大行和怎么求，以及第11讲怎样用 $N^2=0$ 化简二阶 Jordan 块的幂。</p>
+    </div>
+
+    <h2 id="matrix-limit">二、矩阵趋于某个极限是什么意思？</h2>
+    <p><strong>定义6.3.1、定理6.3.1。</strong>在固定尺寸的 $\mathbb C^{m\times n}$ 中，$A^{(k)}=(a_{ij}^{(k)})$ 收敛到 $L=(\ell_{ij})$，指每个位置都满足 $a_{ij}^{(k)}\to\ell_{ij}$。等价地，取任一种矩阵范数，都可以用 $\|A^{(k)}-L\|\to0$ 判断。上标 $(k)$ 表示第 $k$ 项，$A^k$ 表示同一个方阵乘 $k$ 次。</p>
+    <p>例如 $A^{(k)}=\begin{bmatrix}1&amp;1/k\\0&amp;1/k\end{bmatrix}$ 逐项趋于 $L=\operatorname{diag}(1,0)$。差矩阵的最大行和为 $1/k$，Frobenius 范数为 $\sqrt2/k$，两种量法都趋零。每一项行列式为 $1/k$，极限矩阵的行列式为零，所以逐项可逆也允许得到奇异极限。</p>
+    <div class="proof-box">
+      <p>用单元素最大模观察，有限个位置都趋零，当且仅当它们的最大模趋零。任意其他矩阵范数都可与该范数用固定常数互相控制，故结论通用。对应尺寸匹配时，极限可穿过加法、常数倍与乘法，因为每个输出位置只含有限项和、积。这允许我们先做有限次矩阵运算，再取极限。</p>
+    </div>
+
+    <h2 id="matrix-powers">三、用谱半径判断矩阵幂是否趋零</h2>
+    <p><strong>定理6.3.2–6.3.3。</strong>对 $A\in\mathbb C^{n\times n}$，有 $A^k\to0\iff\rho(A)&lt;1$。找到一种相容矩阵范数满足 $\|A\|&lt;1$，就能证明 $\rho(A)&lt;1$，也可以直接用 $\|A^k\|\le\|A\|^k$ 证明。</p>
+    <p>开头的 $A=\tfrac12 I+N$，其中 $N=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}$，满足 $N^2=0$。二项式里只有用零次和一次 $N$ 的项留下来，所以</p>
+    $$
+    A^k=\begin{bmatrix}
+    2^{-k}&amp;k\,2^{-(k-1)}\\0&amp;2^{-k}
+    \end{bmatrix}\qquad (k\ge1).
+    $$
+    <p>取 $k=2$，右上角是 $1$，取 $k=4$ 就只剩 $1/2$，最终趋于零。它有 $\rho(A)=1/2$ 和 $\|A\|_\infty=3/2$。这次最大行和给的上界太宽，直接读三角矩阵的特征值更快。</p>
+    <div class="proof-box">
+      <p><strong>必要性。</strong>取任一特征对 $Ax=\lambda x$，$x\ne0$。若 $A^k\to0$，则 $A^kx=\lambda^kx\to0$，看 $x$ 的一个非零坐标便知 $|\lambda|&lt;1$。所有特征值都满足这一条。</p>
+      <p><strong>充分性。</strong>写 $A=PJP^{-1}$。每个 $s$ 阶 Jordan 块写作 $J_\lambda=\lambda I+N$，其中 $N^s=0$。对 $\lambda\ne0$ 及 $k\ge s$，第 $r$ 条超对角线的系数是 $\binom{k}{r}\lambda^{k-r}$，$0\le r&lt;s$。固定 $r$ 后，二项式系数至多按 $k^r$ 增长。只要 $|\lambda|&lt;1$，指数衰减压过这项增长，例如相邻两项的模之比趋于 $|\lambda|&lt;1$。$\lambda=0$ 时，块从第 $s$ 次幂起直接归零。各块都趋零，所以 $P J^kP^{-1}\to0$。</p>
+    </div>
+    <p>做计算题时，若 $A$ 是三角矩阵，直接取对角元模的最大值。特征值难算时先试列和、行和，哪个上界小就用哪个。例如课件第54张的矩阵首行是 $(0.2,0.1,0.2)$，其余两行是 $(0.5,0.5,0.4)$、$(0.1,0.3,0.2)$。绝对行和的最大值为 $1.4$，三个绝对列和为 $0.8,0.9,0.8$，因此 $\rho(A)\le0.9&lt;1$，这就足以判幂趋零。</p>
+    <p>题面若只写「$A^k$ 是否收敛」，还要看它允许的极限。例如 $\operatorname{diag}(1,1/2)^k\to\operatorname{diag}(1,0)$，而 $\operatorname{diag}(-1,1/2)^k$ 的第一项交替变号。两者的谱半径都为 $1$。</p>
+    <details>
+      <summary>选读 · 谱半径公式</summary>
+      <p>定理6.3.4指出，对任一相容范数，$\|A^k\|^{1/k}\to\rho(A)$。例如上面的 $\|A^k\|_\infty=(1+2k)2^{-k}$，开 $k$ 次根后趋于 $1/2$。证明用 $\rho(A)^k\le\|A^k\|$ 给下界，对 $A/(\rho(A)+\varepsilon)$ 用幂趋零定理给上界，再令 $\varepsilon\downarrow0$。</p>
+    </details>
+
+    <h2 id="matrix-series">四、矩阵的每一项趋零以后，还要看它们的和</h2>
+    <p><strong>定义6.3.2–6.3.3。</strong>矩阵级数 $\sum_{k=1}^\infty A^{(k)}$ 的和，由部分和 $S_m=\sum_{k=1}^m A^{(k)}$ 的极限给出。每个位置对应的数项级数都绝对收敛时，称矩阵级数绝对收敛。若级数收敛，$A^{(m)}=S_m-S_{m-1}\to0$。例如 $A^{(k)}=I/k$ 也趋零，但每个对角位置加出来都是发散的调和级数。</p>
+    <p><strong>定理6.3.5。</strong>固定尺寸下，绝对收敛等价于 $\sum_k\|A^{(k)}\|&lt;\infty$，可用任一种矩阵范数。比如 $A^{(k)}=(-1)^k I/k$ 的部分和逐项收敛，然而 $\sum_k\|A^{(k)}\|_\infty=\sum_k1/k$ 发散。取范数会抹掉正负抵消，所以这一步专门检验绝对收敛。</p>
+    <p>证明时可取元素模总和范数。先按 $k$ 求和再按 $i,j$ 求和，等于把每个位置的绝对级数加起来。只有有限个位置，所以两边的有限性相同。再用范数等价换成任何一种方便的范数。</p>
+
+    <h3 id="power-series">一般幂级数先比较谱半径和收敛半径</h3>
+    <p>设 $A$ 为方阵，标量幂级数 $\sum c_kz^k$ 的收敛半径为 $R$。定理6.3.7给出，$\rho(A)&lt;R$ 时 $\sum c_kA^k$ 绝对收敛，$\rho(A)&gt;R$ 时发散，等于 $R$ 时逐题判断。例如课件第53张取 $M=\tfrac15\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}$，特征值为 $4/5,-2/5$。对 $\sum k^2z^k$ 用比值法得 $R=1$，所以 $\sum k^2M^k$ 绝对收敛。</p>
+    <details>
+      <summary>选读 · 证明思路与边界</summary>
+      <p>若 $\rho(A)&lt;r&lt;R$，$(A/r)^k\to0$，所以存在常数 $C$ 使 $\|c_kA^k\|\le C|c_k|r^k$。若 $A$ 有 $|\lambda|&gt;R$ 的特征值，把部分和作用在它的特征向量上，就得到发散的标量级数。用相容范数也可直接比较，$\sum |c_k|\|A\|^k$ 收敛即可推出绝对收敛（定理6.3.6）。</p>
+      <p>取 $c_k=1/k^2$（$k\ge1$），$R=1$。$A=I_2$ 时绝对收敛，$A=\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$ 时右上角是 $\sum k/k^2$，发散。两种矩阵的谱半径都是 $1$，差别来自 Jordan 块里多出的因子 $k$。</p>
+    </details>
+
+    <h2 id="geometric-series">五、几何级数求和，从有限次相消开始</h2>
+    <p><strong>定理6.3.9。</strong>给定方阵 $A$，$\sum_{k=0}^{\infty}A^k$ 收敛当且仅当 $\rho(A)&lt;1$。此时 $I-A$ 可逆，和是 $(I-A)^{-1}$。继续用开头的矩阵，$\rho(A)=1/2$，于是</p>
+    $$
+    \sum_{k=0}^{\infty} A^k
+    =\begin{bmatrix}1/2&amp;-1\\0&amp;1/2\end{bmatrix}^{-1}
+    =\begin{bmatrix}2&amp;4\\0&amp;2\end{bmatrix}.
+    $$
+    <p>相乘验算时，右上角是 $(1/2)\cdot4-1\cdot2=0$。若从 $k=1$ 开始，去掉 $A^0=I$，所以对角元从 $2$ 变为 $1$。若有 $(-1)^k$，把公比当成 $-A$，求的是 $(I+A)^{-1}$。若有 $3^{-k}$，公比是 $A/3$。</p>
+    <div class="proof-box">
+      <p>令 $S_m=I+A+\cdots+A^m$。$S_m-S_mA$ 中相同的幂两两抵消，只留下 $I-A^{m+1}$。若 $\rho(A)&lt;1$，则 $1$ 不是 $A$ 的特征值，$I-A$ 可逆，并且 $A^{m+1}\to0$。因此 $S_m=(I-A^{m+1})(I-A)^{-1}\to(I-A)^{-1}$。反过来，级数收敛要求 $A^k=S_k-S_{k-1}\to0$，所以 $\rho(A)&lt;1$。</p>
+      <p><strong>定理6.3.8及截断误差。</strong>选满足 $\|I\|=1$ 的相容范数，且 $q=\|A\|&lt;1$。由 $(I-A)^{-1}=I+A(I-A)^{-1}$ 得 $\|(I-A)^{-1}\|\le1+q\|(I-A)^{-1}\|$，移项即得上界 $1/(1-q)$。再用有限和留下的尾项，得到</p>
+      $$
+      \|(I-A)^{-1}-S_m\|\le\frac{q^{m+1}}{1-q}.
+      $$
+    </div>
+    <p>例如 $D=\operatorname{diag}(1/2,1/4)$，用最大行和范数，$q=1/2$。加到 $D^3$，误差上界为 $(1/2)^4/(1/2)=1/8$。实际余项是 $\operatorname{diag}(1/8,1/192)$，最大行和恰为 $1/8$。首个漏掉的幂就是 $D^4$，指数因此是 $m+1$。</p>
+    <div class="callout warn">
+      <p>求和前先判收敛。比如 $A=2I$ 时，$I-A=-I$ 可逆，可是通项 $2^kI$ 连零都趋不到。单位阵在同一向量范数诱导的算子范数下等于 $1$，教材的误差公式可直接用 $1,2,\infty$ 算子范数。</p>
+    </div>
+
+    <h2 id="inverse-perturbation">六、把逆矩阵的扰动化成上面的几何级数</h2>
+    <p>现在设 $B$ 可逆，测量使它变成 $B+E$。提取原矩阵 $B$，留下 $I+B^{-1}E$。这样，上一节的公比就变成了 $-B^{-1}E$。以下用满足 $\|I\|=1$ 的相容范数。教材定理6.4.2说，若 $q=\|B^{-1}E\|&lt;1$，则 $B+E$ 可逆，且</p>
+    $$
+    \|(B+E)^{-1}\|\le\frac{\|B^{-1}\|}{1-q},
+    $$
+    $$
+    \frac{\|(B+E)^{-1}-B^{-1}\|}{\|B^{-1}\|}
+    \le\frac{q}{1-q}.
+    $$
+    <p>沿用上一节的 $B=I-A=\begin{bmatrix}1/2&amp;-1\\0&amp;1/2\end{bmatrix}$ 和 $B^{-1}=\begin{bmatrix}2&amp;4\\0&amp;2\end{bmatrix}$。取 $E=\operatorname{diag}(1/10,0)$，用最大行和范数。$B^{-1}E=\operatorname{diag}(1/5,0)$，故 $q=1/5$，相对误差至多 $1/4$。直接算得 $(B+E)^{-1}=\begin{bmatrix}5/3&amp;10/3\\0&amp;2\end{bmatrix}$，差矩阵第一行是 $(-1/3,-2/3)$，第二行全零，实际相对误差为 $1/6$。原始改动只有 $1/10$，经过 $B^{-1}$ 作用后，控制公式使用的是 $1/5$。</p>
+    <div class="proof-box">
+      <p>由 $B+E=B(I+B^{-1}E)$，倒序取逆得 $(B+E)^{-1}=(I+B^{-1}E)^{-1}B^{-1}$。对第一个因子使用逆矩阵范数上界，再用相容性，得到第一式。两逆相减后，提取右侧 $B^{-1}$，括号中为 $(I+B^{-1}E)^{-1}-I$，正是上一节取 $m=0$ 的余项，范数至多 $q/(1-q)$。乘上 $\|B^{-1}\|$ 再约去就得到第二式。</p>
+      <p>两逆均存在时，也可用恒等式 $(B+E)^{-1}-B^{-1}=-B^{-1}E(B+E)^{-1}$ 直接放缩（定理6.4.1）。</p>
+    </div>
+
+    <details id="condition-number">
+      <summary>选读 · 条件数和方程组解的扰动</summary>
+      <p>设 $B$ 可逆，矩阵范数相容且 $\|I\|=1$，向量范数与之相容。记 $\kappa(B)=\|B\|\|B^{-1}\|$，$d=\|E\|/\|B\|$，$h=\|\delta b\|/\|b\|$。对 $Bx=b\ne0$，当 $\kappa(B)d&lt;1$，扰动方程 $(B+E)(x+\delta x)=b+\delta b$ 有唯一解，且</p>
+      $$
+      \frac{\|\delta x\|}{\|x\|}
+      \le\frac{\kappa(B)}{1-\kappa(B)d}(d+h).
+      $$
+      <p>例如 $B=\operatorname{diag}(1,0.01)$，用无穷范数得到 $\kappa_\infty(B)=100$。当 $E=0$，把右端从 $(1,0)^{\mathsf T}$ 改成 $(1,0.001)^{\mathsf T}$，解从 $(1,0)^{\mathsf T}$ 变成 $(1,0.1)^{\mathsf T}$。第二个方程要除以 $0.01$，相对误差从 $0.1\%$ 放大到 $10\%$。一般推导先写 $(B+E)\delta x=\delta b-Ex$，再用上一节的逆范数上界和 $\|b\|\le\|B\|\|x\|$（定理6.4.3）。</p>
+    </details>
+
+    <h2 id="gershgorin">七、选读 · 用盖尔圆盘定位特征值</h2>
+    <details>
+      <summary>圆盘公式、孤立圆盘计数与一个算例</summary>
+      <p>定义6.4.2、定理6.4.5给出，第 $i$ 个行圆盘以 $c_{ii}$ 为圆心、以 $\sum_{j\ne i}|c_{ij}|$ 为半径。方阵 $C$ 的所有特征值在圆盘并集里。若 $m$ 个圆盘连成一片且与其余圆盘分离，则该区域恰含 $m$ 个特征值，按代数重数计。</p>
+      <p>例如 $C=\begin{bmatrix}1&amp;2\\0.1&amp;4\end{bmatrix}$，两个行圆盘的圆心是 $1,4$，半径是 $2,0.1$。圆心距 $3&gt;2.1$，每盘一根。取 $D=\operatorname{diag}(1/4,1)$，则 $DCD^{-1}=\begin{bmatrix}1&amp;0.5\\0.4&amp;4\end{bmatrix}$，新半径为 $0.5,0.4$，仍彼此分离。因为实矩阵的非实根成共轭对，每个孤立且关于实轴对称的盘只有一根，所以两根分别落在 $[0.5,1.5]$ 和 $[3.6,4.4]$。</p>
+      <p>证明包含关系时，在 $Cx=\lambda x$ 里挑模最大的坐标 $x_i$，把对角项移到左边，再用每个 $|x_j/x_i|\le1$ 估计。计数的依据是把非对角元从零连续恢复，特征值无法跨越分离圆盘之间的空隙。特征值的其余扰动界见教材定理6.4.4、6.4.6–6.4.8，印刷193–198页 / PDF200–205页。</p>
+    </details>
+
+    <h2 id="exam-map">八、历年题怎么问</h2>
+    <ul>
+      <li><strong>交替号与求和。</strong>2011-01-12 A卷第五题（2）5分，题面 PDF87页，评分 PDF94页。先识别公比 $-A$，再判谱半径和求逆。原参考解给出逆矩阵形式，课后第6题继续算出各元素。</li>
+      <li><strong>四种范数接矩阵幂级数。</strong>2013-01-15 A卷第四题20分，汇编 PDF107页为卷首，PDF110页有题面和评分。课后第7题保留三小问，重点是行和范数等于阈值时，改用谱范数得到严格小于。</li>
+      <li><strong>盖尔圆盘与隔离。</strong>汇编中「2012年矩阵论试题参考答案」第五题14分，PDF103–105页。行圆盘、列圆盘及对角相似都可用于缩小区域。要判断实根的正负，还需写出共轭成对或其他保证实根的理由。</li>
+    </ul>
+
+    <h2 id="practice">九、即时练习与闭卷回忆</h2>
+    <p>取 $T=\begin{bmatrix}1/2&amp;2\\0&amp;1/2\end{bmatrix}$。两分钟内判断 $T^k$ 的极限和 $\sum_{k=1}^\infty(-1)^kT^k$ 的收敛性，并写出求和式。然后说出「只改动系数矩阵时，为什么计算 $\|B^{-1}E\|$」。</p>
+    <details>
+      <summary>核对即时练习</summary>
+      <p>$\rho(T)=1/2$，所以 $T^k\to0$，且 $\rho(-T)=1/2$，交替矩阵级数收敛。由 $k=1$ 起求和，得 $(I+T)^{-1}-I=\begin{bmatrix}-1/3&amp;-8/9\\0&amp;-1/3\end{bmatrix}$。用 $(I+T)\bigl[I+\sum_{k\ge1}(-1)^kT^k\bigr]=I$ 验算。扰动分解 $B+E=B(I+B^{-1}E)$，所以实际需要控制的是括号中的 $B^{-1}E$。</p>
+    </details>
+    <div class="callout tip">
+      <p><strong>闭卷写三行。</strong>第一行写 $A^k\to0$ 的充要条件和足以推出它的范数条件。第二行写几何级数的有限和相消式，并圈出首个遗漏项的指数。第三行写 $B+E$ 的因式分解和相对误差界，说出每个分母为什么为正。</p>
+    </div>
+
+    <h2 id="questions">十、课后问答</h2>
+    <p>先做第1–2题和第6–7题原卷题。第3题练截断误差，第4–5题练扰动，第8题练盖尔圆盘，按需要选做。</p>
+    <p><strong>教材习题。</strong>补做第6章第17题练矩阵极限。想加练边界或扰动，可做第18、20或21题。习题定位为印刷199–200页 / PDF206–207页。</p>
+    <section id="question-q01" data-question-id="lesson17-q01">
+      <h3>1. 序列有极限和幂趋零</h3>
+      <p>分别求 $A^{(k)}=\operatorname{diag}(1,(-1)^k/k)$ 与 $B^k$ 的极限，其中 $B=\operatorname{diag}(1,-1/2)$。哪一个极限是零矩阵？</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先看第一对角元，再看第二对角元。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>对一般序列逐位置取极限。对对角矩阵的幂，只需对两个对角元分别乘方。</p>
+          <p class="details-label">完整解答</p>
+          <p>$(-1)^k/k\to0$，故 $A^{(k)}\to\operatorname{diag}(1,0)$。$B^k=\operatorname{diag}(1,(-1/2)^k)$ 也趋于 $\operatorname{diag}(1,0)$。两者都收敛到同一个非零矩阵。对第二个例子，$\rho(B)=1$，与 $B^k$ 不趋于零完全一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson17-q02">
+      <h3>2. 用课堂的常行和技巧做参数题</h3>
+      <p>设 $M=\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}$，$t\in\mathbb R$。用全 $1$ 向量与最大行和范数求 $\rho(M)$，再求 $\sum_{k=0}^{\infty}(tM)^k$ 收敛的参数范围。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两个行和都是 $3$。一个特征值给出下界，范数给出上界。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>让 $\mathbf1$ 作输入，再用 $\rho(M)\le\|M\|_\infty$ 压住其他特征值的模。</p>
+          <p class="details-label">完整解答</p>
+          <p>$M\mathbf1=3\mathbf1$，所以 $3$ 是特征值，$\rho(M)\ge3$。另一方面 $\|M\|_\infty=3$，又 $\rho(M)\le3$，所以 $\rho(M)=3$。特征值随矩阵乘标量变为原来的 $t$ 倍，因此 $\rho(tM)=3|t|$。几何级数收敛当且仅当 $3|t|&lt;1$，即 $-1/3&lt;t&lt;1/3$。两个端点在 $\mathbf1$ 方向上的通项模保持为常数，均发散。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson17-q03">
+      <h3>3. 截断误差从哪一项开始</h3>
+      <p>取 $D=\operatorname{diag}(1/3,-1/4)$，$S_m=\sum_{k=0}^m D^k$。求级数和，并用教材的无穷范数尾项上界，找出能保证误差严格小于 $1/50$ 的最小非负 $m$。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>前 $m+1$ 项含 $I$，首个舍去的是 $D^{m+1}$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用谱半径判收敛，再求 $(I-D)^{-1}$。用 $\|D\|_\infty$ 求尾项上界，比较相邻整数 $m$。</p>
+          <p class="details-label">完整解答</p>
+          <p>谱半径与最大行和均为 $q=1/3&lt;1$，故和为 $(I-D)^{-1}=\operatorname{diag}(3/2,4/5)$。误差上界是 $(1/3)^{m+1}/(1-1/3)=1/(2\cdot3^m)$。$m=2$ 时为 $1/18&gt;1/50$，$m=3$ 时为 $1/54&lt;1/50$，所以按该界最少加到 $D^3$。实际尾项最大模也是 $1/54$，因为第一项取到上界而第二项的模为 $1/320$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson17-q04">
+      <h3>4. 教材习题20：先量作用后的扰动</h3>
+      <p>设 $B=\begin{bmatrix}2&amp;1\\1&amp;3\end{bmatrix}$、$E=\begin{bmatrix}0&amp;0.5\\0.2&amp;0\end{bmatrix}$。使用 $\|B^{-1}E\|_\infty$ 给出 $\|(B+E)^{-1}-B^{-1}\|_\infty/\|B^{-1}\|_\infty$ 的上界。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先乘 $B^{-1}E$，再量最大绝对行和。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用 $2$ 阶逆公式算 $B^{-1}$，算出 $q$ 后验证 $q&lt;1$，再代入相对扰动界。</p>
+          <p class="details-label">完整解答</p>
+          <p>$B^{-1}=\tfrac15\begin{bmatrix}3&amp;-1\\-1&amp;2\end{bmatrix}$，乘得 $B^{-1}E=\begin{bmatrix}-0.04&amp;0.3\\0.08&amp;-0.1\end{bmatrix}$。两行绝对值之和为 $0.34,0.18$，因此 $q=17/50&lt;1$，扰动后矩阵可逆且所求相对误差至多 $q/(1-q)=17/33$。验算，若只用分开估计，$\|B^{-1}\|_\infty\|E\|_\infty=(4/5)(1/2)=2/5$，对应上界 $2/3$，比直接算 $q$ 宽。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson17-q05">
+      <h3>5. 系数与右端同时变动</h3>
+      <p>设 $B=\operatorname{diag}(2,1)$、$b=(2,1)^{\mathsf T}$。取 $E=\operatorname{diag}(0,1/4)$、$\delta b=(0,1/2)^{\mathsf T}$。用无穷范数计算条件数与解的相对误差上界，再直接求解比较。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两个相对输入误差的分母分别是 $\|B\|_\infty$、$\|b\|_\infty$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先查分母 $1-\kappa(B)d$ 是否为正，再分别解两个对角方程组。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\|B\|_\infty=2$、$\|B^{-1}\|_\infty=1$，故 $\kappa_\infty(B)=2$。$d=(1/4)/2=1/8$，$h=(1/2)/2=1/4$，$\kappa d=1/4&lt;1$。误差上界为 $\frac{2}{1-1/4}(1/8+1/4)=1$。原解 $x=(1,1)^{\mathsf T}$，扰动后两式为 $2x'_1=2$、$(5/4)x'_2=3/2$，所以 $x'=(1,6/5)^{\mathsf T}$。回代且取差，实际相对误差为 $(1/5)/1=1/5$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson17-q06">
+      <h3>6. 真题：有交替号时怎样求和</h3>
+      <p>【2011-01-12 A卷第五题（2），5分】设 $A=\begin{bmatrix}-0.2&amp;0.3\\0.6&amp;0.5\end{bmatrix}$，判定 $\sum_{k=0}^\infty(-1)^k A^k$ 是否收敛。若收敛，求其和。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>公比是 $-A$。两个绝对列和都小于 $1$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用列和范数快速判断，再按公比 $-A$ 求逆并回乘。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\|-A\|_1=\max(0.2+0.6,0.3+0.5)=0.8&lt;1$，故 $\rho(-A)&lt;1$，级数收敛。也可按原评分用特征值 $0.7,-0.4$ 判定。和为 $(I+A)^{-1}$，其中 $I+A=\begin{bmatrix}0.8&amp;0.3\\0.6&amp;1.5\end{bmatrix}$，行列式为 $1.02$。所以 $S=\tfrac1{51}\begin{bmatrix}75&amp;-15\\-30&amp;40\end{bmatrix}$。把 $I+A$ 写成 $\tfrac1{10}\begin{bmatrix}8&amp;3\\6&amp;15\end{bmatrix}$ 回乘，未缩放的矩阵积是 $510I$，验证 $S$ 正确。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson17-q07">
+      <h3>7. 真题：从四种范数走到矩阵级数</h3>
+      <p>【2013-01-15 A卷第四题，20分】已知标量幂级数 $\sum_{k=0}^\infty 3^{-k}x^k$ 的收敛半径为 $3$，且 $A=\begin{bmatrix}1&amp;1&amp;0\\1&amp;1&amp;0\\1&amp;-2&amp;0\end{bmatrix}$。（1）求 $A$ 的 $1,\infty,2,F$ 范数。（2）证明 $\sum_{k=0}^\infty 3^{-k}A^k$ 收敛。（3）求级数和。三问分别为 $10,5,5$ 分。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>行和上界刚好等于 $3$。看 $A^{\mathsf T}A$ 能否给出更紧的上界。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先做四种范数，选小于 $3$ 的相容范数判收敛。求和改写成公比 $A/3$，回乘检查。</p>
+          <p class="details-label">完整解答</p>
+          <p>列绝对和为 $3,4,0$，行绝对和为 $2,2,3$，故 $\|A\|_1=4$、$\|A\|_\infty=3$。前两列内积是 $1+1-2=0$，故 $A^{\mathsf T}A=\operatorname{diag}(3,6,0)$，所以 $\|A\|_2=\sqrt6$、$\|A\|_F=\sqrt{3+6}=3$。由 $\rho(A)\le\sqrt6&lt;3$，该级数绝对收敛。令 $T=3I-A=\begin{bmatrix}2&amp;-1&amp;0\\-1&amp;2&amp;0\\-1&amp;2&amp;3\end{bmatrix}$。解 $TS=3I$，上两行用左上 $2$ 阶块的逆得到 $(2,1,0)$、$(1,2,0)$。第三行用第二行推出 $3$ 倍第三行等于 $(0,-3,3)$。故 $S=(I-A/3)^{-1}=\begin{bmatrix}2&amp;1&amp;0\\1&amp;2&amp;0\\0&amp;-1&amp;1\end{bmatrix}$，回乘得 $TS=3I$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson17-q08">
+      <h3>8. 两个孤立圆盘如何定位实根</h3>
+      <p>设 $C=\begin{bmatrix}-1&amp;2\\0.2&amp;3\end{bmatrix}$。写出两个行圆盘。再用 $D=\operatorname{diag}(1/4,1)$ 对 $C$ 作 $DCD^{-1}$，给出每个特征值所在的实区间，并判断有几个负特征值。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>相似变换不改特征值。孤立圆盘只有一个特征值，若它带非零虚部，共轭根会在哪里？</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先求变换前后的圆心和半径，检查圆心距大于两半径之和，再用实矩阵的非实特征值成对出现。</p>
+          <p class="details-label">完整解答</p>
+          <p>原行圆盘为 $|z+1|\le2$、$|z-3|\le0.2$。$DCD^{-1}=\begin{bmatrix}-1&amp;0.5\\0.8&amp;3\end{bmatrix}$，新圆盘为 $|z+1|\le0.5$、$|z-3|\le0.8$。圆心距 $4&gt;0.5+0.8$，每盘恰含一个特征值。每盘都关于实轴对称，实矩阵若有非实根就要在同一盘内同时含其共轭根，违背计数。因此两根分别在 $[-1.5,-0.5]$、$[2.2,3.8]$，恰有一个负特征值。</p>
+        </div>
+      </details>
+    </section>
+    <nav class="lesson-nav" aria-label="讲义导航">
+      <a href="../lesson16-vector-matrix-norms/lesson16.html">← 第16讲 · 向量范数与矩阵范数</a>
+      <a href="../lesson18-generalized-inverse-consistency/lesson18.html">第18讲 · 广义逆与线性方程组的相容性 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson17-matrix-series-perturbation", chapterId: "chapter-06", day: 17 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

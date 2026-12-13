@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 2 单元：基、子空间、内积与正交化</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 1 章 · 第 2 单元</div>
+    <h1>基、子空间、内积与正交化</h1>
+    <p class="subtitle">把“向量如何表示”推进到“如何比较、分解和正交化”</p>
+    <ul class="goals">
+      <li>能用基唯一表示向量，并在两组基之间正确变换坐标。</li>
+      <li>能判定子空间、计算子空间的和与直和，并写出维数关系。</li>
+      <li>能说明同构映射保持线性关系与维数。</li>
+      <li>能使用内积、范数和正交关系，完成 Gram–Schmidt 正交化。</li>
+      <li>能识别直和、正交和、正交基与标准正交基的条件差异。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>教材：戴华《矩阵论》第 1 章 1.3–1.6；教材印刷第 13–40 页，约对应 PDF 第 20–47 页。第 1 章习题从教材印刷第 41 页开始，相关题目见第 41–43 页（PDF 约第 48–50 页）。</li>
+        <li>课件：《矩阵论1》幻灯片第 45–50 页（1.3 基与坐标）、第 51–73 页（1.4 线性子空间）、第 74–78 页（1.5 同构）、第 79–107 页（1.6 内积空间、Gram–Schmidt、正交补与投影）。</li>
+        <li>历年题：试卷汇编 PDF 第 55 页（2008 年，子空间与基型题）、第 63 页（2008 年答案中的子空间与标准正交基步骤）、第 107 页（2012 年，标准正交基与线性变换表示矩阵，20 分题）。</li>
+        <li>知识点整理 PNG：正文从第 3 章开始，本单元 1.3–1.6 没有对应内容；因此不作为本单元来源。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>前置回顾与直觉：</strong>第一日把矩阵、多项式和方程组解集都纳入“线性空间”语言。今天继续问三个问题：同一个向量怎样被一组基的坐标记录？若只取一部分向量，什么时候仍然得到一个空间？有了内积后，怎样把一组斜着的基改造成互相垂直、长度为 1 的基？
+    </div>
+
+    <h2>一、基与坐标：把向量变成可计算的列</h2>
+
+    <h3>1. 基的定义</h3>
+    <p>设 $V$ 是数域 $P$ 上的 $n$ 维线性空间。若向量组 $\varepsilon_1,\varepsilon_2,\ldots,\varepsilon_n$ 线性无关且张成 $V$，则称它是 $V$ 的一组基。教材把“基”同时看作两件事：它既提供表示所需的生成能力，又提供表示的唯一性。</p>
+    <p>因此任意 $\alpha\in V$ 都能唯一写成</p>
+    <div class="math-block">
+      $$
+      \alpha=x_1\varepsilon_1+x_2\varepsilon_2+\cdots+x_n\varepsilon_n
+      = (\varepsilon_1,\varepsilon_2,\ldots,\varepsilon_n)
+      \begin{bmatrix}x_1\\x_2\\\vdots\\x_n\end{bmatrix}.
+      $$
+    </div>
+    <p>列向量 $[\alpha]_{\varepsilon}=(x_1,\ldots,x_n)^{\mathsf T}$ 称为 $\alpha$ 在基 $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)$ 下的坐标。注意：$(\varepsilon_1,\ldots,\varepsilon_n)$ 是由向量组成的 $1\times n$ 分块矩阵，不是由数字组成的普通行向量。</p>
+
+    <div class="callout tip">
+      <strong>基的三步检查：</strong>先看是否生成整个空间，再看是否线性无关；在有限维空间中，若有 $n$ 个向量且其中一项成立，另一项可由维数定理推出，但考试书写仍要说明使用了什么条件。
+    </div>
+
+    <h3>2. 换基矩阵与坐标变换</h3>
+    <p>设旧基为 $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)$，新基为 $\varepsilon'=(\varepsilon'_1,\ldots,\varepsilon'_n)$。若</p>
+    <div class="math-block">
+      $$
+      (\varepsilon'_1,\ldots,\varepsilon'_n)
+      =(\varepsilon_1,\ldots,\varepsilon_n)T,
+      $$
+    </div>
+    <p>则 $T$ 的第 $j$ 列就是 $\varepsilon'_j$ 在旧基 $\varepsilon$ 下的坐标。对同一向量 $\alpha$，有</p>
+    <div class="math-block">
+      $$
+      [\alpha]_{\varepsilon}=T[\alpha]_{\varepsilon'},
+      \qquad
+      [\alpha]_{\varepsilon'}=T^{-1}[\alpha]_{\varepsilon}.
+      $$
+    </div>
+    <p>换基矩阵可逆，因为新基也是基。最容易失分的地方是把“列是新基向量在旧基下的坐标”写反，或把 $T$ 与 $T^{-1}$ 的方向混用。</p>
+
+    <h3>3. 标准例题：同一向量的两组坐标</h3>
+    <p>在 $\mathbb R^2$ 中取旧基 $\varepsilon=((1,0)^{\mathsf T},(0,1)^{\mathsf T})$，新基 $\varepsilon'=((1,1)^{\mathsf T},(1,-1)^{\mathsf T})$。则</p>
+    <div class="math-block">
+      $$
+      T=\begin{bmatrix}1&1\\1&-1\end{bmatrix},
+      \qquad
+      T^{-1}=\frac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
+      $$
+    </div>
+    <p>若 $\alpha=(3,1)^{\mathsf T}$，则 $[\alpha]_{\varepsilon}=(3,1)^{\mathsf T}$，从而</p>
+    <div class="math-block">
+      $$
+      [\alpha]_{\varepsilon'}=T^{-1}[\alpha]_{\varepsilon}
+      =\frac12\begin{bmatrix}1&1\\1&-1\end{bmatrix}
+      \begin{bmatrix}3\\1\end{bmatrix}
+      =\begin{bmatrix}2\\1\end{bmatrix}.
+      $$
+    </div>
+    <p>回代得到 $\alpha=2(1,1)^{\mathsf T}+1(1,-1)^{\mathsf T}$，所以坐标变换方向和结果都得到检查。</p>
+
+    <figure class="figure">
+      <img src="assets/basis-coordinate.svg" alt="基向量将向量 alpha 分解为 x1 epsilon1 加 x2 epsilon2">
+      <figcaption class="caption">图 1 · 基把几何向量转换为唯一坐标列。对应教材第 1.3 节（印刷第 13–17 页，约 PDF 第 20–24 页）。</figcaption>
+    </figure>
+
+    <h2>二、线性子空间：在大空间中保持线性运算</h2>
+
+    <h3>1. 定义与判别</h3>
+    <p>设 $W$ 是数域 $P$ 上线性空间 $V$ 的非空子集。若对任意 $\alpha,\beta\in W$ 和 $k\in P$ 都有 $\alpha+\beta\in W$、$k\alpha\in W$，则称 $W$ 是 $V$ 的线性子空间。零空间和 $V$ 本身都是平凡子空间。</p>
+    <p>实战中可以使用等价的“一步判别”：$W\neq\varnothing$ 且对任意 $\alpha,\beta\in W$、$r,s\in P$，有 $r\alpha+s\beta\in W$，即可推出子空间。写证明时不要只说“显然封闭”，要把任意性和运算结果写出来。</p>
+
+    <h3>2. 交、和与维数公式</h3>
+    <p>两个子空间的交集仍是子空间。它们的和定义为</p>
+    <div class="math-block">
+      $$
+      V_1+V_2=\{\alpha_1+\alpha_2\mid \alpha_1\in V_1,\ \alpha_2\in V_2\}.
+      $$
+    </div>
+    <p>教材定理给出维数公式</p>
+    <div class="math-block">
+      $$
+      \dim(V_1+V_2)=\dim V_1+\dim V_2-\dim(V_1\cap V_2).
+      $$
+    </div>
+    <p>计算交集时先联立两组向量的表示；计算和时可以拼接生成向量组，再通过秩或消元去掉冗余。</p>
+
+    <h3>3. 完整计算例：求交、求和与维数</h3>
+    <p>在 $\mathbb R^3$ 中设 $V_1=\operatorname{span}\{(1,0,1)^{\mathsf T},(0,1,1)^{\mathsf T}\}$，$V_2=\operatorname{span}\{(1,1,2)^{\mathsf T},(1,-1,0)^{\mathsf T}\}$。先求交集：令</p>
+    <div class="math-block">
+      $$a(1,0,1)^{\mathsf T}+b(0,1,1)^{\mathsf T}=c(1,1,2)^{\mathsf T}+d(1,-1,0)^{\mathsf T}.$$ 
+    </div>
+    <p>比较三个分量得到 $a=c+d$、$b=c-d$、$a+b=2c$。代入前两式后第三式恒成立，因此可取参数 $c,d$，交集中的向量写成</p>
+    <div class="math-block">
+      $$c(1,1,2)^{\mathsf T}+d(1,-1,0)^{\mathsf T}\in V_1\cap V_2.$$ 
+    </div>
+    <p>但这里两组向量在 $\mathbb R^3$ 中实际给出同一个二维平面，继续检查可得 $V_1=V_2$，所以 $V_1\cap V_2=V_1$，维数为 $2$。因此</p>
+    <div class="math-block">
+      $$\dim(V_1+V_2)=2+2-2=2,qquad V_1+V_2=V_1.$$ 
+    </div>
+    <p>这个例子提醒：拼接生成向量组后必须消元，不能把两个生成组的向量个数直接相加当成和空间维数。</p>
+
+    <h3>3. 直和：唯一分解是关键</h3>
+    <p>若 $V_1+V_2$ 中每个向量都能唯一表示为 $\alpha_1+\alpha_2$（$\alpha_i\in V_i$），则称 $V_1+V_2$ 是直和，记为 $V_1\oplus V_2$。教材定理 1.4.8 说明，下列条件等价：</p>
+    <ol>
+      <li>$V_1+V_2$ 是直和；</li>
+      <li>零向量在 $V_1+V_2$ 中的表示唯一；</li>
+      <li>$V_1\cap V_2=\{0\}$；</li>
+      <li>$\dim(V_1+V_2)=\dim V_1+\dim V_2$。</li>
+    </ol>
+    <div class="proof-box">
+      <strong>证明骨架（$(2)\Rightarrow(3)\Rightarrow(4)\Rightarrow(1)$）：</strong>
+      <p>若 $\alpha\in V_1\cap V_2$，则 $0=\alpha+(-\alpha)$ 是零向量的两种分解，唯一性迫使 $\alpha=0$。再代入维数公式得到 (4)。反过来若 $\alpha_1+\alpha_2=\beta_1+\beta_2$，则 $\alpha_1-\beta_1=-(\alpha_2-\beta_2)$ 属于交集；交集只有零向量，故两个分量分别相等，分解唯一。</p>
+    </div>
+
+    <figure class="figure">
+      <img src="assets/direct-sum.svg" alt="向量 x 唯一分解为子空间 V1 中的 u 与 V2 中的 v">
+      <figcaption class="caption">图 2 · 直和的核心是分解唯一，而不是仅仅能够写成两个子空间向量之和。</figcaption>
+    </figure>
+
+    <div class="callout warn">
+      <strong>反例：</strong>“和”不等于“直和”。在 $\mathbb R^2$ 中令 $V_1=V_2=\operatorname{span}\{(1,0)^{\mathsf T}\}$，则 $V_1+V_2=V_1$，但同一个向量有无穷多个分解 $v=v+0=0+v$；因为交集不是 $\{0\}$，所以不是直和。
+    </div>
+
+    <h2>三、线性同构：保留线性结构的双射</h2>
+
+    <p>设 $V,V'$ 是同一数域 $P$ 上的线性空间。若映射 $\sigma:V\to V'$ 满足</p>
+    <div class="math-block">
+      $$
+      \sigma(\alpha+\beta)=\sigma(\alpha)+\sigma(\beta),
+      \qquad
+      \sigma(k\alpha)=k\sigma(\alpha),
+      $$
+    </div>
+    <p>并且是双射，则称 $\sigma$ 为同构映射，记作 $V\cong V'$。它把线性组合原样搬运：</p>
+    <div class="math-block">
+      $$
+      \sigma\left(\sum_{i=1}^m k_i\alpha_i\right)=\sum_{i=1}^m k_i\sigma(\alpha_i).
+      $$
+    </div>
+    <p>因此同构保持线性相关性、基和维数。若 $\varepsilon_1,\ldots,\varepsilon_n$ 是 $V$ 的一组基，则 $\sigma(\varepsilon_1),\ldots,\sigma(\varepsilon_n)$ 是 $V'$ 的一组基，从而 $\dim V=\dim V'$。</p>
+    <div class="callout tip">
+      <strong>辨析：</strong>线性映射只要求保持加法和数乘；同构还必须是双射。缺少单射或满射时，不能直接推出“基映成基”或“维数相同”。
+    </div>
+
+    <h2>四、内积、范数与正交关系</h2>
+
+    <h3>1. 内积的四条条件</h3>
+    <p>教材在数域 $P$ 上定义内积 $(\alpha,\beta)$，满足共轭对称性、第一变量加法性、第一变量齐次性以及正定性：</p>
+    <div class="math-block">
+      $$
+      (\alpha,\beta)=\overline{(\beta,\alpha)},\quad
+      (\alpha+\beta,\gamma)=(\alpha,\gamma)+(\beta,\gamma),
+      $$
+      $$
+      (k\alpha,\beta)=k(\alpha,\beta),\quad
+      (\alpha,\alpha)\ge 0,
+      \quad (\alpha,\alpha)=0\Longleftrightarrow\alpha=0.
+      $$
+    </div>
+    <p>复数空间中第二变量是共轭线性的，例如 $(\alpha,k\beta)=\overline{k}(\alpha,\beta)$；实数空间中共轭不起作用。典型内积包括 $\mathbb R^n$ 的 $\beta^{\mathsf T}\alpha$、$\mathbb C^n$ 的 $\beta^{\mathsf H}\alpha$、矩阵空间的 $\operatorname{tr}(B^{\mathsf H}A)$ 以及函数空间的积分内积。</p>
+
+    <h3>2. 范数、正交与标准正交基</h3>
+    <p>向量长度定义为 $\|\alpha\|=\sqrt{(\alpha,\alpha)}$。若 $(\alpha,\beta)=0$，称 $\alpha$ 与 $\beta$ 正交；若一组非零向量两两正交，则它们线性无关。长度为 1 的正交向量组称为标准正交向量组；若它还是一组基，就称为标准正交基。</p>
+    <p>内积诱导距离 $d(\alpha,\beta)=\|\alpha-\beta\|$。Cauchy–Schwarz 不等式与三角不等式是计算检查的重要工具：</p>
+    <div class="math-block">
+      $$
+      |(\alpha,\beta)|\le \|\alpha\|\,\|\beta\|,
+      \qquad
+      \|\alpha+\beta\|\le \|\alpha\|+\|\beta\|.
+      $$
+    </div>
+
+    <h3>3. Gram–Schmidt 正交化模板</h3>
+    <p>给定线性无关向量组 $\alpha_1,\ldots,\alpha_m$，先逐步减去前面已得到的正交方向上的投影：</p>
+    <div class="math-block">
+      $$
+      \beta_1=\alpha_1,\qquad \varepsilon_1=\frac{\beta_1}{\|\beta_1\|},
+      $$
+      $$
+      \beta_k=\alpha_k-\sum_{j=1}^{k-1}(\alpha_k,\varepsilon_j)\varepsilon_j,
+      \qquad
+      \varepsilon_k=\frac{\beta_k}{\|\beta_k\|},\quad k\ge2.
+      $$
+    </div>
+    <p>教材定理保证 $\varepsilon_1,\ldots,\varepsilon_m$ 是同一子空间中的标准正交向量组，并且逐步保持张成空间：$\operatorname{span}\{\alpha_1,\ldots,\alpha_k\}=\operatorname{span}\{\varepsilon_1,\ldots,\varepsilon_k\}$。</p>
+
+    <h3>4. 标准例题：在 $\mathbb R^3$ 中正交化</h3>
+    <p>对 $\alpha_1=(1,1,0)^{\mathsf T}$、$\alpha_2=(1,0,1)^{\mathsf T}$ 做 Gram–Schmidt：</p>
+    <div class="math-block">
+      $$
+      \beta_1=\alpha_1,\quad \|\beta_1\|=\sqrt2,\quad
+      \varepsilon_1=\frac1{\sqrt2}(1,1,0)^{\mathsf T};
+      $$
+      $$
+      (\alpha_2,\varepsilon_1)=\frac1{\sqrt2},\qquad
+      \beta_2=\alpha_2-\frac1{\sqrt2}\varepsilon_1
+      =\frac12(1,-1,2)^{\mathsf T},
+      $$
+      $$
+      \|\beta_2\|=\frac{\sqrt6}{2},qquad
+      \varepsilon_2=\frac1{\sqrt6}(1,-1,2)^{\mathsf T}.
+      $$
+    </div>
+    <p>最后直接取 $\varepsilon_3=\frac1{\sqrt3}(1,-1,-1)^{\mathsf T}$，可验证它与前两者正交且长度为 1，于是得到 $\mathbb R^3$ 的一组标准正交基。计算后至少检查 $(\varepsilon_i,\varepsilon_j)=\delta_{ij}$。</p>
+
+    <figure class="figure">
+      <img src="assets/gram-schmidt.svg" alt="Gram-Schmidt 从 alpha2 减去在 epsilon1 上的投影得到 beta2">
+      <figcaption class="caption">图 3 · Gram–Schmidt 的计算顺序：减去已得到方向上的投影，再归一化。</figcaption>
+    </figure>
+
+    <h3>5. 正交补与投影的入口</h3>
+    <p>对内积空间中的子空间 $V_1$，定义正交补</p>
+    <div class="math-block">
+      $$
+      V_1^{\perp}=\{\alpha\in V\mid(\alpha,\beta)=0,\ \forall\beta\in V_1\}.
+      $$
+    </div>
+    <p>有限维内积空间中，任意子空间都有唯一的正交补，使 $V=V_1\oplus V_1^{\perp}$。这为后续最小二乘和正交投影提供入口；本单元只要求会识别定义和直和关系。</p>
+
+    <h3>6. 完整计算例：正交投影</h3>
+    <p>设 $u=(1,1,0)^{\mathsf T}$，$x=(2,0,1)^{\mathsf T}$，求 $x$ 在 $W=\operatorname{span}\{u\}$ 上的正交投影。先归一化 $u$：</p>
+    <div class="math-block">
+      $$e=\frac{u}{\|u\|}=\frac1{\sqrt2}(1,1,0)^{\mathsf T},\qquad \operatorname{proj}_W x=(x,e)e.$$ 
+    </div>
+    <p>因为 $(x,e)=\frac{2}{\sqrt2}=\sqrt2$，所以</p>
+    <div class="math-block">
+      $$\operatorname{proj}_W x=\sqrt2\,e=(1,1,0)^{\mathsf T},\qquad r=x-\operatorname{proj}_W x=(1,-1,1)^{\mathsf T}.$$ 
+    </div>
+    <p>检查 $(r,u)=1-1+0=0$，故残差 $r\in W^{\perp}$。这就是 $x$ 关于 $W\oplus W^{\perp}$ 的唯一分解；若 $u$ 未先归一化，也可使用 $\operatorname{proj}_W x=\frac{(x,u)}{(u,u)}u$。</p>
+
+    <h2>五、历年试卷映射与失分点</h2>
+    <table>
+      <tr><th>材料位置</th><th>同型能力</th><th>考试写法</th></tr>
+      <tr><td>汇编 PDF 第 55 页，2008 年试卷</td><td>子空间判定、基与维数</td><td>先写非空/零向量，再逐项验证线性封闭，最后给出一组基或维数。</td></tr>
+      <tr><td>汇编 PDF 第 63 页，2008 年答案</td><td>标准正交基构造</td><td>保留投影系数、残差向量、归一化和正交性检查，不能只写最终结果。</td></tr>
+      <tr><td>汇编 PDF 第 107 页，2012 年试卷</td><td>标准正交基、线性变换表示矩阵</td><td>矩阵的列按“基向量的像在目标基下的坐标”排列，并明确坐标方向。</td></tr>
+    </table>
+    <div class="callout warn">
+      <strong>四个高频坑：</strong>把基向量排成行而不说明约定；把 $T$ 与 $T^{-1}$ 的方向写反；把 $V_1+V_2$ 直接写成 $V_1\oplus V_2$；Gram–Schmidt 中忘记每一步都要减去前面所有投影，或归一化时漏掉范数。
+    </div>
+
+    <h2>六、本单元必须带走的结论</h2>
+    <div class="callout tip">
+      <strong>本日必须掌握：</strong>基与坐标唯一性、换基矩阵的列方向、子空间交与和的维数公式、直和的唯一分解判别、内积四条件、Gram–Schmidt 的“减投影—归一化”步骤，以及正交投影的残差正交检查。
+    </div>
+    <div class="callout">
+      <strong>延伸理解：</strong>有限维内积空间的正交补分解是最小二乘、QR 分解和后续谱理论的入口；本日先掌握定义、分解结构和计算模板，证明细节可在教材第 1.6 节复习时补齐。
+    </div>
+    <div class="callout tip">
+      <ol>
+        <li>基 = 生成整个空间 + 线性无关；坐标表示因此唯一。</li>
+        <li>若 $\varepsilon'=\varepsilon T$，则 $[\alpha]_{\varepsilon}=T[\alpha]_{\varepsilon'}$。</li>
+        <li>子空间对线性组合封闭；交是子空间，和的维数要减去交的维数。</li>
+        <li>$V_1+V_2$ 为直和当且仅当 $V_1\cap V_2=\{0\}$，等价于分解唯一。</li>
+        <li>同构保持线性关系、基和维数；线性映射本身未必保持这些结论。</li>
+        <li>Gram–Schmidt 的核心是“减投影、再归一化”，并保持逐步张成空间不变。</li>
+      </ol>
+    </div>
+
+    <h2>七、课后问答</h2>
+    <p>先独立回答，再展开提示或答案。建议先完成第 1–4 题，再做第 5–6 题的综合练习。</p>
+
+    <details id="question-q01" data-question-id="lesson02-q01">
+      <summary>1. 概念：为什么一组基中的每个向量都有唯一坐标？</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="4" placeholder="说明生成性和线性无关分别负责什么"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>先说明“存在表示”，再说明“两个表示相减后为什么只能得到零系数”。</p>
+        <p class="details-label">完整答案</p>
+        <p>基生成整个空间，所以每个向量至少有一个线性组合表示；基线性无关，若同一向量有两种表示，把两式相减可得基向量的线性组合等于零，所有系数必须为零，因此表示唯一。</p>
+      </div>
+    </details>
+
+    <details id="question-q02" data-question-id="lesson02-q02">
+      <summary>2. 计算：在 $\mathbb R^2$ 中取 $\varepsilon'=((1,1)^{\mathsf T},(1,-1)^{\mathsf T})$。求 $\alpha=(3,1)^{\mathsf T}$ 在 $\varepsilon'$ 下的坐标，并写出换基矩阵。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="先明确矩阵的列是什么，再计算逆矩阵"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>以标准基为旧基，令 $T$ 的两列分别是新基向量在旧基下的坐标。</p>
+        <p class="details-label">完整答案</p>
+        $$T=\begin{bmatrix}1&1\\1&-1\end{bmatrix},\quad T^{-1}=\frac12\begin{bmatrix}1&1\\1&-1\end{bmatrix},\quad [\alpha]_{\varepsilon'}=T^{-1}\begin{bmatrix}3\\1\end{bmatrix}=\begin{bmatrix}2\\1\end{bmatrix}.$$ 
+        <p>检查：$2(1,1)^{\mathsf T}+(1,-1)^{\mathsf T}=(3,1)^{\mathsf T}$。</p>
+      </div>
+    </details>
+
+    <details id="question-q03" data-question-id="lesson02-q03">
+      <summary>3. 证明：若 $V_1,V_2$ 是子空间，则 $V_1+V_2$ 为直和当且仅当 $V_1\cap V_2=\{0\}$。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="分别证明唯一分解推出交集为零，以及交集为零推出唯一分解"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>正向：把交集中的向量写成零向量的两种分解；反向：比较同一向量的两种分解并移项。</p>
+        <p class="details-label">完整答案</p>
+        <p>若分解唯一，取 $\alpha\in V_1\cap V_2$，则 $0=\alpha+(-\alpha)$ 是零向量的一种分解，唯一性迫使 $\alpha=0$，故交集为 $\{0\}$。反之若交集为 $\{0\}$，设 $\alpha_1+\alpha_2=\beta_1+\beta_2$，其中 $\alpha_i,\beta_i\in V_i$。则 $\alpha_1-\beta_1=-(\alpha_2-\beta_2)\in V_1\cap V_2=\{0\}$，所以 $\alpha_1=\beta_1$ 且 $\alpha_2=\beta_2$，分解唯一。</p>
+      </div>
+    </details>
+
+    <details id="question-q04" data-question-id="lesson02-q04">
+      <summary>4. 辨析：若 $\sigma:V\to V'$ 是线性映射，是否一定有 $\dim V=\dim V'$？给出条件或反例。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="4" placeholder="区分线性映射与同构，并说明缺少什么条件"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>线性映射可能把多个向量压到同一个像，也可能不是满射。</p>
+        <p class="details-label">完整答案</p>
+        <p>不一定。只有当 $\sigma$ 是双射，即 $V$ 与 $V'$ 同构时，有限维空间才有相同维数。例如零映射 $\sigma:\mathbb R^2\to\mathbb R$ 是线性的，但两空间维数分别为 2 和 1。</p>
+      </div>
+    </details>
+
+    <details id="question-q05" data-question-id="lesson02-q05">
+      <summary>5. 计算：对 $\alpha_1=(1,1,0)^{\mathsf T}$、$\alpha_2=(1,0,1)^{\mathsf T}$ 做 Gram–Schmidt，求一组标准正交基。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出投影系数、残差向量、范数和归一化"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>先取 $\varepsilon_1=\alpha_1/\|\alpha_1\|$，再用 $\beta_2=\alpha_2-(\alpha_2,\varepsilon_1)\varepsilon_1$。</p>
+        <p class="details-label">完整答案</p>
+        $$\varepsilon_1=\frac1{\sqrt2}(1,1,0)^{\mathsf T},\quad \beta_2=\frac12(1,-1,2)^{\mathsf T},\quad \varepsilon_2=\frac1{\sqrt6}(1,-1,2)^{\mathsf T}.$$ 
+        <p>若要扩成 $\mathbb R^3$ 的标准正交基，可取 $\varepsilon_3=\frac1{\sqrt3}(1,-1,-1)^{\mathsf T}$。直接检查三者两两内积为 0 且范数均为 1。</p>
+      </div>
+    </details>
+
+    <details id="question-q06" data-question-id="lesson02-q06">
+      <summary>6. 综合：设 $V_1=\operatorname{span}\{(1,0,0)^{\mathsf T},(0,1,0)^{\mathsf T}\}$，$V_2=\operatorname{span}\{(0,0,1)^{\mathsf T}\}$。说明 $\mathbb R^3=V_1\oplus V_2$，并写出任意 $x$ 的唯一分解。</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="先求交集，再说明和覆盖整个空间"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <div class="answer">
+        <p class="details-label">提示</p>
+        <p>交集为零且两空间维数之和为 3；或者直接按坐标拆分。</p>
+        <p class="details-label">完整答案</p>
+        <p>$V_1\cap V_2=\{0\}$，且 $\dim V_1+\dim V_2=2+1=3=\dim\mathbb R^3$，所以由直和判别定理，$\mathbb R^3=V_1\oplus V_2$。任意 $x=(x_1,x_2,x_3)^{\mathsf T}$ 唯一分解为</p>
+        $$x=(x_1,x_2,0)^{\mathsf T}+(0,0,x_3)^{\mathsf T},$$
+        <p>其中第一项属于 $V_1$，第二项属于 $V_2$。</p>
+      </div>
+    </details>
+
+    <h2>八、回忆检查与课后任务</h2>
+    <div class="source-box">
+      <p>合上页面后，口头回答：基的两条条件是什么？换基矩阵的列表示什么？直和的四个等价条件能否写出至少三个？复数内积的第二变量为什么出现共轭？Gram–Schmidt 每一步减掉的是什么？</p>
+      <p>课后任务：完成教材第 1 章习题中与基、子空间、内积和正交化对应的题目（印刷第 41–43 页优先），并从试卷汇编 PDF 第 107 页尝试 2012 年标准正交基/表示矩阵同型题；记录一次“条件错误”或“坐标方向错误”的复盘。</p>
+    </div>
+  </main>
+
+  <nav class="lesson-nav">
+    <a href="../lesson01-linear-space/lesson01.html">上一单元：第 1 章 1.1–1.2</a>
+    <a href="../../学习工作台/">返回学习工作台</a>
+    <a href="../lesson03-linear-mapping-matrix/lesson03.html">下一单元：第 2 章 2.1</a>
+  </nav>
+</body>
+</html>
+

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 6 章期末复习：向量范数与矩阵范数</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 6 章 · 期末专项复习（第 25 单元）</div>
+    <h1>第 6 章期末复习：向量范数与矩阵范数</h1>
+    <p class="subtitle">把期末要点翻译成四层结构：向量范数 → 矩阵范数 → 相容 → 算子范数，外加四种范数的手算与证明套路</p>
+    <ul class="goals">
+      <li>会算向量与矩阵的 $1,2,\infty,F$ 四种范数，记住谱范数要开方。</li>
+      <li>分清矩阵范数、相容矩阵范数、算子范数，能判断一个函数属于哪一层。</li>
+      <li>会证明一个函数“是/不是”向量范数或矩阵范数（查公理，找反例）。</li>
+      <li>掌握相容性与算子范数的证明套路，会用 $\rho(A)\le\|A\|$ 压谱半径上界。</li>
+      <li>能用 2012、2013 年真题检验四范数计算与谱半径估计的完整书写。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 2 页 Ch6 四条（本讲义选题依据）：常用向量范数与矩阵范数（1、2、F、∞）的计算；注意矩阵范数、相容矩阵范数和算子范数的区别；证明判断是否为向量范数/矩阵范数/相容矩阵范数；相容矩阵范数与算子范数的相关证明（教材例题、作业题）。</li>
+        <li>教材：戴华《矩阵论》第 6 章〈范数与极限〉，印刷第 169–189 页，约对应 PDF 第 176–196 页。关键定位：定义 6.1.1 向量范数三公理（印刷 169 / PDF 176）、定理 6.1.2 Minkowski 不等式（印刷 171 / PDF 178）、定理 6.1.5–6.1.6 范数等价（印刷 174 / PDF 181）、§6.2 例 6.2.2 四种矩阵范数计算（印刷 181 / PDF 188）、定义 6.2.2 相容矩阵范数（印刷 176–177 / PDF 183–184）、定理 6.2.2–6.2.3 谱半径上界（印刷 177 / PDF 184）、定义 6.2.3 算子范数（印刷 179 / PDF 186）、定理 6.2.4–6.2.6（印刷 179–180 / PDF 186–187）、定理 6.2.7 三种算子范数计算公式与 6.2.8–6.2.9 性质（印刷 181 / PDF 188）。</li>
+        <li>课件：《矩阵论6》第 2–17 张讲向量范数，第 18–37 张讲矩阵范数，第 22–27 张讲相容性，第 28–34 张讲算子范数计算公式。</li>
+        <li>历年题：试卷汇编 2012-01-09 A 卷第 2 题第(1)问（10 分，四种矩阵范数计算，列和/谱范数/行和/Frobenius 分别给 2/4/2/2 分）、2013-01-15 A 卷第 4 题第(1)(2)问（10+5 分，$\|A\|_\infty=3$、$\|A\|_2=\sqrt6$，推谱半径严格小于 3）。前置讲义第 16 讲已逐字核对这些来源与评分标准，本讲按考点重组。</li>
+        <li>前置讲义：第 1 讲（内积、标准正交基）、第 16 讲（向量与矩阵范数完整精讲）；本讲义是期末压缩版，不替代第 16 讲的逐字证明。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这一章的核心是一个“四层楼”：</strong>第一层向量范数只有三条公理；第二层矩阵范数把公理套在矩阵上，仍只是尺子；第三层相容矩阵范数再加乘法不等式 $\|AB\|\le\|A\|\|B\|$；第四层算子范数由向量范数“导出”，天然相容且 $\|I\|=1$。四层是严格包含关系：算子 ⊂ 相容 ⊂ 矩阵范数，而 Frobenius 是“相容但非算子”的典型（$\|I\|_F=\sqrt n>1$）。考试问“是哪一层”，就逐层加条件去验。
+    </div>
+
+    <figure class="figure">
+      <img src="figures/norm-three-layers.svg" alt="四种范数四层关系图">
+      <figcaption class="caption">图 1 · 向量范数、矩阵范数、相容矩阵范数、算子范数四层关系。条件逐级增加，范围逐级缩小。</figcaption>
+    </figure>
+
+    <h2>一、考点地图：Ch6 四条要点具体要做什么</h2>
+
+    <p><strong>要点 1　四种范数的计算。</strong>向量：$\|x\|_1=\sum|x_i|$、$\|x\|_2=\sqrt{\sum|x_i|^2}$、$\|x\|_\infty=\max|x_i|$。矩阵：$\|A\|_1$ 最大绝对列和、$\|A\|_\infty$ 最大绝对行和、$\|A\|_2=\sqrt{\lambda_{\max}(A^{\mathsf H}A)}$（要开方）、$\|A\|_F=\sqrt{\sum|a_{ij}|^2}$。这是必考送分题，但谱范数漏开方、行列和搞反是高频失分点。</p>
+
+    <p><strong>要点 2　三类范数的区别。</strong>矩阵范数只验三条公理；相容矩阵范数要额外验 $\|AB\|\le\|A\|\|B\|$；算子范数要写成 $\max_{\|x\|=1}\|Ax\|$ 的形式。要能举反例：矩阵范数 $\infty'$（元素最大绝对值）不相容；F 相容但非算子（$\|I\|_F=\sqrt n>1$）。</p>
+
+    <p><strong>要点 3　判断范数（证明题）。</strong>“是不是向量范数/矩阵范数”——逐条验三公理，正定性常用找非零反例推翻；“是不是相容”——展开 $AB$ 元素估计，或用反例 $A,B$ 使 $\|AB\|>\|A\|\|B\|$。</p>
+
+    <p><strong>要点 4　相容与算子的证明。</strong>相容性证明用 Cauchy–Schwarz 或三角不等式放缩；算子范数公式证明要分“上界”与“取等”两步。还要会用定理 6.2.3：$\rho(A)\le$ 任一相容矩阵范数，给谱半径压上界。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>四范数计算是必拿分，务必手熟；三类范数区别与“F 不相容于算子”的判断是概念题高频；相容性/算子范数证明是教材例题与作业题原型；谱半径上界常接在第 17 讲矩阵级数前。
+    </div>
+
+    <h2>二、向量范数：定义、四种常用范数、等价性</h2>
+
+    <h3>1. 定义 6.1.1（三条公理）</h3>
+    <p>设 $V$ 是数域 $\mathbb P$ 上的线性空间，$\|\alpha\|$ 是以 $V$ 中向量为自变量的非负实值函数。若满足：</p>
+    <div class="proof-box">
+      <p><strong>(1) 正定性：</strong>当 $\alpha\ne0$ 时 $\|\alpha\|&gt;0$；当 $\alpha=0$ 时 $\|\alpha\|=0$；</p>
+      <p><strong>(2) 齐次性：</strong>对任意 $k\in\mathbb P,\alpha\in V$，$\|k\alpha\|=|k|\,\|\alpha\|$；</p>
+      <p><strong>(3) 三角不等式：</strong>对任意 $\alpha,\beta\in V$，$\|\alpha+\beta\|\le\|\alpha\|+\|\beta\|$。</p>
+    </div>
+    <p>则称 $\|\alpha\|$ 为向量 $\alpha$ 的范数，定义了范数的线性空间称为赋范线性空间。由三公理可推出反三角不等式 $|\|\alpha\|-\|\beta\||\le\|\alpha-\beta\|$。</p>
+
+    <h3>2. 四种常用向量范数（$\mathbb{C}^n$ 上）</h3>
+    <p>对 $x=(x_1,\dots,x_n)^{\mathsf T}$：</p>
+    <div class="proof-box">
+      <p><strong>1-范数：</strong>$\|x\|_1=\sum_{i=1}^n|x_i|$；</p>
+      <p><strong>2-范数（Euclid 范数）：</strong>$\|x\|_2=\Big(\sum_{i=1}^n|x_i|^2\Big)^{1/2}$；</p>
+      <p><strong>$\infty$-范数：</strong>$\|x\|_\infty=\max_{1\le i\le n}|x_i|$；</p>
+      <p><strong>p-范数：</strong>$\|x\|_p=\Big(\sum_{i=1}^n|x_i|^p\Big)^{1/p}\ (p\ge1)$，上面三种是 $p=1,2,\infty$ 的特例。</p>
+    </div>
+    <p>验证三公理时，正定性与齐次性直接；三角不等式对 $p=1,\infty$ 用逐项估计，对一般 $p$ 用 Minkowski 不等式（定理 6.1.2），其证明依赖 Hölder 不等式（式 6.1.7）。</p>
+
+    <h3>3. 范数等价（定理 6.1.5–6.1.6）</h3>
+    <p>有限维空间上任意两个向量范数等价：存在正数 $m,M$ 使 $m\|\alpha\|_a\le\|\alpha\|_b\le M\|\alpha\|_a$。特别地 $\|x\|_\infty\le\|x\|_2\le\|x\|_1\le\sqrt n\|x\|_2\le n\|x\|_\infty$。这条保证有限维下“按哪个范数收敛”与范数选择无关。</p>
+
+    <h2>三、矩阵范数：定义与相容性</h2>
+
+    <h3>1. 矩阵范数（三条公理）</h3>
+    <p>把定义 6.1.1 的三条公理套到矩阵空间 $\mathbb{C}^{m\times n}$ 上即可：$\|A\|&gt;0\ (A\ne0)$、$\|kA\|=|k|\|A\|$、$\|A+B\|\le\|A\|+\|B\|$。常用的四种矩阵范数：</p>
+    <div class="proof-box">
+      <p><strong>列和范数：</strong>$\|A\|_1=\max_{j}\sum_i|a_{ij}|$；</p>
+      <p><strong>行和范数：</strong>$\|A\|_\infty=\max_{i}\sum_j|a_{ij}|$；</p>
+      <p><strong>谱范数：</strong>$\|A\|_2=\sqrt{\lambda_{\max}(A^{\mathsf H}A)}$；</p>
+      <p><strong>Frobenius 范数：</strong>$\|A\|_F=\Big(\sum_{i,j}|a_{ij}|^2\Big)^{1/2}=\sqrt{\operatorname{tr}(A^{\mathsf H}A)}$。</p>
+    </div>
+    <p>教材例 6.2.2：$A=\begin{pmatrix}2&-1&0\\0&2&3\\1&2&0\end{pmatrix}$，列和 $3,5,3$、行和 $3,5,3$、$A^{\mathsf H}A$ 特征值 $5,15,3$，故 $\|A\|_1=5,\ \|A\|_\infty=5,\ \|A\|_2=\sqrt{15},\ \|A\|_F=\sqrt{23}$。</p>
+
+    <h3>2. 相容矩阵范数（定义 6.2.2）</h3>
+    <p>对 $A\in\mathbb{C}^{m\times n},B\in\mathbb{C}^{n\times k}$，若 $\|AB\|\le\|A\|\|B\|$，称相应范数是相容的；同阶方阵用同一种范数时称自相容。要点：</p>
+    <div class="proof-box">
+      <p><strong>F 范数相容：</strong>$\|AB\|_F^2=\operatorname{tr}(B^{\mathsf H}A^{\mathsf H}AB)\le\lambda_{\max}(A^{\mathsf H}A)\operatorname{tr}(B^{\mathsf H}B)=\|A\|_F^2\|B\|_F^2$。</p>
+      <p><strong>1 范数、∞ 范数也相容。</strong>但 $\infty'$（元素最大绝对值）不相容：取 $A=B=\begin{pmatrix}1&1\\0&1\end{pmatrix}$，$\|A\|_{\infty'}=\|B\|_{\infty'}=1$，而 $AB=\begin{pmatrix}1&2\\0&1\end{pmatrix}$ 的 $\|AB\|_{\infty'}=2&gt;1$。</p>
+      <p><strong>与向量的相容（定理 6.2.2）：</strong>若 $\|\cdot\|$ 是 $\mathbb{C}^{n\times n}$ 上的相容矩阵范数，则存在 $\mathbb{C}^n$ 上的向量范数 $\|\cdot\|_a$ 与之相容：$\|Ax\|_a\le\|A\|\|x\|_a$。</p>
+    </div>
+
+    <h3>3. 算子范数（定义 6.2.3）</h3>
+    <p>给定 $\mathbb{C}^n$ 上的向量范数 $\|\cdot\|_\nu$ 与 $\mathbb{C}^m$ 上的 $\|\cdot\|_\mu$，定义</p>
+    $$
+    \|A\|_{\mu,\nu}=\max_{\|x\|_\nu=1}\|Ax\|_\mu,
+    $$
+    <p>称为由向量范数导出的算子范数（诱导范数）。它天然满足相容性（定理 6.2.4–6.2.5），且由同一向量范数导出时 $\|I\|=1$、自相容（定理 6.2.6）。</p>
+
+    <h3>4. 三种算子范数的计算公式（定理 6.2.7）</h3>
+    <p>当输入、输出用同一种向量范数时：</p>
+    <div class="proof-box">
+      <p><strong>$\|A\|_1=\max_j\sum_i|a_{ij}|$（最大绝对列和，由 $\|\cdot\|_1$ 导出）；</strong></p>
+      <p><strong>$\|A\|_\infty=\max_i\sum_j|a_{ij}|$（最大绝对行和，由 $\|\cdot\|_\infty$ 导出）；</strong></p>
+      <p><strong>$\|A\|_2=\sqrt{\lambda_{\max}(A^{\mathsf H}A)}$（谱范数，由 $\|\cdot\|_2$ 导出）。</strong></p>
+      <p>此外 $F$ 范数另有性质：$\|UAV\|_F=\|A\|_F$（$U,V$ 酉，定理 6.2.8），$\|A\|_2^2\le\|A\|_1\|A\|_\infty$，$\|A^HA\|_2=\|A\|_2^2$（定理 6.2.9）。</p>
+    </div>
+    <div class="callout warn">
+      <strong>注意：F 范数相容但不是算子范数。</strong>它是相容矩阵范数（$\|AB\|_F\le\|A\|_F\|B\|_F$），却不能由任何单一向量范数导出——判据是 $\|I\|_F=\sqrt n&gt;1$（$n\ge2$），而算子范数必有 $\|I\|=1$。这是复习要点强调“三种范数区别”的核心例子。
+    </div>
+
+    <h2>四、证明套路：判断、相容性、算子范数公式</h2>
+
+    <h3>1. 判断是不是范数</h3>
+    <p><strong>向量/矩阵范数：</strong>逐条验三公理。正定性最容易被“非零但范数为零”推翻——找特殊非零向量（如只有一个分量为零）代入；齐次性代入 $k=0$ 与一般 $k$；三角不等式用逐项放缩或直接套已知范数。</p>
+    <p><strong>相容矩阵范数：</strong>先确认是矩阵范数，再验 $\|AB\|\le\|A\|\|B\|$。证明用展开 $(AB)_{ij}=\sum_k a_{ik}b_{kj}$ 加 Cauchy–Schwarz；推翻只需一个反例（如上 $\infty'$ 范数）。</p>
+
+    <h3>2. 算子范数公式的证明（上界 + 取等两步）</h3>
+    <div class="proof-box">
+      <p><strong>第一步（上界）：</strong>对 $\|x\|=1$ 的任意 $x$，用相容性或 Cauchy–Schwarz 证 $\|Ax\|\le M$，得 $\|A\|\le M$。</p>
+      <p><strong>第二步（取等）：</strong>构造一个特殊的单位向量 $x_0$，使 $\|Ax_0\|=M$。例如 $\infty$ 范数取最大行 $i$ 上 $x_j=\overline{a_{ij}}/|a_{ij}|$；1 范数取最大列对应单位向量；2 范数取 $A^{\mathsf H}A$ 最大特征值对应的单位特征向量。两步合起来得 $\|A\|=M$。</p>
+    </div>
+
+    <h3>3. 谱半径上界（定理 6.2.3）</h3>
+    <p>设 $\rho(A)=\max\{|\lambda|:\lambda\in\lambda(A)\}$。对任一相容矩阵范数 $\|\cdot\|$，有</p>
+    $$
+    \rho(A)\le\|A\|.
+    $$
+    <p><strong>证明：</strong>取特征对 $Ax=\lambda x,\ x\ne0$。由向量-矩阵相容性 $|\lambda|\|x\|_a=\|\lambda x\|_a=\|Ax\|_a\le\|A\|\|x\|_a$，约去 $\|x\|_a&gt;0$ 得 $|\lambda|\le\|A\|$，对所有特征值取最大。应用：2013 年真题由 $\|A\|_2=\sqrt6&lt;3=\|A\|_\infty$ 得 $\rho(A)\le\sqrt6&lt;3$。</p>
+
+    <h2>五、试卷映射：2012 与 2013 真题</h2>
+    <p><strong>2012-01-09 A 卷第 2 题第(1)问（10 分）：</strong>给一个矩阵，求 $\|A\|_1,\|A\|_2,\|A\|_\infty,\|A\|_F$。评分：列和 2 分、谱范数 4 分、行和 2 分、F 范数 2 分。谱范数分值最高，因为要算 $A^{\mathsf H}A$ 的特征值并开方。</p>
+    <p><strong>2013-01-15 A 卷第 4 题第(1)(2)问（10+5 分）：</strong>算得 $\|A\|_\infty=3$、$\|A\|_2=\sqrt6$，由此推谱半径严格小于 3。考点是定理 6.2.3：$\rho(A)\le\|A\|_2=\sqrt6&lt;3$。</p>
+    <div class="callout tip">
+      <strong>试题规律：</strong>Ch6 计算题几乎必考四范数（尤其谱范数），证明题围绕“三公理 + 相容性 + 算子范数公式”，谱半径上界常作为矩阵级数收敛（第 17 讲）的前置步骤。把“上界 + 取等”两步写全，算子范数证明就能拿满分。
+    </div>
+
+    <h2>六、即时练习与回忆检查</h2>
+
+    <details class="question" id="question-q01" data-question-id="q01">
+      <summary>1. 写出向量范数三条公理，并给出 $\mathbb{C}^n$ 上四种常用范数。</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="正定/齐次/三角 + 1,2,∞,p"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>三公理：正定性（$\alpha\ne0\Rightarrow\|\alpha\|&gt;0$，$\alpha=0\Rightarrow\|\alpha\|=0$）、齐次性 $\|k\alpha\|=|k|\|\alpha\|$、三角不等式 $\|\alpha+\beta\|\le\|\alpha\|+\|\beta\|$。四种：$\|x\|_1=\sum|x_i|$，$\|x\|_2=\sqrt{\sum|x_i|^2}$，$\|x\|_\infty=\max|x_i|$，$\|x\|_p=(\sum|x_i|^p)^{1/p}$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q02" data-question-id="q02">
+      <summary>2. 手算教材例 6.2.2 中 $A=\begin{pmatrix}2&-1&0\\0&2&3\\1&2&0\end{pmatrix}$ 的四种矩阵范数。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="列和/行和/谱范数/F范数"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>列和 $3,5,3\Rightarrow\|A\|_1=5$；行和 $3,5,3\Rightarrow\|A\|_\infty=5$；$A^{\mathsf H}A$ 特征值 $5,15,3\Rightarrow\|A\|_2=\sqrt{15}$；$\|A\|_F=\sqrt{4+1+4+9+1+4}=\sqrt{23}$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q03" data-question-id="q03">
+      <summary>3. 区分矩阵范数、相容矩阵范数、算子范数，各需要什么条件？</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="三条公理 / 加乘法 / 加导出"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>矩阵范数：正定、齐次、三角三条公理。相容矩阵范数：再加 $\|AB\|\le\|A\|\|B\|$。算子范数：由向量范数经 $\|A\|=\max_{\|x\|=1}\|Ax\|$ 导出，必相容且 $\|I\|=1$。包含关系：算子 ⊂ 相容 ⊂ 矩阵范数。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q04" data-question-id="q04">
+      <summary>4. 证明 Frobenius 范数是相容矩阵范数，但它不是算子范数。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="相容性放缩 + ||I||_F=√n"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>相容：$\|AB\|_F^2=\operatorname{tr}(B^{\mathsf H}A^{\mathsf H}AB)\le\lambda_{\max}(A^{\mathsf H}A)\operatorname{tr}(B^{\mathsf H}B)=\|A\|_F^2\|B\|_F^2$，故 $\|AB\|_F\le\|A\|_F\|B\|_F$。非算子：算子范数必满足 $\|I\|=1$，而 $\|I_n\|_F=\sqrt n&gt;1$（$n\ge2$），故 F 范数不能由单一向量范数导出。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q05" data-question-id="q05">
+      <summary>5. 证明 $\|A\|_\infty=\max_i\sum_j|a_{ij}|$（算子范数由 $\|\cdot\|_\infty$ 导出）。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="上界 + 取等两步"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>上界：对 $\|x\|_\infty=1$，$| (Ax)_i |\le\sum_j|a_{ij}|\le\max_i\sum_j|a_{ij}|=:M$，故 $\|Ax\|_\infty\le M$，取最大得 $\|A\|_\infty\le M$。取等：设最大行是 $i_0$，取 $x_j=\overline{a_{i_0j}}/|a_{i_0j}|$（为零处取 0），则 $\|x\|_\infty=1$ 且 $|(Ax)_{i_0}|=\sum_j|a_{i_0j}|=M$，故 $\|A\|_\infty\ge M$。合并得等号。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q06" data-question-id="q06">
+      <summary>6. 判断 $\infty'$ 范数（元素最大绝对值 $\|A\|_{\infty'}=\max_{i,j}|a_{ij}|$）是否相容，给出理由。</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="4" placeholder="反例"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>不相容。取 $A=B=\begin{pmatrix}1&1\\0&1\end{pmatrix}$，则 $\|A\|_{\infty'}=\|B\|_{\infty'}=1$，但 $AB=\begin{pmatrix}1&2\\0&1\end{pmatrix}$，$\|AB\|_{\infty'}=2&gt;1\cdot1$，违反 $\|AB\|\le\|A\|\|B\|$。它是矩阵范数但不是相容矩阵范数。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q07" data-question-id="q07">
+      <summary>7. 证明 $\rho(A)\le\|A\|$（$\|\cdot\|$ 为任一相容矩阵范数），并用它说明 2013 真题中 $\rho(A)&lt;3$。</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="特征对 + 相容性约去向量"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>取特征对 $Ax=\lambda x,\ x\ne0$，由定理 6.2.2 存在相容向量范数 $\|\cdot\|_a$：$|\lambda|\|x\|_a=\|Ax\|_a\le\|A\|\|x\|_a$，约去 $\|x\|_a&gt;0$ 得 $|\lambda|\le\|A\|$，对所有特征值取最大即得 $\rho(A)\le\|A\|$。2013 题 $\|A\|_2=\sqrt6&lt;3$，故 $\rho(A)\le\sqrt6&lt;3$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q08" data-question-id="q08">
+      <summary>8. 综合：证明 $\|A\|_2^2\le\|A\|_1\|A\|_\infty$，并说明为什么谱范数计算最容易失分。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="谱半径上界 + 谱范数开方"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>由定理 6.2.9，$\|A\|_2^2=\rho(A^{\mathsf H}A)$。由谱半径上界，$\rho(A^{\mathsf H}A)\le\|A^{\mathsf H}A\|_1$，而 $\|A^{\mathsf H}A\|_1\le\|A^{\mathsf H}\|_1\|A\|_1=\|A\|_\infty\|A\|_1$（因 $\|A^{\mathsf H}\|_1=\|A\|_\infty$）。故 $\|A\|_2^2\le\|A\|_1\|A\|_\infty$。谱范数失分点：忘开平方、$A^{\mathsf H}A$ 列顺序排错、特征值算错——它是四范数中唯一要算特征值再开方的。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：四层范数各加什么条件？四种矩阵范数怎么算？为什么说 F 相容但非算子？算子范数公式证明的两步是什么？谱半径上界怎么用？课后独立重算教材例 6.2.2 的四个范数，再做 2012 A 卷第 2 题第(1)问（四范数）与 2013 A 卷第 4 题（谱半径上界），对照评分点书写。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson24-positive-semidefinite/lesson24.html">← 第24讲 · 正定与半正定矩阵</a>
+    <a href="../lesson26-generalized-inverse-consistency/lesson26.html">第26讲 · 广义逆与方程组 →</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson25-norms-review", chapterId: "chapter-06" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

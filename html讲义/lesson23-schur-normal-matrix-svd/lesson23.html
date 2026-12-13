@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 4 章期末复习：四种分解、Schur 定理与正规矩阵</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 4 章 · 期末专项复习（第 23 单元）</div>
+    <h1>第 4 章期末复习：四种分解、Schur 定理与正规矩阵</h1>
+    <p class="subtitle">把期末要点翻译成两条主线：四种矩阵分解各拆成什么因子；Schur 定理如何一路推出正规矩阵的酉相似对角化</p>
+    <ul class="goals">
+      <li>说清四种矩阵分解（满秩、三角、QR、奇异值）各把 $A$ 拆成什么，成立条件是什么。</li>
+      <li>掌握 Schur 定理的陈述与证明骨架，知道上三角阵的对角元就是特征值。</li>
+      <li>记住正规矩阵的定义 $A^{\mathsf H}A=AA^{\mathsf H}$ 及其包含的四类特殊矩阵。</li>
+      <li>会用定理 4.5.2 证明“正规 ⟺ 酉相似于对角阵”，并回答“何时对角元为实数、何时非负”。</li>
+      <li>能用 2009 年 A 卷两道真题（满秩分解、Hermite 谱分解）检验完整书写。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 1 页 Ch4 四条（本讲义选题依据）：四种矩阵分解；Schur 定理、正规矩阵包含哪些特殊矩阵；正规矩阵一定酉（正交）相似于对角阵；什么时候相似于实对角阵、什么时候对角元非负。</li>
+        <li>教材：戴华《矩阵论》第 4 章〈矩阵的因子分解〉，印刷第 118–145 页，约对应 PDF 第 125–152 页。关键定位：§4.2 满秩分解与例 4.2.1（印刷 121–122 / PDF 128–129）、定理 4.3.1 LU 分解（印刷 125 / PDF 132）、定理 4.4.1–4.4.2 QR 分解（印刷 130–131 / PDF 137–138）、定义 4.5.1 正交(酉)相似与定理 4.5.1 Schur 定理（印刷 133 / PDF 140）、定义 4.5.2 正规矩阵与定理 4.5.2（印刷 134 / PDF 141）、推论 4.5.1–4.5.2（印刷 135 / PDF 142、印刷 138 / PDF 145）、定理 4.5.4 实矩阵正交相似于拟上三角阵（印刷 137 / PDF 144）、§4.6 定义 4.6.1 奇异值与定理 4.6.1–4.6.2（印刷 139–140 / PDF 146–147）。</li>
+        <li>课件：《矩阵论4》共 54 张。第 15 张 §4.3 三角矩阵性质；第 25 张 LU 分解在解方程组中的应用（$Ax=b\Rightarrow\begin{cases}Ly=b\\Ux=y\end{cases}$）；第 35 张直接三角分解数值例；第 45 张 §4.5 Schur 定理与归纳法证明；第 52 张 §4.6 奇异值定义与定理 4.6.1。</li>
+        <li>历年题：试卷汇编 PDF 第 70 页（2009 年 A 卷第 4 题第(1)问，20 分：求 $3\times4$ 矩阵 $A$ 的满秩分解）、第 71 页（第 5 题，20 分：Hermite 矩阵的 Rayleigh 商与分块正定）、第 75 页（对应第 5 题参考答案，核心是 Hermite 谱分解 $A=U\Lambda U^{\mathsf H}$）、第 72 页（2008–2009 学年 A 卷答案）。</li>
+        <li>前置讲义：第 1 讲（内积、标准正交基）、第 21 讲（特征值、酉变换）、第 22 讲（Jordan 形）；本讲义按考点重组，不替代教材原文。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这一章其实做两件事：</strong>第一件是“拆矩阵”——把任意矩阵 $A$ 写成几个有特殊结构的因子之积，方便计算与存储，这就是四种分解；第二件是“化简矩阵”——在酉相似（或正交相似）变换下把 $A$ 变成上三角阵，若 $A$ 再“规矩”一点（正规），就能变成对角阵。Schur 定理是第二件事的起点，正规矩阵的条件保证三角阵被迫成为对角阵，Hermite 与正定的条件再逼着对角元变成实数、乃至非负。抓住这条“越特殊、对角形越干净”的线，本章考点就串起来了。
+    </div>
+
+    <figure class="figure">
+      <img src="figures/ch4-two-lines.svg" alt="第4章两条主线：四种分解与Schur-正规矩阵-谱分解">
+      <figcaption class="caption">图 1 · 第 4 章两条主线。上：四种分解各把 $A$ 拆成不同结构的因子；下：Schur 定理把任意方阵酉相似到上三角，正规性使其进一步成为对角阵，Hermite / 半正定条件再把对角元逼成实数、非负。</figcaption>
+    </figure>
+
+    <h2>一、考点地图：Ch4 四条要点具体要做什么</h2>
+
+    <p><strong>要点 1　四种矩阵分解。</strong>指满秩分解 $A=BC$、三角(LU)分解 $A=LU$、QR 分解 $A=QR$、奇异值分解 $A=V\Sigma U^{\mathsf H}$。要能说出每种分解的因子各有什么结构、成立需要什么条件，并会做基本的计算题。</p>
+
+    <p><strong>要点 2　Schur 定理与正规矩阵的种类。</strong>Schur 定理：任意 $n$ 阶复矩阵都酉相似于一个上三角阵，且对角元可按需要排序为 $A$ 的特征值。正规矩阵指满足 $A^{\mathsf H}A=AA^{\mathsf H}$ 的矩阵，要记住它包含对角阵、Hermite 矩阵、反 Hermite 矩阵、正交(酉)矩阵四类。</p>
+
+    <p><strong>要点 3　正规矩阵一定酉（正交）相似于对角阵。</strong>这是定理 4.5.2：正规 ⟺ 酉相似于对角阵。证明要走“Schur 定理给上三角 $R$ + 正规性比较 $R^{\mathsf H}R=RR^{\mathsf H}$ 的对角元 ⇒ 非对角元为零”这条骨架。</p>
+
+    <p><strong>要点 4　何时对角元为实数、何时非负。</strong>一般正规矩阵酉相似于对角阵，对角元是（可能是复数的）特征值；Hermite 矩阵对角元必为实数；实对称矩阵可正交相似于实对角阵；半正定 Hermite 矩阵的对角元非负；任意矩阵的 SVD 中 $\Sigma$ 的对角元（奇异值）恒非负。这几个“逐级加强”的结论最容易在证明题里被追问。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>满秩分解、Schur 定理陈述是必拿分；正规矩阵的判定与“正规 ⟺ 酉相似对角”证明是证明题高频；“对角元为实 / 非负”两个追问常作为综合题最后一问；SVD 以“写出形式、说清 $\Sigma$ 对角元来源”为主。
+    </div>
+
+    <h2>二、四种矩阵分解：先把工具箱摆齐</h2>
+
+    <h3>1. 满秩分解 $A=BC$</h3>
+    <p>设 $A\in\mathbb{C}^{m\times n}$，$\operatorname{rank}(A)=r>0$。若存在 $B\in\mathbb{C}^{m\times r}$、$C\in\mathbb{C}^{r\times n}$ 使 $A=BC$，且 $\operatorname{rank}(B)=\operatorname{rank}(C)=r$（即 $B$ 列满秩、$C$ 行满秩），则称 $A=BC$ 为 $A$ 的<strong>满秩分解</strong>。教材由初等行变换把 $A$ 化成行阶梯形得到：底部 $m-r$ 行全零时，取 $B$ 为前 $r$ 列构成的列满秩阵、$C$ 为非零的 $r$ 行，即得分解。</p>
+    <p><strong>不唯一性：</strong>对任一 $r$ 阶非奇异矩阵 $D$，令 $B_1=BD,\;C_1=D^{-1}C$，仍有 $A=B_1C_1$。所以考试只要写出<strong>一个</strong>满秩分解即可。</p>
+    <p>教材例 4.2.1 用初等下三角矩阵 $L_i$ 消去，把 $A$ 化为行阶梯形 $(B,B')$ 后取前 $r$ 列，就是标准做法；2009 年 A 卷第 4 题直接考了这一步。</p>
+
+    <h3>2. 三角（LU）分解 $A=LU$</h3>
+    <p>称 $A$ 可作三角分解，若存在下三角阵 $L$ 与上三角阵 $U$ 使 $A=LU$；称 $A=LU$ 为 $A$ 的 LU 分解。</p>
+    <p><strong>定理 4.3.1（LU 分解定理）：</strong>设 $A$ 是 $n$ 阶非奇异矩阵，则存在唯一的单位下三角阵 $L$ 和上三角阵 $U$ 使 $A=LU$，其充分必要条件是 $A$ 的所有顺序主子式均非零：</p>
+    $$
+    \Delta_k=\det A\begin{pmatrix}1&\cdots&k\\1&\cdots&k\end{pmatrix}\ne 0,\quad k=1,\dots,n-1.
+    $$
+    <p><strong>用途：</strong>解 $Ax=b$ 转化为解两个三角方程组 $\begin{cases}Ly=b\\ Ux=y\end{cases}$，前者前代、后者回代，这是课件第 25、35 张的数值例。若某个顺序主子式为零，可先左乘排列矩阵 $P$ 使 $PA$ 满足定理条件，即带选主元的 $PA=LU$。</p>
+
+    <h3>3. QR 分解 $A=QR$</h3>
+    <p><strong>定理 4.4.1：</strong>设 $A$ 是 $n$ 阶非奇异实（复）矩阵，则存在正交（酉）矩阵 $Q$ 和非奇异实（复）上三角阵 $R$ 使 $A=QR$；除去相差一个对角元绝对值(模)全为 1 的对角阵因子外，分解唯一。</p>
+    <p><strong>构造：</strong>把 $A$ 按列写成 $\alpha_1,\dots,\alpha_n$，对这组线性无关列用 Gram–Schmidt 标准正交化得 $q_1,\dots,q_n$，则 $Q=(q_1,\dots,q_n)$，$R=(r_{ij})$ 由 $\alpha_j=\sum_{i\le j}r_{ij}q_i$ 给出，即 $r_{ij}=(q_i,\alpha_j)$。若规定 $R$ 对角元全为正数，则 $QR$ 分解唯一。</p>
+    <p><strong>定理 4.4.2（推广到长方阵）：</strong>设 $A$ 是 $m\times n$ 实（复）矩阵且 $n$ 个列向量线性无关，则存在 $m$ 阶正交（酉）阵 $Q$ 与 $n$ 阶非奇异上三角阵 $R$ 使 $QA=\begin{pmatrix}R\\0\end{pmatrix}$，即 $A=Q\begin{pmatrix}R\\0\end{pmatrix}$。证明用 Householder 矩阵逐步把列向量打到 $ke_i$ 上。</p>
+
+    <h3>4. 奇异值分解 $A=V\Sigma U^{\mathsf H}$</h3>
+    <p>设 $A\in\mathbb{C}^{m\times n}$，$\operatorname{rank}(A)=r$。由引理 4.6.1–4.6.2 知 $A^{\mathsf H}A$ 是半正定 Hermite 阵，其特征值非负；记 $\lambda_1\ge\cdots\ge\lambda_r>0$，$\lambda_{r+1}=\cdots=\lambda_n=0$，称 $\sigma_i=\sqrt{\lambda_i}\;(i=1,\dots,r)$ 为 $A$ 的<strong>奇异值</strong>（其余为零）。</p>
+    <p><strong>定理 4.6.2（SVD）：</strong>存在 $m$ 阶酉阵 $V$ 与 $n$ 阶酉阵 $U$ 使</p>
+    $$
+    V^{\mathsf H}AU=\begin{pmatrix}\Sigma&0\\0&0\end{pmatrix},\qquad \Sigma=\operatorname{diag}(\sigma_1,\dots,\sigma_r),\ \sigma_1\ge\cdots\ge\sigma_r>0.
+    $$
+    <p>等价地 $A=V\begin{pmatrix}\Sigma&0\\0&0\end{pmatrix}U^{\mathsf H}$。这是适用任意矩阵（不要求方阵、不要求满秩）的分解，也是“对角元非负”最典型的来源：$\Sigma$ 的对角元恒为非负奇异值。</p>
+    <p><strong>定理 4.6.1：</strong>若 $A$ 是正规矩阵，则 $A$ 的奇异值恰是 $A$ 的特征值的模。因为由定理 4.5.2 可写 $A=U\Lambda U^{\mathsf H}$，于是 $A^{\mathsf H}A=U\operatorname{diag}(|\lambda_i|^2)U^{\mathsf H}$。</p>
+
+    <h2>三、Schur 定理：把任意方阵压成上三角</h2>
+
+    <h3>1. 陈述</h3>
+    <p><strong>定义 4.5.1：</strong>设 $A,B\in\mathbb{R}^{n\times n}(\mathbb{C}^{n\times n})$，若存在 $n$ 阶正交（酉）矩阵 $U$ 使 $U^{\mathsf T}AU=U^{-1}AU=B$（$U^{\mathsf H}AU=B$），则称 $A$ 正交（酉）相似于 $B$。</p>
+    <p><strong>定理 4.5.1（Schur 定理）：</strong>任何一个 $n$ 阶复矩阵 $A$ 都酉相似于一个上三角阵，即存在 $n$ 阶酉矩阵 $U$ 与上三角阵 $R$ 使</p>
+    $$
+    U^{\mathsf H}AU=R,
+    $$
+    <p>其中 $R$ 的对角元是 $A$ 的特征值，且可以按要求的次序排列。</p>
+
+    <h3>2. 证明骨架（归纳法，考试按这个写）</h3>
+    <div class="proof-box">
+      <p><strong>第一步（取特征对）：</strong>对阶数 $n$ 归纳，$n=1$ 显然。取 $A$ 按要求的第 1 个特征值 $\lambda_1$ 及相应特征向量 $\xi_1$，$A\xi_1=\lambda_1\xi_1$。</p>
+      <p><strong>第二步（Householder 打向 $e_1$）：</strong>由定理 4.1.2 存在 Householder 矩阵 $H_1$ 使 $H_1\xi_1=\sigma e_1$，$|\sigma|^2=\|\xi_1\|^2>0$。于是</p>
+      $$
+      (H_1AH_1^{\mathsf H})(H_1\xi_1)=\lambda_1(H_1\xi_1)\ \Longrightarrow\ (H_1AH_1^{\mathsf H})e_1=\lambda_1 e_1,
+      $$
+      <p>故 $H_1AH_1^{\mathsf H}=\begin{pmatrix}\lambda_1&\beta\\0&A_1\end{pmatrix}$，$A_1$ 为 $n-1$ 阶阵。</p>
+      <p><strong>第三步（归纳）：</strong>对 $A_1$ 用归纳假设，存在 $n-1$ 阶酉阵 $U_1$ 与上三角阵 $R_1$ 使 $U_1^{\mathsf H}A_1U_1=R_1$。令 $U=H_1^{\mathsf H}\begin{pmatrix}1&0\\0&U_1\end{pmatrix}$，则 $U$ 酉，且</p>
+      $$
+      U^{\mathsf H}AU=\begin{pmatrix}\lambda_1&\beta U_1\\0&R_1\end{pmatrix}=R
+      $$
+      <p>为上三角阵，对角元 $\lambda_1$ 与 $R_1$ 的对角元（$A_1$ 的特征值，即 $A$ 的其余特征值）按要求排列。证毕。</p>
+    </div>
+    <div class="callout warn">
+      <strong>易失分点：</strong>① 只写“由 Schur 定理可得”不写归纳骨架，证明题会大幅扣分；② 忘记说明 $R$ 的对角元是特征值（相似矩阵特征多项式相同）；③ 把 Householder 矩阵方向写反——是 $H_1AH_1^{\mathsf H}$，因为 $H_1^{\mathsf H}=H_1$。
+    </div>
+
+    <h2>四、正规矩阵：包含哪些特殊矩阵</h2>
+
+    <h3>1. 定义与四类成员</h3>
+    <p><strong>定义 4.5.2：</strong>设 $A\in\mathbb{C}^{n\times n}$，如果</p>
+    $$
+    A^{\mathsf H}A=AA^{\mathsf H},
+    $$
+    <p>则称 $A$ 为<strong>正规矩阵</strong>。教材原文列出四类都是正规矩阵：</p>
+    <div class="proof-box">
+      <p><strong>① 对角矩阵：</strong>对角阵与其共轭转置都是对角的，乘法可交换。</p>
+      <p><strong>② Hermite 矩阵：</strong>$A^{\mathsf H}=A$，于是 $A^{\mathsf H}A=A^2=AA^{\mathsf H}$。</p>
+      <p><strong>③ 反 Hermite 矩阵：</strong>$A^{\mathsf H}=-A$，于是 $A^{\mathsf H}A=-A^2=AA^{\mathsf H}$。</p>
+      <p><strong>④ 正交（酉）矩阵：</strong>$U^{\mathsf H}U=I=UU^{\mathsf H}$，两边都等于 $I$。</p>
+    </div>
+    <p>考试若问“正规矩阵包含哪些”，把这四类写全并各给一行验证即可；注意<strong>反向不成立</strong>——正规矩阵不一定是这四类中的某一种，例如任意酉相似的 $U\Lambda U^{\mathsf H}$（$\Lambda$ 含复对角元）是正规但非 Hermite。</p>
+
+    <h3>2. 核心定理：正规 ⟺ 酉相似于对角阵</h3>
+    <p><strong>定理 4.5.2：</strong>$n$ 阶矩阵 $A$ 酉相似于对角阵的充分必要条件是 $A$ 为正规矩阵。</p>
+    <div class="proof-box">
+      <p><strong>必要性：</strong>若 $A=U\Lambda U^{\mathsf H}$（$\Lambda$ 对角），则</p>
+      $$
+      A^{\mathsf H}A=U\Lambda^{\mathsf H}U^{\mathsf H}U\Lambda U^{\mathsf H}=U\Lambda^{\mathsf H}\Lambda U^{\mathsf H}=U\Lambda\Lambda^{\mathsf H}U^{\mathsf H}=AA^{\mathsf H}.
+      $$
+      <p><strong>充分性（关键，用 Schur）：</strong>由 Schur 定理存在酉阵 $U$ 使 $A=URU^{\mathsf H}$，$R$ 上三角。由 $A^{\mathsf H}A=AA^{\mathsf H}$ 得 $R^{\mathsf H}R=RR^{\mathsf H}$。比较两边对角线第 $(1,1)$ 元：左边是 $|r_{11}|^2$，右边是 $|r_{11}|^2+|r_{12}|^2+\cdots+|r_{1n}|^2$，故 $r_{12}=\cdots=r_{1n}=0$；依次比较第 $(2,2),\dots$ 元，得所有非对角元为零。于是 $R=\Lambda$ 为对角阵，$A=U\Lambda U^{\mathsf H}$。</p>
+    </div>
+    <div class="callout tip">
+      <strong>记忆锚点：</strong>这就是本章最漂亮的结论——Schur 定理把任意矩阵压到上三角，正规性（$R^{\mathsf H}R=RR^{\mathsf H}$）强迫上三角阵的非对角元全为零，于是升级为对角阵。考试写充分性务必出现“比较 $R^{\mathsf H}R$ 与 $RR^{\mathsf H}$ 对角元”这一步。
+    </div>
+
+    <h2>五、追问：什么时候对角元为实数、什么时候非负</h2>
+
+    <h3>1. Hermite 矩阵 → 实对角（推论 4.5.1）</h3>
+    <p>若 $A$ 是 $n$ 阶 Hermite 矩阵（$A^{\mathsf H}=A$），则 $A$ 必酉相似于<strong>实对角阵</strong>：存在酉阵 $U$ 使 $U^{\mathsf H}AU=\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$，其中 $\lambda_i\in\mathbb{R}$ 是 $A$ 的实特征值。</p>
+    <p><strong>为什么对角元变实：</strong>Hermite 是正规阵，由定理 4.5.2 得 $U^{\mathsf H}AU=\Lambda$；又 $A^{\mathsf H}=A$ 取共轭转置得 $\Lambda^{\mathsf H}=\Lambda$，即 $\overline{\lambda_i}=\lambda_i$，故每个 $\lambda_i$ 为实数。式 (4.5.6) 称为 Hermite 矩阵 $A$ 的<strong>谱分解式</strong>。</p>
+    <p><strong>推论 4.5.2（实对称）：</strong>若 $A$ 是 $n$ 阶实对称矩阵，则 $A$ 正交相似于实对角阵，即存在正交阵 $Q$ 使 $Q^{\mathsf T}AQ=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$，$\lambda_i$ 是 $A$ 的实特征值。因为实对称阵是 Hermite 阵，特征值全为实数，再由定理 4.5.4（实矩阵正交相似于拟上三角阵，对角块为 1 阶实特征值或 2 阶共轭复特征值对）可知这里 2 阶块不出现。</p>
+
+    <h3>2. 半正定 → 非负对角</h3>
+    <p>若 $A$ 是半正定 Hermite 矩阵，则存在酉阵 $U$ 使 $U^{\mathsf H}AU=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$，且 $\lambda_1\ge\cdots\ge\lambda_n\ge 0$——对角元非负。这正是复习要点追问“什么时候对角元非负”的直接答案：正规只保证能对角化，Hermite 保证对角元为实，<strong>半正定</strong>才保证对角元非负（正定则全为正）。</p>
+    <p>另一条“对角元非负”的来源是 SVD：对任意矩阵 $A$，$V^{\mathsf H}AU=\begin{pmatrix}\Sigma&0\\0&0\end{pmatrix}$ 中 $\Sigma=\operatorname{diag}(\sigma_1,\dots,\sigma_r)$，$\sigma_i=\sqrt{\lambda_i(A^{\mathsf H}A)}\ge0$ 恒非负，与 $A$ 是否正规、是否 Hermite 无关。</p>
+
+    <h3>3. 三个条件逐级加强（把追问答完整）</h3>
+    <div class="proof-box">
+      <p><strong>正规：</strong>$A=U\Lambda U^{\mathsf H}$，$\Lambda$ 对角但对角元可以是任意复数。</p>
+      <p><strong>再加 Hermite（$A^{\mathsf H}=A$）：</strong>$\Lambda$ 的对角元全为实数 → 实对角阵；若 $A$ 为实对称，则 $U$ 可取实正交阵 $Q$。</p>
+      <p><strong>再加半正定：</strong>$\Lambda$ 的对角元全为非负实数；若正定则全为正。<strong>任意 A（SVD）：</strong>$\Sigma$ 对角元为奇异值，恒非负。</p>
+    </div>
+    <div class="callout warn">
+      <strong>易错点：</strong>① 把“正规”直接等同于“对角元为实”——错，正规阵特征值可为复数；② 把“实对称正交相似”与“Hermite 酉相似”混用，前者要求 $U$ 为实正交阵；③ 说“对角元非负”时忘了限定半正定或 SVD，一般正规阵的对角元没有非负保证。
+    </div>
+
+    <h2>六、试卷映射：2009 年 A 卷怎么考 Ch4</h2>
+    <p><strong>第 4 题第(1)问（20 分题的一部分，试卷汇编 PDF 第 70 页）：</strong>设 $A=\begin{pmatrix}2&4&1&1\\1&2&-1&2\\-1&-2&-2&1\end{pmatrix}$，试给出 $A$ 的满秩分解。</p>
+    <p>对应考点 1 的满秩分解：对 $A$ 作初等行变换化为行阶梯形，$\operatorname{rank}(A)=2$，取阶梯阵前 2 列作 $B$、非零 2 行作 $C$ 即得 $A=BC$。书写时先算秩、再写 $B,C$、最后验 $BC=A$。</p>
+    <p><strong>第 5 题（20 分，PDF 第 71 页，答案第 75 页）：</strong>设 $A$ 为 $n$ 阶 Hermite 矩阵——(1) 涉及 Hermite 矩阵序关系 $A>B$；(2) 记 $R(x)=\dfrac{x^{\mathsf H}Ax}{x^{\mathsf H}x}$，证明 $\lambda_{\min}(A)\le R(x)\le\lambda_{\max}(A)$；(3) 分块 $A=\begin{pmatrix}A_{11}&A_{12}\\A_{12}^{\mathsf H}&A_{22}\end{pmatrix}$，若 $A_{11}>0,\ A_{22}-A_{12}^{\mathsf H}A_{11}^{-1}A_{12}>0$，证明 $A>0$。</p>
+    <p>对应考点 3、4：第(2)问的核心就是把 Hermite 阵谱分解 $A=U\Lambda U^{\mathsf H}$，令 $y=U^{\mathsf H}x$，则 $R(x)=\dfrac{\sum\lambda_i|y_i|^2}{\sum|y_i|^2}$ 是特征值的加权平均，自然夹在最小、最大特征值之间——这正是“Hermite 酉相似于实对角阵”的直接应用。第(3)问是 Ch5 的 Schur 补正定判定，属后续章节。</p>
+
+    <div class="callout tip">
+      <strong>试题规律：</strong>Ch4 的分解多在中档计算题（送分），Schur 与正规矩阵多在证明题，Hermite 谱分解则是 20 分综合题的常用工具。复习时把“谱分解 $A=U\Lambda U^{\mathsf H}$ + 加权平均”这一套路练熟，能直接拿下 Rayleigh 商类证明。
+    </div>
+
+    <h2>七、即时练习与回忆检查</h2>
+
+    <details class="question" id="question-q01" data-question-id="q01">
+      <summary>1. 四种矩阵分解各把 $A$ 拆成什么？分别需要什么条件？</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="满秩 / LU / QR / SVD 的因子结构与条件"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>满秩 $A=BC$（$B$ 列满秩、$C$ 行满秩，$\operatorname{rank}=r$，任意矩阵）；LU：$A=LU$（$L$ 单位下三角、$U$ 上三角，方阵非奇异且顺序主子式非零）；QR：$A=QR$（$Q$ 正交/酉、$R$ 上三角，列满秩，长方阵也可）；SVD：$A=V\Sigma U^{\mathsf H}$（两侧酉阵、$\Sigma$ 非负对角，任意矩阵）。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q02" data-question-id="q02">
+      <summary>2. 陈述 Schur 定理，并说明 $R$ 的对角元是什么。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="4" placeholder="定理陈述 + 对角元"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>任意 $n$ 阶复矩阵 $A$ 都酉相似于上三角阵：存在酉阵 $U$ 使 $U^{\mathsf H}AU=R$ 上三角，$R$ 的对角元是 $A$ 的特征值，且可按指定次序排列。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q03" data-question-id="q03">
+      <summary>3. 正规矩阵的定义是什么？包含哪四类特殊矩阵？</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="4" placeholder="定义 + 四类"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$A^{\mathsf H}A=AA^{\mathsf H}$。四类：对角矩阵、Hermite 矩阵（$A^{\mathsf H}=A$）、反 Hermite 矩阵（$A^{\mathsf H}=-A$）、正交(酉)矩阵（$U^{\mathsf H}U=UU^{\mathsf H}=I$）。反向不成立。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q04" data-question-id="q04">
+      <summary>4. 证明：正规矩阵酉相似于对角阵（写出充分性的关键一步）。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="Schur + 比较 R^H R 与 R R^H 对角元"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>由 Schur 定理 $A=URU^{\mathsf H}$，$R$ 上三角。正规性给出 $R^{\mathsf H}R=RR^{\mathsf H}$。比较 $(1,1)$ 对角元得 $|r_{11}|^2=\sum_{j\ge1}|r_{1j}|^2$，故 $r_{12}=\cdots=r_{1n}=0$；依次比较得所有非对角元为零，$R=\Lambda$ 对角，即 $A=U\Lambda U^{\mathsf H}$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q05" data-question-id="q05">
+      <summary>5. 什么时候酉相似的对角阵对角元为实数？什么时候非负？</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="Hermite / 半正定 / SVD"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>一般正规阵对角元可以是复数；Hermite 阵（$A^{\mathsf H}=A$）对角元必为实数（实对称阵可正交相似于实对角阵）；半正定 Hermite 阵对角元非负（正定则全正）；任意矩阵的 SVD 中 $\Sigma$ 对角元为奇异值 $\sqrt{\lambda_i(A^{\mathsf H}A)}\ge0$，恒非负。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q06" data-question-id="q06">
+      <summary>6. 判断：反 Hermite 矩阵是正规矩阵吗？给出验证。</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="4" placeholder="代入 A^H A = A A^H"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>是。若 $A^{\mathsf H}=-A$，则 $A^{\mathsf H}A=(-A)A=-A^2$，$AA^{\mathsf H}=A(-A)=-A^2$，两者相等，故反 Hermite 阵正规（其特征值为纯虚数或 0，仍为正规阵）。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q07" data-question-id="q07">
+      <summary>7. 设 $A$ 正规且可逆，证明 $A^{-1}$ 也是正规矩阵。</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="利用 (A^{-1})^H = (A^H)^{-1}"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>由 $A^{\mathsf H}A=AA^{\mathsf H}$，两边取逆：$(A^{\mathsf H}A)^{-1}=(AA^{\mathsf H})^{-1}$，即 $A^{-1}(A^{\mathsf H})^{-1}=(A^{\mathsf H})^{-1}A^{-1}$。由 $(A^{-1})^{\mathsf H}=(A^{\mathsf H})^{-1}$，得 $A^{-1}(A^{-1})^{\mathsf H}=(A^{-1})^{\mathsf H}A^{-1}$，故 $A^{-1}$ 正规。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q08" data-question-id="q08">
+      <summary>8. 综合：设 $A$ 为 Hermite 矩阵，$R(x)=\frac{x^{\mathsf H}Ax}{x^{\mathsf H}x}\;(x\ne0)$。用谱分解证明 $\lambda_{\min}(A)\le R(x)\le\lambda_{\max}(A)$（2009 A 卷第 5 题第(2)问）。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="7" placeholder="A=UΛU^H，令 y=U^H x，加权平均"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>Hermite 阵可谱分解 $A=U\Lambda U^{\mathsf H}$，$\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$，$\lambda_i\in\mathbb{R}$。令 $y=U^{\mathsf H}x$，因 $U$ 酉有 $y^{\mathsf H}y=x^{\mathsf H}x$，且 $x^{\mathsf H}Ax=y^{\mathsf H}\Lambda y=\sum\lambda_i|y_i|^2$。于是 $R(x)=\dfrac{\sum\lambda_i|y_i|^2}{\sum|y_i|^2}$ 是 $\lambda_i$ 以 $|y_i|^2\ge0$ 为权的加权平均，故 $\lambda_{\min}\le R(x)\le\lambda_{\max}$。等号分别在 $x$ 取最小/最大特征值对应的特征向量时成立。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：四种分解各是什么、条件是什么？Schur 定理怎么陈述、归纳证明三步是什么？正规矩阵定义与四类成员？为什么正规就能酉相似对角？对角元何时为实、何时非负？课后独立做 2009 年 A 卷第 4 题第(1)问的满秩分解（试卷 PDF 第 70 页）与第 5 题第(2)问的 Rayleigh 商证明（第 71 页，对照第 75 页答案）；再把教材例 4.2.1 的满秩分解步骤独立重做一遍。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson22-jordan-minimal-polynomial/lesson22.html">← 第22讲 · 三种因子与 Jordan 标准形</a>
+    <a href="../lesson24-positive-semidefinite/lesson24.html">第24讲 · 正定与半正定矩阵 →</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson23-schur-normal-matrix-svd", chapterId: "chapter-04" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

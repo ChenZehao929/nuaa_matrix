@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第 3 单元：线性映射与矩阵表示</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 2 章 · 第 3 日</div>
+    <h1>线性映射与矩阵表示</h1>
+    <p class="subtitle">从求坐标出发，一步步走到基像、表示矩阵和换基公式</p>
+    <ul class="goals">
+      <li>能按教材定义判断一个映射是否保持加法和数乘。</li>
+      <li>能说明线性映射为什么由一组基的像唯一确定。</li>
+      <li>能把基向量的像按列写成 $m\times n$ 矩阵，并正确处理坐标方向。</li>
+      <li>能使用 $[\mathcal A(\alpha)]_{\eta}=A[\alpha]_{\varepsilon}$ 完成计算和结果检查。</li>
+      <li>能区分一般线性映射的换基公式 $B=P^{-1}AQ$ 与线性变换的相似变换。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>教材：戴华《矩阵论》第 2 章 2.1.1–2.1.3，教材印刷第 45–54 页，PDF 第 52–61 页；关键依据为定义 2.1.1、定理 2.1.1–2.1.3、定理 2.1.6–2.1.8 和例 2.1.5。第 1 章习题第 11、12、14 题均位于教材印刷第 42 页、PDF 第 49 页；本页逐题展示题面与三层解答。</li>
+        <li>课件：前置坐标与换基核对《矩阵论1》幻灯片第 45–50 页；新课核对《矩阵论2》幻灯片第 1–17 页；其中第 3–6 页讲线性映射定义与性质，第 7–9 页讲映射运算，第 10–15 页讲矩阵表示与坐标公式，第 15 页给出换基公式 $B=P^{-1}AQ$。</li>
+        <li>历年题：试卷汇编 PDF 第 2 页（2016 级，20 分，先求基像再求表示矩阵）、第 7 页（2018 级，20 分，证明线性并求基下矩阵）、第 107 页（2012 级，20 分，$\mathbb R^{2\times2}$ 上线性变换的基与矩阵）。第 2、7、107 页题面下方均附有对应答案或评分步骤。</li>
+        <li>知识点整理 PNG：正文从第 3 章开始，本单元不把它作为定义或定理来源；所有关键公式已回查教材扫描页。</li>
+      </ul>
+    </div>
+
+
+    <div class="intuition-box">
+      <strong>今天为什么要学这一节？</strong>
+      <p>第 2 日解决的是“<strong>一个向量，用哪些数来记录</strong>”：选定基，才有坐标。第 3 日多了一件事：“<strong>这个向量经过某种作用后，变成什么</strong>”。例如把 $(s,t)^{\mathsf T}$ 送到 $(s+2t,t)^{\mathsf T}$，或者把多项式 $f$ 送到导数 $f'$。</p>
+      <p>如果每个输入都单独计算，就有无穷多个输入要处理。线性性让我们只算有限个基向量的像，再把它们的坐标排成矩阵。因此今天的路线是：<strong>坐标 → 保持线性组合的作用 → 基像 → 矩阵乘法 → 换基</strong>。每一步都为下一步提供理由。</p>
+      <p>阅读安排：第一节先做三道第 1 章基础题（约 25–35 分钟）；第二至五节建立新课主线（约 60–75 分钟）；最后用问答和真题检验。答案默认折叠，但题面、方法入口和全部解答都在本页。</p>
+    </div>
+
+    <h2 id="review">一、第 1 章习题：先把“求坐标”真正做出来</h2>
+    <p>先回忆三个问题：基为什么能给出唯一坐标？“向量本身”和“在某组基下的坐标列”有什么区别？新基写成旧基的线性组合后，坐标向哪一边变换？下面直接做教材题，不把它们留成“自行复习”的题号。</p>
+    <p><strong>统一记号：</strong>$[v]_{\varepsilon}$ 表示对象 $v$ 在有序基 $\varepsilon$ 下的<strong>系数列</strong>。若 $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)$，则 $v=\varepsilon x$ 是 $v=\sum x_i\varepsilon_i$ 的简写。这里的 $\varepsilon$ 是一组基，不是一个新向量。</p>
+    <div class="callout tip"><strong>求坐标的通用入口：</strong>写“对象 = 待定系数 × 各基向量”，再比较元素或系数。对象可以是列向量、矩阵或多项式；坐标列的长度总等于该空间的维数。</div>
+    <h3 id="review-11">基础题 1｜教材第 1 章习题 11：列向量的坐标</h3>
+    <p>在 $\mathbb R^4$ 中，求 $\alpha=(1,2,1,1)^{\mathsf T}$ 在下列有序基下的坐标：</p>
+    <div class="math-block">$$\begin{aligned}
+    \alpha_1&=(1,1,1,1)^{\mathsf T},&\alpha_2&=(1,1,-1,-1)^{\mathsf T},\\
+    \alpha_3&=(1,-1,1,-1)^{\mathsf T},&\alpha_4&=(1,-1,-1,1)^{\mathsf T}.
+    \end{aligned}$$</div>
+    <details>
+      <summary>最小提示</summary>
+      <p>坐标就是线性组合的系数。先列 $\alpha=c_1\alpha_1+c_2\alpha_2+c_3\alpha_3+c_4\alpha_4$。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>通用方法是把四个基向量按列放进 $E$，解 $Ec=\alpha$。本题四列两两正交且各自平方长度为 4，因此用内积取系数更省计算。</p>
+        <p class="details-label">完整解答</p>
+        <p><strong>步骤 1：列坐标方程。</strong>令 $E=(\alpha_1,\alpha_2,\alpha_3,\alpha_4)$。求坐标即解 $Ec=\alpha$，而非计算 $E\alpha$。</p>
+    <p><strong>步骤 2：利用本题的正交结构。</strong>因 $E^{\mathsf T}E=4I_4$，左乘 $E^{\mathsf T}$ 得</p>
+    <div class="math-block">$$c=\frac14E^{\mathsf T}\alpha
+    =\frac14\begin{bmatrix}1+2+1+1\\1+2-1-1\\1-2+1-1\\1-2-1+1\end{bmatrix}
+    =\begin{bmatrix}5/4\\1/4\\-1/4\\-1/4\end{bmatrix}.$$</div>
+    <p><strong>步骤 3：回代。</strong>$\frac54\alpha_1+\frac14\alpha_2-\frac14\alpha_3-\frac14\alpha_4=(1,2,1,1)^{\mathsf T}$，与题面一致。</p>
+    <p><strong>方法边界：</strong>$\frac14E^{\mathsf T}$ 只因本题 $E^{\mathsf T}E=4I$ 才等于 $E^{-1}$；一般基仍应解方程，不能直接对所有基套用内积公式。</p>
+      </div>
+    </details>
+
+    <h3 id="review-12">基础题 2｜教材第 1 章习题 12：矩阵也是向量</h3>
+    <p>在 $\mathbb R^{2\times2}$ 中，求矩阵 $M=\begin{bmatrix}1&2\\-2&0\end{bmatrix}$ 在有序基 $(\alpha_1,\alpha_2,\alpha_3,\alpha_4)$ 下的坐标，其中</p>
+    <div class="math-block">$$\begin{aligned}
+    \alpha_1&=\begin{bmatrix}1&1\\1&1\end{bmatrix},&\alpha_2&=\begin{bmatrix}1&1\\0&1\end{bmatrix},\\
+    \alpha_3&=\begin{bmatrix}1&1\\1&0\end{bmatrix},&\alpha_4&=\begin{bmatrix}1&0\\1&1\end{bmatrix}.
+    \end{aligned}$$</div><p>教材用 $A$ 表示待求坐标的矩阵；这里改记为 $M$，以免与后文表示矩阵 $A$ 混淆。</p>
+    <details>
+      <summary>最小提示</summary>
+      <p>写 $M=\sum_{i=1}^4c_i\alpha_i$，比较四个位置的元素。坐标列有四个分量。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>虽然每个对象长成 $2\times2$ 矩阵，基仍有四个元素。把矩阵等式变成四个标量方程，再用“总和减去某一项”的结构求系数。</p>
+        <p class="details-label">完整解答</p>
+        <p><strong>步骤 1：逐元素比较。</strong></p>
+    <div class="math-block">$$\begin{cases}
+    c_1+c_2+c_3+c_4=1,\\
+    c_1+c_2+c_3=2,\\
+    c_1+c_3+c_4=-2,\\
+    c_1+c_2+c_4=0.
+    \end{cases}$$</div>
+    <p><strong>步骤 2：消元。</strong>第一式减第二式得 $c_4=-1$。代入后得到 $c_1+c_3=-1$、$c_1+c_2=1$。再代回第二式：$c_1+(1-c_1)+(-1-c_1)=2$，故 $c_1=-2$。</p>
+    <div class="math-block">$$[M]_{\alpha}=\begin{bmatrix}-2\\3\\1\\-1\end{bmatrix}.$$</div>
+    <p><strong>步骤 3：回代检查。</strong></p>
+    <div class="math-block">$$-2\alpha_1+3\alpha_2+\alpha_3-\alpha_4
+    =\begin{bmatrix}-2+3+1-1&-2+3+1\\-2+1-1&-2+3-1\end{bmatrix}
+    =\begin{bmatrix}1&2\\-2&0\end{bmatrix}.$$</div>
+    <p><strong>连接今天：</strong>以后计算“矩阵空间上的线性映射”时，也先求每个基矩阵的像，再像本题一样求像的四维坐标；不能把对象本身的行列数误当成空间维数。</p>
+      </div>
+    </details>
+
+    <h3 id="review-14">基础题 3｜教材第 1 章习题 14：过渡矩阵的方向</h3>
+    <p>在 $\mathbb R^4$ 中，从标准基 $\alpha=(e_1,e_2,e_3,e_4)$ 到基 $\beta=(\beta_1,\beta_2,\beta_3,\beta_4)$，其中</p>
+    <div class="math-block">$$\begin{aligned}
+    \beta_1&=(2,1,-1,1)^{\mathsf T},&\beta_2&=(0,3,1,0)^{\mathsf T},\\
+    \beta_3&=(5,3,2,1)^{\mathsf T},&\beta_4&=(6,6,1,3)^{\mathsf T},
+    \end{aligned}$$</div>
+    <p>（1）求过渡矩阵；（2）求任意向量 $\xi=(x_1,x_2,x_3,x_4)^{\mathsf T}$ 在基 $\beta$ 下的坐标；（3）求一个非零向量，使它在两组基下有相同坐标。</p>
+    <details>
+      <summary>最小提示</summary>
+      <p>先写 $\beta=\alpha S$，由新基向量的旧坐标组成 $S$。若新坐标为 $c$，则旧坐标 $x=Sc$。最后一问令 $c=x$。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>第一问按列抄出四个新基。第二问解 $Sc=x$，可先用第 4 行消去 $c_1$，再用第 1 行求 $c_3$。第三问解 $(S-I)x=0$，并取非零解。</p>
+        <p class="details-label">完整解答</p>
+        <p><strong>（1）过渡矩阵。</strong>按教材约定“从基 $\alpha$ 到基 $\beta$”的过渡矩阵满足 $\beta=\alpha S$，故</p>
+    <div class="math-block">$$S=\begin{bmatrix}2&0&5&6\\1&3&3&6\\-1&1&2&1\\1&0&1&3\end{bmatrix}.$$</div>
+    <p><strong>（2）坐标变换。</strong>令 $c=[\xi]_{\beta}$，则 $Sc=x$。四行方程为</p>
+    <div class="math-block">$$\begin{cases}
+    2c_1+5c_3+6c_4=x_1,\\c_1+3c_2+3c_3+6c_4=x_2,\\
+    -c_1+c_2+2c_3+c_4=x_3,\\c_1+c_3+3c_4=x_4.
+    \end{cases}$$</div>
+    <p>第 4 式给出 $c_1=x_4-c_3-3c_4$；代入第 1 式得 $3c_3=x_1-2x_4$。代入第 3、2 式分别得</p>
+    <div class="math-block">$$\begin{aligned}
+    c_2+4c_4&=x_3+x_4-3c_3,\\
+    3c_2+3c_4&=x_2-x_4-2c_3.
+    \end{aligned}$$</div>
+    <p>第一式乘 3 再减第二式，可解出 $c_4$，继而求出其余系数：</p>
+    <div class="math-block">$$[\xi]_{\beta}=\frac1{27}\begin{bmatrix}
+    12x_1+9x_2-27x_3-33x_4\\
+    x_1+12x_2-9x_3-23x_4\\
+    9x_1-18x_4\\
+    -7x_1-3x_2+9x_3+26x_4
+    \end{bmatrix}.$$</div>
+    <p>这等价于 $[\xi]_{\beta}=S^{-1}x$。代回 $Sc=x$ 四式可验证结果。注意过渡矩阵是 $S$，从旧坐标求新坐标用的却是 $S^{-1}$。</p>
+    <p><strong>（3）两套坐标相同。</strong>要求 $x=c$，所以 $(S-I)x=0$。其行最简形为</p>
+    <div class="math-block">$$\operatorname{rref}(S-I)=\begin{bmatrix}1&0&0&1\\0&1&0&1\\0&0&1&1\\0&0&0&0\end{bmatrix}.$$</div>
+    <p>因此可取 $x=(1,1,1,-1)^{\mathsf T}$，对应非零向量 $\xi=(1,1,1,-1)^{\mathsf T}$。检查：$\beta_1+\beta_2+\beta_3-\beta_4=(1,1,1,-1)^{\mathsf T}$，确实两套坐标都是 $(1,1,1,-1)^{\mathsf T}$。</p>
+      </div>
+    </details>
+    <div class="callout tip">
+      <strong>从第一节走向第二节：</strong>刚才只是在记录一个对象。现在考虑一个作用 $\mathcal T$：如果输入 $v=2\varepsilon_1-\varepsilon_2$，能否不重新计算，而直接得到 $\mathcal T(v)=2\mathcal T(\varepsilon_1)-\mathcal T(\varepsilon_2)$？这正是“线性映射”的意义。
+    </div>
+
+    <h2 id="linear-mapping">二、为什么需要线性映射：让“先组合”和“先作用”一致</h2>
+    <h3>1. 从具体作用进入定义</h3>
+    <p>看 $\mathcal T:\mathbb R^2\to\mathbb R^2$，$\mathcal T((s,t)^{\mathsf T})=(s+2t,t)^{\mathsf T}$。输入 $u=(s,t)^{\mathsf T}$、$v=(p,q)^{\mathsf T}$，有</p>
+    <div class="math-block">$$\begin{aligned}
+    \mathcal T(u+v)&=(s+p+2t+2q,t+q)^{\mathsf T}\\
+    &=\mathcal T(u)+\mathcal T(v),\\
+    \mathcal T(ku)&=(ks+2kt,kt)^{\mathsf T}=k\mathcal T(u).
+    \end{aligned}$$</div>
+    <p>这里“映射”指给每个输入指定唯一输出；“线性”进一步保证：先加法或数乘再作用，与先作用再加法或数乘，结果一致。输入不必是数字列，矩阵和多项式也可以作为输入。</p>
+    <h3>2. 定义 2.1.1：条件逐项读清楚</h3>
+    <div class="callout tip">
+      <p>设 $V_1,V_2$ 是<strong>同一数域 $P$</strong>上的线性空间，$\mathcal A:V_1\to V_2$。若对<strong>任意</strong> $u,v\in V_1$ 和<strong>任意</strong> $k\in P$，都满足</p>
+      <div class="math-block">$$\begin{aligned}
+      \mathcal A(u+v)&=\mathcal A(u)+\mathcal A(v),\\
+      \mathcal A(ku)&=k\mathcal A(u),
+      \end{aligned}$$</div>
+      <p>就称 $\mathcal A$ 为线性映射（线性算子、同态映射）。$V_1$ 是定义域，$V_2$ 是目标空间，$\mathcal A(u)$ 是 $u$ 的像。两空间维数可以不同，也不要求单射或满射。</p>
+    </div>
+    <p><strong>解法模板：</strong>证明线性时先取任意 $u,v,k$，分别验证上面两式；也可一次验证 $\mathcal A(au+bv)=a\mathcal A(u)+b\mathcal A(v)$，其中 $a,b$ 任意。否定线性时只需找到一组违反定义的输入。</p>
+    <div class="callout warn">
+      <strong>两个反例，区分“必要”与“充分”：</strong>
+      <p>$F(x)=2x+1$ 不是线性的，因为 $F(0)=1\ne0$。但仅有 $F(0)=0$ 还不够：$G(x)=x^2$ 也把 0 映到 0，却有 $G(1+1)=4\ne G(1)+G(1)=2$。不要用“图像是直线”替代定义；带非零常数项的直线函数也不线性。</p>
+    </div>
+    <h3 id="linear-properties">3. 定理 2.1.1：为什么线性组合可以直接搬过去</h3>
+    <p>由定义，$\mathcal A(0)=\mathcal A(0)+\mathcal A(0)$，两边消去一项即得 $\mathcal A(0)=0$；数乘取 $k=-1$ 得 $\mathcal A(-u)=-\mathcal A(u)$。重复使用加法性和数乘性，得到</p>
+    <div class="math-block">$$\mathcal A\left(\sum_{i=1}^{r}k_i u_i\right)
+    =\sum_{i=1}^{r}k_i\mathcal A(u_i).$$</div>
+    <p>这条式子才是后面只算“基像”的工具：系数保持原样，只有向量被换成它的像。</p>
+    <h3 id="dependence">4. 相关与无关：把推理方向写对</h3>
+    <div class="proof-box">
+      <p><strong>命题 A：原组相关 ⇒ 像组相关，不要求单射。</strong>相关意味着存在不全为零的 $k_i$ 使 $\sum k_i u_i=0$。将整条关系送入 $\mathcal A$，得 $\sum k_i\mathcal A(u_i)=0$，同一组非零系数证明像组相关。</p>
+      <p><strong>命题 B：像组无关 ⇒ 原组无关，也不要求单射。</strong>若 $\sum k_i u_i=0$，作用后得 $\sum k_i\mathcal A(u_i)=0$。由像组无关，所有 $k_i=0$。</p>
+      <p><strong>命题 C：要保证每个无关组的像仍无关，充要条件是 $\mathcal A$ 单射。</strong>充分性：若原组无关且 $\sum k_i\mathcal A(u_i)=0$，则 $\mathcal A(\sum k_i u_i)=\mathcal A(0)$。单射给出 $\sum k_i u_i=0$，再由原组无关得所有系数为 0。必要性：若非单射，则有非零 $w$ 满足 $\mathcal A(w)=0$；单个非零向量组成的组 $(w)$ 无关，像组 $(0)$ 却相关。</p>
+    </div>
+    <p><strong>快速反例：</strong>投影 $\pi(s,t)=(s,0)$ 是线性映射，但把非零 $e_2$ 变成 0，因此不保证原来的无关组仍无关。以上命题 C 说的是“所有无关组”；某一个无关组被保留，不能反推整个映射单射。</p>
+    <p><strong>现在解决了什么？</strong>我们知道何时可以把线性组合直接搬过映射。下一步利用“每个向量都能由基线性组合”，把无穷多个输入缩减成有限个基向量。</p>
+
+    <h2 id="basis-images">三、为什么只算基向量的像就够了</h2>
+    <p>仍看 $\mathcal T((s,t)^{\mathsf T})=(s+2t,t)^{\mathsf T}$。标准基是 $e_1=(1,0)^{\mathsf T}$、$e_2=(0,1)^{\mathsf T}$。先算</p>
+    <div class="math-block">$$\mathcal T(e_1)=(1,0)^{\mathsf T},\qquad
+    \mathcal T(e_2)=(2,1)^{\mathsf T}.$$</div>
+    <p>任意 $v=se_1+te_2$，于是 $\mathcal T(v)=s\mathcal T(e_1)+t\mathcal T(e_2)$。例如 $v=2e_1+3e_2$，其像就是 $2(1,0)^{\mathsf T}+3(2,1)^{\mathsf T}=(8,3)^{\mathsf T}$。不用再设计一种新解法。</p>
+    <h3>1. 定理 2.1.2：唯一性</h3>
+    <div class="proof-box">
+      <p><strong>条件：</strong>$V_1$ 有一组基 $\varepsilon_1,\ldots,\varepsilon_n$，$\mathcal A,\mathcal B:V_1\to V_2$ 都线性，且在每个基向量上取值相同。</p>
+      <p><strong>思路：</strong>把任意输入展开成基的线性组合，再逐项替换两个映射的基像。</p>
+      <div class="math-block">$$\begin{aligned}
+      v&=\sum_{i=1}^n x_i\varepsilon_i,\\
+      \mathcal A(v)&=\sum_{i=1}^n x_i\mathcal A(\varepsilon_i)
+      =\sum_{i=1}^n x_i\mathcal B(\varepsilon_i)=\mathcal B(v).
+      \end{aligned}$$</div>
+      <p>任意 $v$ 上都相同，因此 $\mathcal A=\mathcal B$。不能省略“两者都线性”的条件。</p>
+    </div>
+    <h3>2. 定理 2.1.3：存在性</h3>
+    <p>反过来，给定输入基 $\varepsilon_1,\ldots,\varepsilon_n$ 和目标空间中<strong>任意</strong> $n$ 个向量 $b_1,\ldots,b_n$，就能定义</p>
+    <div class="math-block">$$\mathcal A\left(\sum_{i=1}^n x_i\varepsilon_i\right)=\sum_{i=1}^n x_i b_i.$$</div>
+    <p><strong>为什么定义合法？</strong>基下坐标唯一，不会出现同一个输入被分配两个输出。<strong>为什么线性？</strong>两输入相加时系数逐项相加，数乘时系数整体乘以标量，上式自然满足两条线性条件。由定理 2.1.2，它还是唯一的。</p>
+    <div class="callout warn"><strong>基像不必无关，也不必非零。</strong>全部取 0 得零映射。必须无关的是“输入基”。若指定的输入有关系 $u_3=u_1+u_2$，则不能随意给三者指定像，必须满足 $\mathcal A(u_3)=\mathcal A(u_1)+\mathcal A(u_2)$。</div>
+    <p><strong>下一步：</strong>基像仍是向量，如何交给矩阵计算？答案是回到第一节：把每个像在目标基下求坐标，再把这些坐标列收集起来。</p>
+
+    <h2 id="matrix-representation">四、从基像到矩阵：每一列到底在记录什么</h2>
+    <h3>1. 对照三个不同的对象</h3>
+    <p>固定同一数域上的有限维空间 $V_1,V_2$，维数分别为 $n,m$；输入有序基 $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)$，目标有序基 $\eta=(\eta_1,\ldots,\eta_m)$。用 $\mathcal A$ 表示<strong>映射本身</strong>，$A$ 表示它在这两组基下的<strong>表示矩阵</strong>。</p>
+    <div class="table-scroll"><table>
+      <tr><th>记号</th><th>含义</th><th>所在对象</th></tr>
+      <tr><td>$v$</td><td>输入向量本身，可以是矩阵或多项式</td><td>$V_1$</td></tr>
+      <tr><td>$x=[v]_{\varepsilon}$</td><td>输入在指定基下的系数列</td><td>$P^{n\times1}$</td></tr>
+      <tr><td>$y=[\mathcal A(v)]_{\eta}$</td><td>输出在目标基下的系数列</td><td>$P^{m\times1}$</td></tr>
+    </table></div>
+    <p>只有采用标准基时，数字列才恰好与原向量的通常写法一致。非标准基下，不能把向量的标准分量直接当作目标坐标。</p>
+    <h3>2. 定义表示矩阵：每次做一道“求坐标”题</h3>
+    <p>对第 $i$ 个输入基，求出 $\mathcal A(\varepsilon_i)$，再解</p>
+    <div class="math-block">$$\mathcal A(\varepsilon_i)=a_{1i}\eta_1+\cdots+a_{mi}\eta_m.$$</div>
+    <p>系数列有 $m$ 个数；一共有 $n$ 个基像，所以把它们依原基的顺序按列放好，就得到 $m\times n$ 矩阵：</p>
+    <div class="math-block">$$A=\big([\mathcal A(\varepsilon_1)]_{\eta},\ldots,
+    [\mathcal A(\varepsilon_n)]_{\eta}\big).$$</div>
+    <p>本讲义也记作 $[\mathcal A]_{\eta\leftarrow\varepsilon}$：箭头提示“输入 $\varepsilon$ 坐标，输出 $\eta$ 坐标”。教材用 $A$ 表示同一件事。</p>
+    <h3 id="coordinate-action">3. 坐标公式为什么是 $y=Ax$</h3>
+    <div class="proof-box">
+      <p><strong>条件：</strong>上述基固定，$\mathcal A$ 线性，$v=\sum x_i\varepsilon_i$。根据前一节，</p>
+      <div class="math-block">$$\begin{aligned}
+      \mathcal A(v)&=\sum_{i=1}^n x_i\mathcal A(\varepsilon_i),\\
+      [\mathcal A(v)]_{\eta}&=\sum_{i=1}^n x_i[\mathcal A(\varepsilon_i)]_{\eta}=Ax.
+      \end{aligned}$$</div>
+      <p>最后一个等号就是“矩阵乘一个列向量 = 用该列向量的分量加权组合矩阵各列”。因此列的顺序不能换成行，也不能随意打乱。</p>
+    </div>
+    <div class="figure">
+      <img src="figures/coordinate-map.svg" alt="上层向量 v 经线性映射 A 得到像；下层输入坐标 x 经表示矩阵 A 得到输出坐标 y，两条路径结果一致">
+      <p class="caption">上层是空间中的对象，下层是坐标列。矩阵 $A$ 负责下层的计算；目标基 $\eta$ 负责把输出坐标还原成真正的像。</p>
+    </div>
+    <div class="callout tip">
+      <strong>表示矩阵题的五步模板：</strong>
+      <ol><li>写清输入、目标空间的维数及两组基的顺序。</li><li>逐个算 $\mathcal A(\varepsilon_i)$。</li><li>逐个解它在目标基 $\eta$ 下的坐标。</li><li>把坐标按列排列成 $A$，检查尺寸 $m\times n$。</li><li>若还要求某个像，先求输入坐标 $x$，算 $y=Ax$，再按需还原 $\mathcal A(v)=\eta y$。</li></ol>
+    </div>
+    <h3>4. 标准基小例题：先看清列排列</h3>
+    <p>设 $\mathcal S((s,t)^{\mathsf T})=(s+2t,2s-t,3s)^{\mathsf T}$，从 $\mathbb R^2$ 到 $\mathbb R^3$，两端均用标准基。输入基有两个，输出坐标有三个，因此先预判矩阵为 $3\times2$。</p>
+    <div class="math-block">$$\mathcal S(e_1)=\begin{bmatrix}1\\2\\3\end{bmatrix},\quad
+    \mathcal S(e_2)=\begin{bmatrix}2\\-1\\0\end{bmatrix},\quad
+    A_{\mathcal S}=\begin{bmatrix}1&2\\2&-1\\3&0\end{bmatrix}.$$</div>
+    <p>例如 $v=(2,-1)^{\mathsf T}$，其像为第一列的 2 倍减第二列，即 $(0,5,6)^{\mathsf T}$。直接代入原映射得到 $(2-2,4+1,6)^{\mathsf T}$，检查一致。</p>
+    <h3>5. 非标准目标基：中间的坐标方程不能省</h3>
+    <p>另取线性映射 $\mathcal T:\mathbb R^2\to\mathbb R^2$，满足 $\mathcal T(e_1)=(3,1)^{\mathsf T}$、$\mathcal T(e_2)=(1,3)^{\mathsf T}$；输入仍用标准基，目标基改为 $\eta_1=(1,1)^{\mathsf T}$、$\eta_2=(1,-1)^{\mathsf T}$。</p>
+    <p><strong>第一列：</strong>令 $(3,1)^{\mathsf T}=c_1\eta_1+c_2\eta_2$，得 $c_1+c_2=3$、$c_1-c_2=1$，所以坐标为 $(2,1)^{\mathsf T}$。</p>
+    <p><strong>第二列：</strong>令 $(1,3)^{\mathsf T}=d_1\eta_1+d_2\eta_2$，得 $d_1+d_2=1$、$d_1-d_2=3$，所以坐标为 $(2,-1)^{\mathsf T}$。</p>
+    <div class="math-block">$$A_{\eta\leftarrow\mathrm{std}}=\begin{bmatrix}2&2\\1&-1\end{bmatrix}.$$</div>
+    <p><strong>求具体像：</strong>输入 $v=(1,2)^{\mathsf T}$ 的标准坐标为 $(1,2)^{\mathsf T}$，所以</p>
+    <div class="math-block">$$y=\begin{bmatrix}2&2\\1&-1\end{bmatrix}\begin{bmatrix}1\\2\end{bmatrix}
+    =\begin{bmatrix}6\\-1\end{bmatrix}.$$</div>
+    <p>这里 $(6,-1)^{\mathsf T}$ 是<strong>输出的 $\eta$ 坐标</strong>。真正的输出为 $6\eta_1-\eta_2=(5,7)^{\mathsf T}$。直接用基像算 $\mathcal T(e_1)+2\mathcal T(e_2)=(5,7)^{\mathsf T}$，再次一致。</p>
+    <div class="callout warn"><strong>错误定位：</strong>直接把 $(3,1)^{\mathsf T}$、$(1,3)^{\mathsf T}$ 排成列，得到的是“输出也用标准基”时的矩阵，并非题目要求的矩阵。不是基像算错，而是漏了目标坐标转换。</div>
+    <h3 id="derivative-map">6. 换一种对象：导数映射的矩阵</h3>
+    <p>教材例 2.1.5 的 $n=4$ 情形：$\mathbb R[x]_4$ 表示<strong>次数小于 4</strong>的实多项式空间（含零多项式），维数为 4；$\mathbb R[x]_3$ 维数为 3。定义 $D(f)=f'$。求导满足 $(af+bg)'=af'+bg'$，因此是线性映射。</p>
+    <p>输入基 $\varepsilon=(1,x,x^2,x^3)$，目标基 $\eta=(1,x,x^2)$。按五步模板列出每个基像：</p>
+    <div class="table-scroll"><table>
+      <tr><th>输入基</th><th>求导后的像</th><th>目标基下坐标（矩阵的列）</th></tr>
+      <tr><td>$1$</td><td>$0$</td><td>$(0,0,0)^{\mathsf T}$</td></tr>
+      <tr><td>$x$</td><td>$1$</td><td>$(1,0,0)^{\mathsf T}$</td></tr>
+      <tr><td>$x^2$</td><td>$2x$</td><td>$(0,2,0)^{\mathsf T}$</td></tr>
+      <tr><td>$x^3$</td><td>$3x^2$</td><td>$(0,0,3)^{\mathsf T}$</td></tr>
+    </table></div>
+    <div class="math-block">$$[D]_{\eta\leftarrow\varepsilon}=\begin{bmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\end{bmatrix}.$$</div>
+    <p>给 $f=2-x+3x^2+x^3$，先读出 $[f]_{\varepsilon}=(2,-1,3,1)^{\mathsf T}$，再算</p>
+    <div class="math-block">$$[D(f)]_{\eta}=\begin{bmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\end{bmatrix}
+    \begin{bmatrix}2\\-1\\3\\1\end{bmatrix}=\begin{bmatrix}-1\\6\\3\end{bmatrix}.$$</div>
+    <p>还原为多项式 $D(f)=-1+6x+3x^2$，与直接求导一致。第一列全零是因为常数求导为零，不表示矩阵不能作为表示矩阵；线性映射也不必对应方阵或可逆矩阵。</p>
+    <p><strong>到这里：</strong>只要两组基固定，每个线性映射就有唯一矩阵。下一节回答两件事：连续做两次作用为什么对应矩阵相乘？基改变时，同一个作用的矩阵为什么改变？</p>
+
+    <h2 id="map-operations">五、映射运算与换基：从坐标路径推出公式</h2>
+    <h3>1. 运算条件和矩阵乘法顺序</h3>
+    <p>两个映射 $\mathcal A,\mathcal B:V_1\to V_2$ 的输入、目标相同，才能相加；在固定相同基下，$(\mathcal A+\mathcal B)(v)=\mathcal A(v)+\mathcal B(v)$、$(k\mathcal A)(v)=k\mathcal A(v)$ 的矩阵分别为 $A+B$、$kA$。</p>
+    <p>复合则要求前一个映射的目标与后一个的定义域衔接：$\mathcal A:V_1\to V_2$、$\mathcal B:V_2\to V_3$，中间空间使用<strong>同一组基</strong>。输入坐标 $x$ 先变成 $Ax$，再变成 $B(Ax)$，故</p>
+    <div class="math-block">$$[\mathcal B\circ\mathcal A]=BA,\qquad
+    (\ell\times m)(m\times n)=\ell\times n.$$</div>
+    <p>先执行的 $A$ 在右边。$A$ 的<strong>行数</strong>等于 $B$ 的<strong>列数</strong>，都是中间空间维数 $m$。例如 $\mathcal A(s,t)=(s,2t)$ 后接 $\mathcal B(u,v)=u+v$，复合为 $s+2t$，对应 $\begin{bmatrix}1&1\end{bmatrix}\begin{bmatrix}1&0\\0&2\end{bmatrix}=\begin{bmatrix}1&2\end{bmatrix}$。</p>
+    <p><strong>定理 2.1.6 的含义：</strong>固定两组基后，线性映射空间 $L(V_1,V_2)$ 与矩阵空间 $P^{m\times n}$ 同构。每个映射给唯一矩阵；每个矩阵的列指定基像，再由定理 2.1.3 构造唯一映射；加法和数乘也保持。因此 $\dim L(V_1,V_2)=mn$。这里“同构”连接的是两个<strong>映射/矩阵组成的空间</strong>，不是宣称每个 $\mathcal A$ 自己都是同构。</p>
+    <h3 id="basis-change">2. 先区分：改变向量，还是只改变它的坐标</h3>
+    <p>映射把 $v$ 变成 $\mathcal A(v)$；换基时 $v$ 和 $\mathcal A(v)$ 都没变，只是两端各换一套描述方法。设输入新基和目标新基满足</p>
+    <div class="math-block">$$\varepsilon'=\varepsilon Q,\qquad\eta'=\eta P.$$</div>
+    <p>$Q$ 的每列是输入新基在输入旧基下的坐标，尺寸 $n\times n$；$P$ 的每列是目标新基在目标旧基下的坐标，尺寸 $m\times m$。它们都可逆。此处 $P$ 是换基矩阵符号，与前面表示数域的字母 $P$ 语境不同。</p>
+    <p>令 $x,x'$ 为同一个输入的旧、新坐标，$y,y'$ 为同一个输出的旧、新坐标。第一节已经给出</p>
+    <div class="math-block">$$x=Qx',\qquad y=Py',\qquad y=Ax.$$</div>
+    <p>从新输入坐标出发，必须走完三步：<strong>先转旧输入坐标，再作用，最后转新输出坐标</strong>。</p>
+    <div class="proof-box">
+      <div class="math-block">$$x'\ \xrightarrow{\ Q\ }\ x\ \xrightarrow{\ A\ }\ y\ \xrightarrow{\ P^{-1}\ }\ y',$$</div>
+      <div class="math-block">$$y'=P^{-1}y=P^{-1}Ax=P^{-1}AQx'.$$</div>
+      <p>由于这对任意 $x'$ 成立，新表示矩阵就是教材定理 2.1.8 的 $B=P^{-1}AQ$。右侧 $Q$ 和左侧 $P^{-1}$ 的位置来自坐标路径，不靠背口诀。</p>
+    </div>
+    <h3>3. 把新旧基都写出来的完整算例</h3>
+    <p>回到第二节的 $\mathcal T((s,t)^{\mathsf T})=(s+2t,t)^{\mathsf T}$。两端旧基均为标准基，所以 $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$。现在输入新基取 $(e_1+e_2,e_2)$，输出新基取 $(e_1,e_1+e_2)$。</p>
+    <p><strong>步骤 1：按新基的旧坐标排列过渡矩阵。</strong></p>
+    <div class="math-block">$$Q=\begin{bmatrix}1&0\\1&1\end{bmatrix},\qquad
+    P=\begin{bmatrix}1&1\\0&1\end{bmatrix},\qquad
+    P^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix}.$$</div>
+    <p><strong>步骤 2：按坐标路径算。</strong></p>
+    <div class="math-block">$$AQ=\begin{bmatrix}3&2\\1&1\end{bmatrix},\qquad
+    B=P^{-1}AQ=\begin{bmatrix}2&1\\1&1\end{bmatrix}.$$</div>
+    <p><strong>步骤 3：用基像重算两列，检查方向。</strong>第一输入新基 $e_1+e_2$ 的像为 $(3,1)^{\mathsf T}=2e_1+(e_1+e_2)$，输出新坐标是 $(2,1)^{\mathsf T}$。第二输入新基 $e_2$ 的像为 $(2,1)^{\mathsf T}=e_1+(e_1+e_2)$，输出新坐标为 $(1,1)^{\mathsf T}$；恰好是 $B$ 的两列。</p>
+    <p><strong>步骤 4：检查任意输入的一条具体路径。</strong>若输入新坐标为 $(2,1)^{\mathsf T}$，则实际输入 $v=2(e_1+e_2)+e_2=(2,3)^{\mathsf T}$。新矩阵给出 $y'=B(2,1)^{\mathsf T}=(5,3)^{\mathsf T}$，还原输出为 $5e_1+3(e_1+e_2)=(8,3)^{\mathsf T}$，与直接代入 $\mathcal T(v)$ 相同。</p>
+    <div class="callout warn"><strong>何时才是相似变换？</strong>同一空间上的线性变换，且旧输入基=旧输出基、新输入基=新输出基，才有 $P=Q$，退化为 $B=P^{-1}AP$。即便输入输出都是 $\mathbb R^2$，若两端选不同的基，也不能擅自改为相似公式。相似与对角化的详细理论留到后续单元。</div>
+
+    <h2 id="exam-mapping">六、历年题怎么认：题面问法对应哪一步</h2>
+    <div class="table-scroll"><table>
+      <tr><th>材料</th><th>题型与本日边界</th><th>解题入口</th></tr>
+      <tr><td>2016 级，2016–2017 学年；汇编 PDF 第 2 页</td><td>20 分大题中，前两问各 5 分：求基像、求同一基下的矩阵。本页第 8 题给出实际题面和完整解答。</td><td>先代入三个基向量，再把三个像分别转成题给基下的坐标。</td></tr>
+      <tr><td>2018 级标记，2017–2018 学年；汇编 PDF 第 7 页</td><td>线性证明 5 分、非标准基矩阵 10 分，后续正交性暂不展开。</td><td>证明两条线性条件；求基像；解目标坐标；按列排。</td></tr>
+      <tr><td>2012 级，2012–2013 学年；汇编 PDF 第 107 页</td><td>矩阵空间中取基、求 $\mathcal T(X)=PX+XP$ 的表示矩阵。</td><td>输入基是矩阵。对各基矩阵作用后，仍需按第一节习题 12 的办法求坐标。</td></tr>
+    </table></div>
+    <p><strong>看到“求在某基下的矩阵”时：</strong>不要立刻把映射公式的系数抄成矩阵。先问两端用的是否都是标准基；若不是，基像的标准分量还不是答案。第 8 题展示这一转换具体如何做。</p>
+    <div class="callout warn"><strong>本日四项检查：</strong>定义域和目标域是否写清？是否真的求了目标基下的坐标？是否按列排列？结果是否通过维数、基像回代或直接代入检查？上述历年材料用于识别题型，不意味着某一道必考。</div>
+
+    <h2 id="takeaways">七、本单元必须带走的结论</h2>
+    <div class="callout tip"><ol>
+      <li>同一数域上的线性映射同时保持加法、数乘，因此保持所有有限线性组合。</li>
+      <li>输入是一组基时，任意指定基像都能唯一确定一个线性映射；基像不必无关。</li>
+      <li>输入维数 $n$、目标维数 $m$，表示矩阵为 $m\times n$；第 $i$ 列必须是第 $i$ 个输入基像在目标基下的坐标。</li>
+      <li>固定两组基后，$[\mathcal A(v)]_{\eta}=A[v]_{\varepsilon}$。得到输出坐标后，按目标基还原实际向量。</li>
+      <li>若 $\varepsilon'=\varepsilon Q$、$\eta'=\eta P$，则 $B=P^{-1}AQ$；左右转换分别对应输入与输出。</li>
+    </ol></div>
+    <h2 id="questions">八、课后问答：题面直接展示，提示与解答分别折叠</h2>
+    <p>共 8 题。可先做第 1–4 题巩固，再做第 5–6 题；第 7 题专查定义，第 8 题按试卷前两问作答。每题依次提供“最小提示 → 解题思路 → 完整解答”；第一节三道教材基础题的三层解答也已同步到独立答案文件。</p>
+    <section id="question-q01" data-question-id="lesson03-q01">
+      <h3>1. 概念与证明：为什么基像能确定整个映射？</h3>
+      <p>设 $\varepsilon_1,\ldots,\varepsilon_n$ 是 $V_1$ 的一组基，两个线性映射 $\mathcal A,\mathcal B:V_1\to V_2$ 在每个基向量上相同。证明它们相等；再说明给基像时，目标向量是否必须线性无关。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>取任意 $v=\sum x_i\varepsilon_i$，对两个映射分别使用线性性。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>比较任意输入的像，证明处处相等。再用零映射检验“基像必须无关”这一说法。</p>
+        <p class="details-label">完整解答</p>
+        <p>对任意 $v=\sum x_i\varepsilon_i$，有 $\mathcal A(v)=\sum x_i\mathcal A(\varepsilon_i)=\sum x_i\mathcal B(\varepsilon_i)=\mathcal B(v)$，故 $\mathcal A=\mathcal B$。目标基像组可以任意选，不必无关；全部为 0 时得到零映射。唯一性依赖输入是基及两个映射都线性。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson03-q02">
+      <h3>2. 计算：标准基下的矩形矩阵</h3>
+      <p>设 $\mathcal T:\mathbb R^2\to\mathbb R^3$，$\mathcal T((s,t)^{\mathsf T})=(s+2t,2s-t,3s)^{\mathsf T}$。求两端标准基下的矩阵，并计算 $\mathcal T((2,-1)^{\mathsf T})$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>先预判尺寸 $3\times2$，再算 $\mathcal T(e_1)$、$\mathcal T(e_2)$。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>每个基像已用目标标准基分量给出，因此直接作为列排列；矩阵乘输入坐标后，再代原公式核对。</p>
+        <p class="details-label">完整解答</p>
+        <div class="math-block">$$\mathcal T(e_1)=\begin{bmatrix}1\\2\\3\end{bmatrix},\quad \mathcal T(e_2)=\begin{bmatrix}2\\-1\\0\end{bmatrix},\quad A=\begin{bmatrix}1&2\\2&-1\\3&0\end{bmatrix}.$$</div>
+<div class="math-block">$$A\begin{bmatrix}2\\-1\end{bmatrix}=\begin{bmatrix}0\\5\\6\end{bmatrix}.$$</div><p>矩阵尺寸是 $3\times2$；按列排列基像后，直接代入也得 $(2-2,4+1,6)^{\mathsf T}=(0,5,6)^{\mathsf T}$。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson03-q03">
+      <h3>3. 计算：非标准目标基不能直接抄分量</h3>
+      <p>取输入标准基、目标基 $\eta_1=(1,1)^{\mathsf T}$、$\eta_2=(1,-1)^{\mathsf T}$。已知 $\mathcal T(e_1)=(3,1)^{\mathsf T}$、$\mathcal T(e_2)=(1,3)^{\mathsf T}$。求表示矩阵，以及 $v=(1,2)^{\mathsf T}$ 的像在目标基下的坐标与实际向量。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>先分别解 $c_1\eta_1+c_2\eta_2=\mathcal T(e_i)$。输出坐标与实际向量需分别写出。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>把两次二元方程的解作为两列；乘 $(1,2)^{\mathsf T}$；最后还原成 $\eta_1,\eta_2$ 的线性组合。</p>
+        <p class="details-label">完整解答</p>
+        <p>第一列满足 $c_1+c_2=3,c_1-c_2=1$，所以 $(c_1,c_2)=(2,1)$。第二列满足 $d_1+d_2=1,d_1-d_2=3$，所以 $(d_1,d_2)=(2,-1)$。</p><div class="math-block">$$A=\begin{bmatrix}2&2\\1&-1\end{bmatrix},\qquad [\mathcal T(v)]_{\eta}=A\begin{bmatrix}1\\2\end{bmatrix}=\begin{bmatrix}6\\-1\end{bmatrix}.$$</div><p>实际向量 $\mathcal T(v)=6\eta_1-\eta_2=(5,7)^{\mathsf T}$。检查：$(3,1)^{\mathsf T}+2(1,3)^{\mathsf T}=(5,7)^{\mathsf T}$。因此目标坐标是 $(6,-1)^{\mathsf T}$，不能直接写作实际输出 $(6,-1)^{\mathsf T}$。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson03-q04">
+      <h3>4. 证明与辨析：单射到底用在哪个方向？</h3>
+      <p>证明“原组相关 ⇒ 像组相关”。再判断：（a）像组无关 ⇒ 原组无关，是否需要单射？（b）要保证每个原无关组的像都无关，是否需要单射？写出理由。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>相关性从一组不全为零的系数出发。区分“原组 → 像组”和“像组 → 原组”。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>前两问把原组的线性关系送入映射即可；最后一问从像的零线性组合返回原空间时，才需要单射。</p>
+        <p class="details-label">完整解答</p>
+        <p>原组相关，故存在不全为零的 $k_i$ 使 $\sum k_i u_i=0$。线性性给出 $\sum k_i\mathcal A(u_i)=\mathcal A(0)=0$，同一组系数证明像组相关，不要求单射。</p><p>（a）不需要。若 $\sum k_i u_i=0$，则 $\sum k_i\mathcal A(u_i)=0$。由像组无关，所有系数为零，所以原组无关。</p><p>（b）需要且充分。若 $\mathcal A$ 单射、原组无关，且 $\sum k_i\mathcal A(u_i)=0$，则 $\mathcal A(\sum k_i u_i)=\mathcal A(0)$；由单射得到 $\sum k_i u_i=0$，再由原组无关得所有系数为零。反之，非单射时存在 $w\ne0$ 但 $\mathcal A(w)=0$，无关组 $(w)$ 的像组 $(0)$ 相关。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson03-q05">
+      <h3>5. 计算与推导：一般换基公式</h3>
+      <p>旧基下的矩阵和过渡矩阵为</p><div class="math-block">$$A=\begin{bmatrix}1&2\\0&1\end{bmatrix},\quad P=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad Q=\begin{bmatrix}1&0\\1&1\end{bmatrix}.$$</div><p>约定 $\varepsilon'=\varepsilon Q$、$\eta'=\eta P$。先说明 $x,x',y,y'$ 的关系，推导并计算新矩阵 $B$。为何不能直接用 $P^{-1}AP$？</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>从新输入坐标出发，路径为 $x\prime\to x\to y\to y\prime$，依次乘 $Q,A,P^{-1}$。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>用 $x=Qx\prime$、$y=Ax$、$y=Py\prime$ 消去旧坐标；先算 $AQ$ 再左乘 $P^{-1}$。用两端新基不同解释为何不是相似公式。</p>
+        <p class="details-label">完整解答</p>
+        <div class="math-block">$$y'=P^{-1}y=P^{-1}Ax=P^{-1}AQx',\qquad B=P^{-1}AQ.$$</div><p>这里 $x,x'$ 是输入的旧、新坐标，$y,y'$ 是输出的旧、新坐标。</p><div class="math-block">$$P^{-1}=\begin{bmatrix}1&-1\\0&1\end{bmatrix},\quad AQ=\begin{bmatrix}3&2\\1&1\end{bmatrix},\quad B=\begin{bmatrix}2&1\\1&1\end{bmatrix}.$$</div><p>检查：$PB=\begin{bmatrix}3&2\\1&1\end{bmatrix}=AQ$。$Q$ 处理输入换基，$P$ 处理输出换基，一般不相同。只有同一空间上的变换两端使用同一套旧、新基时，才有 $Q=P$ 并得到 $P^{-1}AP$。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson03-q06">
+      <h3>6. 综合：多项式求导也用同一算法</h3>
+      <p>对 $D:\mathbb R[x]_4\to\mathbb R[x]_3$，$D(f)=f\prime$，在基 $(1,x,x^2,x^3)$ 与 $(1,x,x^2)$ 下求矩阵，并计算 $D(2-x+3x^2+x^3)$。解释第一列为何全零。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>定义域维数 4、目标维数 3；按四个输入基逐个求导。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>把 $0,1,2x,3x^2$ 分别转成目标基坐标作为列，再乘输入多项式的系数列，还原多项式。</p>
+        <p class="details-label">完整解答</p>
+        <p>基像分别是 $0,1,2x,3x^2$；第一列全零来自 $D(1)=0$。</p><div class="math-block">$$[D]=\begin{bmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\end{bmatrix},\qquad [f]_{\varepsilon}=\begin{bmatrix}2\\-1\\3\\1\end{bmatrix}.$$</div><div class="math-block">$$[D(f)]_{\eta}=[D][f]_{\varepsilon}=\begin{bmatrix}-1\\6\\3\end{bmatrix}.$$</div><p>所以 $D(f)=-1+6x+3x^2$，与直接求导相同。矩阵 $3\times4$ 正好把四维输入坐标变为三维输出坐标；$\mathbb R[x]_4$ 中多项式的次数小于 4。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson03-q07">
+      <h3>7. 辨析：过零点就一定线性吗？</h3>
+      <p>判断 $F,G,H:\mathbb R\to\mathbb R$ 是否线性：$F(x)=2x$，$G(x)=2x+1$，$H(x)=x^2$。不能只给结论；对线性的验证定义，对非线性的给反例。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>非零的 $G(0)$ 足以否定；对 $H$ 试加法性。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>分别验证 $F$ 的加法和数乘；另外两个只需找到违反必要条件或定义的具体输入。</p>
+        <p class="details-label">完整解答</p>
+        <p>$F$ 线性：$F(u+v)=2u+2v=F(u)+F(v)$，$F(ku)=2ku=kF(u)$，对任意 $u,v,k\in\mathbb R$ 成立。$G$ 非线性，因 $G(0)=1\ne0$。$H$ 虽有 $H(0)=0$，但 $H(1+1)=4\ne2=H(1)+H(1)$，故非线性。过零点是必要条件，不是充分条件。</p>
+      </div>
+    </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson03-q08">
+      <h3>8. 历年题：先求基像，再转成题给基的坐标</h3>
+      <p><strong>实际题面（本日部分）：</strong>2016 级试卷，2016–2017 学年第 1 学期，考试日期 2017 年 1 月 5 日；汇编 PDF 第 2 页第二大题的前两问，各 5 分。设 $\mathbb R^3$ 上线性变换</p>
+<div class="math-block">$$\sigma\!\left(\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}\right)=\begin{bmatrix}x_3\\-2x_1+x_2+a x_3\\x_1\end{bmatrix}.$$</div>
+<p>取基 $\varepsilon_1=(1,0,0)^{\mathsf T}$、$\varepsilon_2=(1,1,0)^{\mathsf T}$、$\varepsilon_3=(1,1,1)^{\mathsf T}$。（1）求三个基向量的像；（2）求 $\sigma$ 在此基下的矩阵。原题后两问为特征值和对角化，不在本日练习范围。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="5" placeholder="先写条件、算法和中间步骤，再核对提示与答案"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+      <summary>最小提示</summary>
+      <p>先分别代入三个基向量。对任意 $(u,v,w)^{\mathsf T}$，解它在题给基下的坐标；不要把基像的标准分量直接排成答案。</p>
+    </details>
+    <details>
+      <summary>解题思路与完整解答</summary>
+      <div class="answer">
+        <p class="details-label">解题思路</p>
+        <p>用 $c_1\varepsilon_1+c_2\varepsilon_2+c_3\varepsilon_3=(u,v,w)^{\mathsf T}$ 得通用坐标公式，再逐列作用于三个基像。</p>
+        <p class="details-label">完整解答</p>
+        <p><strong>（1）求基像。</strong></p>
+<div class="math-block">$$\begin{aligned}
+\sigma(\varepsilon_1)&=(0,-2,1)^{\mathsf T},\\
+\sigma(\varepsilon_2)&=(0,-1,1)^{\mathsf T},\\
+\sigma(\varepsilon_3)&=(1,a-1,1)^{\mathsf T}.
+\end{aligned}$$</div>
+<p><strong>（2）先求通用坐标转换。</strong>展开线性组合得到 $(u,v,w)=(c_1+c_2+c_3,c_2+c_3,c_3)$，从末行向上解得</p>
+<div class="math-block">$$[(u,v,w)^{\mathsf T}]_{\varepsilon}=(u-v,v-w,w)^{\mathsf T}.$$</div>
+<p>因此三个基像的坐标依次为 $(2,-3,1)^{\mathsf T}$、$(1,-2,1)^{\mathsf T}$、$(2-a,a-2,1)^{\mathsf T}$，按列排列：</p>
+<div class="math-block">$$A=\begin{bmatrix}2&1&2-a\\-3&-2&a-2\\1&1&1\end{bmatrix}.$$</div>
+<p><strong>检查一列：</strong>$2\varepsilon_1-3\varepsilon_2+\varepsilon_3=(0,-2,1)^{\mathsf T}=\sigma(\varepsilon_1)$。一般检查可令 $E=(\varepsilon_1,\varepsilon_2,\varepsilon_3)$，验证 $EA=(\sigma(\varepsilon_1),\sigma(\varepsilon_2),\sigma(\varepsilon_3))$。结果与原卷评分答案一致。</p>
+      </div>
+    </details>
+    </section>
+    <h2 id="recall">九、回忆检查与课后任务</h2>
+    <div class="source-box">
+      <p><strong>合上页面自述：</strong>（1）第一节中，求坐标为何是解 $Ec=v$？（2）线性性为什么让系数保持不变？（3）为什么第 $i$ 个基像必须放第 $i$ 列？（4）$Ax$ 得到的是哪套基的坐标？（5）用新坐标出发，为什么先乘 $Q$、最后乘 $P^{-1}$？（6）哪个方向的无关性结论才需要单射？</p>
+      <p><strong>明确作业：</strong>重做本页基础题 11、12、14，尤其写出第 14 题的坐标方向；再完成课后问答 2、3、5、6、8。所有题面和三层解答均在本页及 <a href="lesson03-answer.md">独立答案底稿</a> 中，不需要另找题目。</p>
+      <p><strong>错题记录：</strong>写出“卡在哪一步 → 应调用什么条件 → 正确中间式 → 回代检查”。如果分不清向量与坐标，回到第一节；若会求基像但不会列矩阵，回到第四节非标准基例题；若换基方向反复出错，沿第五节三段坐标路径重推。</p>
+      <p><strong>下一日衔接：</strong>表示矩阵让我们能计算每个像；接下来再问“所有可能的像组成什么空间”“哪些输入被压到 0”，进入 2.2 的值域、核与秩。今天不把这些尚未建立的术语当作解题前提。</p>
+    </div>
+  </main>
+
+  <nav class="lesson-nav">
+    <a href="../lesson02-basis-subspace-inner-product/lesson02.html">上一单元：第 1 章 1.3–1.6</a>
+    <a href="../../学习工作台/">返回学习工作台</a>
+    <a href="../lesson04-range-kernel-transformation/lesson04.html">下一单元：第 4 日 · 值域、核与线性变换</a>
+  </nav>
+</body>
+</html>
+

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识图谱 · 第3章 λ-矩阵与 Jordan 标准形</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --panel: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --line: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  header { padding: 18px 24px 8px; }
+  h1 { margin: 0 0 6px; font-size: 21px; letter-spacing: .2px; }
+  .subtitle { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px 22px;
+    margin-top: 12px; font-size: 12px; color: #475569;
+  }
+  .legend i {
+    display: inline-block; width: 22px; height: 0;
+    border-top: 3px solid #cbd5e1; vertical-align: middle; margin-right: 7px;
+  }
+  .legend i.equiv { border-top-color: #0ea5e9; border-top-style: dashed; }
+  .legend i.struct { border-top-color: #8b5cf6; }
+  .legend i.criterion { border-top-color: #f59e0b; }
+  .dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 6px; vertical-align: -1px;
+  }
+  .graph-wrap {
+    position: relative; margin: 8px 18px 20px;
+    background: var(--panel); border: 1px solid #e2e8f0;
+    border-radius: 14px; box-shadow: 0 6px 22px rgba(15, 23, 42, .07);
+    overflow: hidden;
+  }
+  svg { display: block; width: 100%; height: 820px; touch-action: none; user-select: none; }
+  .link { stroke: var(--line); stroke-width: 1.7; transition: opacity .15s, stroke .15s; }
+  .link.equiv { stroke: #0ea5e9; stroke-dasharray: 7 5; }
+  .link.struct { stroke: #8b5cf6; }
+  .link.criterion { stroke: #f59e0b; }
+  .edge-label {
+    font-size: 11px; fill: #475569; text-anchor: middle;
+    paint-order: stroke; stroke: #ffffff; stroke-width: 4px;
+    stroke-linejoin: round; pointer-events: none; transition: opacity .15s;
+  }
+  .node rect { stroke: #ffffff; stroke-width: 2; filter: drop-shadow(0 2px 4px rgba(15,23,42,.18)); cursor: grab; }
+  .node:active rect { cursor: grabbing; }
+  .node text {
+    fill: #ffffff; font-size: 12px; font-weight: 600;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  .dim { opacity: .13; }
+  .hot.link, .link.hot { stroke: #f59e0b !important; stroke-width: 2.8; }
+  .node.hot rect { stroke: #f59e0b; stroke-width: 3.5; }
+  .edge-label.hot { fill: #b45309; font-weight: 700; }
+  .tooltip {
+    position: absolute; display: none; max-width: 300px;
+    padding: 10px 12px; background: rgba(15, 23, 42, .94); color: #f8fafc;
+    border-radius: 9px; font-size: 12px; line-height: 1.6;
+    pointer-events: none; box-shadow: 0 8px 24px rgba(15,23,42,.25); z-index: 5;
+  }
+  .tooltip b { display: block; margin-bottom: 3px; font-size: 13px; color: #fbbf24; }
+  .hint {
+    position: absolute; right: 14px; bottom: 12px;
+    background: rgba(255,255,255,.9); border: 1px solid #e2e8f0;
+    border-radius: 999px; padding: 6px 12px; font-size: 11px; color: var(--muted);
+  }
+  @media (max-width: 700px) {
+    svg { height: 700px; }
+    header { padding: 14px 16px 6px; }
+    .graph-wrap { margin: 6px 10px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>知识图谱：第3章 · λ-矩阵 ⇄ 三种因子 ⇄ Smith ⇄ 相似 ⇄ Jordan ⇄ 最小多项式</h1>
+  <div class="subtitle">以特征矩阵 λI−A 为入口，把相抵标准形、三种因子、相似判据、Jordan 块/链/标准形和最小多项式连成闭环。</div>
+  <div class="legend">
+    <span><i></i>推导 / 计算</span>
+    <span><i class="equiv"></i>等价 / 保持</span>
+    <span><i class="struct"></i>结构分解</span>
+    <span><i class="criterion"></i>判据</span>
+    <span><b class="dot" style="background:#64748b"></b>λ-矩阵语言</span>
+    <span><b class="dot" style="background:#7c3aed"></b>三种因子</span>
+    <span><b class="dot" style="background:#0ea5e9"></b>标准形</span>
+    <span><b class="dot" style="background:#059669"></b>Jordan 结构</span>
+    <span><b class="dot" style="background:#f59e0b"></b>多项式</span>
+    <span><b class="dot" style="background:#ea580c"></b>判据</span>
+  </div>
+</header>
+
+<div class="graph-wrap" id="wrap">
+  <svg id="graph" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+      </marker>
+      <marker id="arrow-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+      </marker>
+    </defs>
+    <g id="linkLayer"></g>
+    <g id="labelLayer"></g>
+    <g id="nodeLayer"></g>
+  </svg>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="hint">悬停高亮 · 拖动节点 · 依据戴华教材第3章印刷82–116页 · 课件《矩阵论3》 · 第8–11讲</div>
+</div>
+
+<script>
+(function () {
+  const WIDTH = 1200, HEIGHT = 820;
+  const svg = document.getElementById("graph");
+  svg.setAttribute("viewBox", "0 0 " + WIDTH + " " + HEIGHT);
+  const linkLayer = document.getElementById("linkLayer");
+  const labelLayer = document.getElementById("labelLayer");
+  const nodeLayer = document.getElementById("nodeLayer");
+  const tooltip = document.getElementById("tooltip");
+  const wrap = document.getElementById("wrap");
+
+  const COLORS = {
+    basic: "#64748b",
+    factor: "#7c3aed",
+    decomp: "#0ea5e9",
+    struct: "#059669",
+    poly: "#f59e0b",
+    crit: "#ea580c"
+  };
+
+  const nodes = [
+    { id: "LM", label: "λ-矩阵 A(λ)", cat: "basic", desc: "元素为多项式的矩阵；特征是 λI−A。" },
+    { id: "CHAR", label: "特征矩阵 λI−A", cat: "basic", desc: "把数字矩阵 A 装进 λ-矩阵，因子都从它算。" },
+    { id: "OP", label: "初等行列变换", cat: "basic", desc: "倍加、互换、乘非零常数；保持相抵类。" },
+    { id: "EQ", label: "相抵", cat: "basic", desc: "A(λ) 与 B(λ) 经可逆 λ-矩阵变换相连。" },
+    { id: "RANK", label: "秩 r", cat: "basic", desc: "Smith 对角线非零元个数，也是重组因子的补位依据。" },
+    { id: "SMITH", label: "Smith 标准形", cat: "decomp", desc: "diag(d₁,…,dᵣ,0,…,0)，相抵标准形且唯一。" },
+    { id: "D", label: "行列式因子 Dₖ", cat: "factor", desc: "全部 k 阶子式的首一最大公因式，相抵不变量。" },
+    { id: "DI", label: "不变因子 dₖ", cat: "factor", desc: "Smith 非零对角元，d₁|…|dᵣ，dₖ=Dₖ/Dₖ₋₁。" },
+    { id: "E", label: "初等因子 (λ−a)^k", cat: "factor", desc: "把每个 dᵢ 在复数域分解，每个正指数幂记一份。" },
+    { id: "RE", label: "因子重组", cat: "factor", desc: "按根分组、指数右对齐、左补0，空位填1。" },
+    { id: "SIM", label: "数字矩阵相似", cat: "crit", desc: "A∼B ⇔ λI−A 与 λI−B 相抵。" },
+    { id: "J", label: "Jordan 标准形", cat: "decomp", desc: "复矩阵相似于块对角 J，块次序可交换。" },
+    { id: "B", label: "Jordan 块 Jₖ(a)", cat: "struct", desc: "一份初等因子对应一块，主对角 a，上次对角 1。" },
+    { id: "CHAIN", label: "Jordan 链", cat: "struct", desc: "一块对应一条广义特征向量链，链长=块阶。" },
+    { id: "GV", label: "广义特征向量", cat: "struct", desc: "(A−aI)vⱼ=vⱼ₋₁，链尾是普通特征向量。" },
+    { id: "P", label: "换基矩阵 P", cat: "struct", desc: "列按链排列，使 AP=PJ。" },
+    { id: "GEO", label: "几何重数 ker(A−aI)", cat: "struct", desc: "等于同根 Jordan 块数，也等于链数。" },
+    { id: "EIG", label: "特征值 a", cat: "struct", desc: "初等因子的根，Jordan 块对角元。" },
+    { id: "F", label: "特征多项式 f_A", cat: "poly", desc: "det(λI−A)=∏dᵢ=∏初等因子。" },
+    { id: "M", label: "最小多项式 m_A", cat: "poly", desc: "首一最低次化零式；m_A=dᵣ=lcm(初等因子)。" },
+    { id: "CH", label: "Cayley–Hamilton", cat: "poly", desc: "f_A(A)=0，保证 m_A|f_A。" },
+    { id: "DIAG", label: "可对角化", cat: "crit", desc: "复数域 ⇔ 初等因子全一次 ⇔ m_A 无重根。" },
+    { id: "CANCEL", label: "消去律/零因子", cat: "crit", desc: "数域中 kα=0 ⇒ k=0 或 α=0；用于链尾回推。" },
+  ];
+
+  const nodeMap = {};
+  nodes.forEach(function (n) {
+    n.el = null;
+    n.w = estimateWidth(n.label);
+    nodeMap[n.id] = n;
+    const a = (nodes.indexOf(n) / nodes.length) * Math.PI * 2;
+    n.x = WIDTH / 2 + Math.cos(a) * 323 + (Math.random() - .5) * 50;
+    n.y = HEIGHT / 2 + Math.sin(a) * 273 + (Math.random() - .5) * 50;
+    n.vx = 0; n.vy = 0;
+  });
+
+  function estimateWidth(label) {
+    let w = 0;
+    for (const ch of label) {
+      w += ch.charCodeAt(0) > 255 ? 13 : 7.2;
+    }
+    return Math.max(78, Math.round(w + 26));
+  }
+
+  const links = [
+    ["LM", "CHAR", "取特征矩阵", "derive"],
+    ["LM", "OP", "合法变换", "derive"],
+    ["OP", "EQ", "定义相抵", "derive"],
+    ["EQ", "SMITH", "化为唯一形", "derive"],
+    ["CHAR", "RANK", "求秩", "derive"],
+    ["RANK", "SMITH", "决定尾零", "derive"],
+    ["SMITH", "DI", "非零对角元", "derive"],
+    ["D", "DI", "相邻取商", "derive"],
+    ["DI", "E", "复数域分解", "derive"],
+    ["E", "RE", "按根右对齐", "derive"],
+    ["RE", "DI", "还原不变因子", "derive"],
+    ["DI", "F", "连乘", "derive"],
+    ["CHAR", "F", "取行列式", "derive"],
+    ["SIM", "EQ", "A∼B ⇔ 相抵", "equiv"],
+    ["D", "SIM", "逐阶相同", "equiv"],
+    ["E", "SIM", "含重数比较", "equiv"],
+    ["E", "B", "一份幂 ⇔ 一块", "struct"],
+    ["B", "J", "按对角拼装", "struct"],
+    ["J", "SIM", "相似于 A", "struct"],
+    ["B", "CHAIN", "对应一条", "struct"],
+    ["CHAIN", "GV", "由…组成", "struct"],
+    ["GV", "P", "按链排成列", "struct"],
+    ["P", "SIM", "AP=PJ", "struct"],
+    ["CANCEL", "GV", "链尾回推依据", "derive"],
+    ["B", "GEO", "块数", "struct"],
+    ["E", "GEO", "同根份数", "struct"],
+    ["E", "EIG", "根为", "derive"],
+    ["EIG", "B", "块对角 a", "struct"],
+    ["DI", "M", "最后一项 dᵣ", "derive"],
+    ["E", "M", "同根最大指数", "derive"],
+    ["M", "F", "m_A | f_A", "derive"],
+    ["CH", "M", "化零保证", "derive"],
+    ["E", "DIAG", "全为一次", "criterion"],
+    ["M", "DIAG", "无重根", "criterion"],
+  ];
+
+  links.forEach(function (l) {
+    l.s = nodeMap[l[0]];
+    l.t = nodeMap[l[1]];
+    l.labelText = l[2];
+    l.kind = l[3];
+    l.line = null;
+    l.text = null;
+  });
+
+  function svgEl(tag, attrs) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  links.forEach(function (l) {
+    const line = svgEl("line", {
+      "class": "link " + l.kind,
+      "marker-end": "url(#arrow-end)"
+    });
+    if (l.kind === "equiv") line.setAttribute("marker-start", "url(#arrow-start)");
+    linkLayer.appendChild(line);
+    l.line = line;
+
+    const text = svgEl("text", { "class": "edge-label" });
+    text.textContent = l.labelText;
+    labelLayer.appendChild(text);
+    l.text = text;
+  });
+
+  nodes.forEach(function (n) {
+    const g = svgEl("g", { "class": "node" });
+    const rect = svgEl("rect", {
+      x: -n.w / 2, y: -16, width: n.w, height: 32, rx: 10, ry: 10,
+      fill: COLORS[n.cat]
+    });
+    const t = svgEl("text", { x: 0, y: 1 });
+    t.textContent = n.label;
+    g.appendChild(rect);
+    g.appendChild(t);
+    nodeLayer.appendChild(g);
+    n.el = g;
+
+    g.addEventListener("pointerenter", function (e) {
+      highlight(n.id);
+      tooltip.innerHTML = "<b>" + n.label + "</b>" + n.desc;
+      tooltip.style.display = "block";
+      moveTip(e);
+    });
+    g.addEventListener("pointermove", function (e) {
+      if (dragging === n) { moveTip(e); }
+    });
+    g.addEventListener("pointerleave", function () {
+      highlight(null);
+      tooltip.style.display = "none";
+    });
+    g.addEventListener("pointerdown", function (e) {
+      dragging = n;
+      alpha = Math.max(alpha, .45);
+      g.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      kick();
+    });
+  });
+
+  function moveTip(e) {
+    const r = wrap.getBoundingClientRect();
+    let x = e.clientX - r.left + 14;
+    let y = e.clientY - r.top + 14;
+    if (x + 310 > r.width) x = e.clientX - r.left - 320;
+    if (y + 110 > r.height) y = e.clientY - r.top - 120;
+    tooltip.style.left = x + "px";
+    tooltip.style.top = y + "px";
+  }
+
+  function highlight(id) {
+    nodes.forEach(function (n) {
+      const near = id && (n.id === id || links.some(function (l) {
+        return (l[0] === id && l[1] === n.id) || (l[1] === id && l[0] === n.id);
+      }));
+      n.el.classList.toggle("dim", !!id && !near);
+      n.el.classList.toggle("hot", !!id && n.id === id);
+    });
+    links.forEach(function (l) {
+      const on = !!id && (l[0] === id || l[1] === id);
+      l.line.classList.toggle("dim", !!id && !on);
+      l.line.classList.toggle("hot", on);
+      l.text.classList.toggle("dim", !!id && !on);
+      l.text.classList.toggle("hot", on);
+    });
+  }
+
+  let alpha = 1;
+  let dragging = null;
+  let running = false;
+
+  function tick() {
+    alpha *= .982;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d2 = dx * dx + dy * dy + 1;
+        if (d2 < 900) d2 = 900;
+        const d = Math.sqrt(d2);
+        const f = Math.min(9, (6800 / d2) * alpha);
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        if (a !== dragging) { a.vx -= fx; a.vy -= fy; }
+        if (b !== dragging) { b.vx += fx; b.vy += fy; }
+      }
+    }
+
+    links.forEach(function (l) {
+      const s = l.s, t = l.t;
+      const dx = t.x - s.x, dy = t.y - s.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const rest = l.kind === "criterion" ? 175 : 155;
+      const f = (d - rest) * .014 * alpha;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      if (s !== dragging) { s.vx += fx; s.vy += fy; }
+      if (t !== dragging) { t.vx -= fx; t.vy -= fy; }
+    });
+
+    nodes.forEach(function (n) {
+      if (n === dragging) { n.vx = 0; n.vy = 0; return; }
+      n.vx += (WIDTH / 2 - n.x) * .0011 * alpha;
+      n.vy += (HEIGHT / 2 - n.y) * .0011 * alpha;
+      n.vx = Math.max(-14, Math.min(14, n.vx * .84));
+      n.vy = Math.max(-14, Math.min(14, n.vy * .84));
+      n.x = Math.max(65, Math.min(WIDTH - 65, n.x + n.vx));
+      n.y = Math.max(32, Math.min(HEIGHT - 32, n.y + n.vy));
+    });
+  }
+
+  function render() {
+    links.forEach(function (l) {
+      const s = l.s, t = l.t;
+      const dx = t.x - s.x, dy = t.y - s.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      const pad = 28;
+      l.line.setAttribute("x1", s.x + ux * pad);
+      l.line.setAttribute("y1", s.y + uy * pad);
+      l.line.setAttribute("x2", t.x - ux * pad);
+      l.line.setAttribute("y2", t.y - uy * pad);
+      const mx = (s.x + t.x) / 2 - uy * 11;
+      const my = (s.y + t.y) / 2 + ux * 11;
+      l.text.setAttribute("x", mx);
+      l.text.setAttribute("y", my);
+    });
+    nodes.forEach(function (n) {
+      n.el.setAttribute("transform", "translate(" + n.x + "," + n.y + ")");
+    });
+  }
+
+  function loop() {
+    tick();
+    render();
+    if (dragging || alpha > .006) {
+      requestAnimationFrame(loop);
+    } else {
+      running = false;
+    }
+  }
+
+  function kick() {
+    if (!running) {
+      running = true;
+      requestAnimationFrame(loop);
+    }
+  }
+
+  svg.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    dragging.x = Math.max(65, Math.min(WIDTH - 65, p.x));
+    dragging.y = Math.max(32, Math.min(HEIGHT - 32, p.y));
+    dragging.vx = 0; dragging.vy = 0;
+    render();
+  });
+  svg.addEventListener("pointerup", function () { dragging = null; kick(); });
+  svg.addEventListener("pointercancel", function () { dragging = null; kick(); });
+
+  render();
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第18讲 · 广义逆与线性方程组的相容性</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第8章 §8.1–8.2 · 第18讲</div>
+    <h1>广义逆与线性方程组的相容性</h1>
+    <p class="subtitle">先看右端项能不能由列向量拼出来，再用减号逆找一个解，沿零空间找全所有解。</p>
+    <ul class="goals">
+      <li>读懂四条 Penrose 方程，讲清楚减号逆 $G$ 为什么满足 $AGA=A$。</li>
+      <li>会构造并验算一个减号逆，用 $AGb=b$ 判断相容性。</li>
+      <li>能说明 $I_n-GA$ 如何生成零空间，写出通解并数清独立参数。</li>
+      <li>能区分精确解、极小范数解和最小二乘解，为第19讲的加号逆做准备。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与课堂导出</strong>
+      <ul>
+        <li>戴华《矩阵论》§8.1–8.2，印刷233–236页（至 §8.3 前）/ PDF240–243页。第8章习题2、3见印刷246页 / PDF253页。<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=240">打开教材</a></li>
+        <li>《矩阵论8》第2–3张列 Penrose 方程，第4–8张讲减号逆及秩，第9–12张讲相容、通解和矩阵方程。第14、18、21张用于衔接下一讲。<a href="../../课件_按单元划分/矩阵论8.ppt">打开课件</a></li>
+        <li>试卷汇编 PDF87、93–94、95–97、100、105–106页。知识点整理 PNG120–121 可作术语速查，其中用复数记号；本讲按教材在实数域使用转置。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案%EF%BC%88%E6%AF%94%E8%BE%83%E5%85%A8%EF%BC%89(4).pdf#page=105">打开试卷汇编</a></li>
+      </ul>
+      <details>
+        <summary>课堂重点与回听位置</summary>
+        <ul>
+          <li><strong>11月20日 14:00，约 13:11、25:34、39:16。</strong>先把四类广义逆放到解方程的场景中，再用 $b=Ay$ 推出 $AGA=A$。老师特意解释了为什么要取单位向量逐列比较。存在性部分用奇异值分解说明，课件用的是行列变换后的秩标准形。</li>
+          <li><strong>11月20日 14:55，约 12:06、24:15。</strong>课堂来回证明零空间和 $I-GA$ 的列空间相等，再把有解时的解集想成沿零空间平移。本讲把这两步写成可独立复述的短证明。</li>
+          <li><strong>11月24日两节逐字稿，11月27日 14:55（概要约 10:52 起）。</strong>老师强调做综合题时先列出满秩分解和求 $A^+$ 的中间矩阵，再代回判相容，并写准解的名称。求 $A^+$ 的系统算法安排在第19讲。</li>
+        </ul>
+        <p>11月20日时间点取自同节《课程概要》，并用「字幕整理_术语校对」核对。11月24日两节在现有概要目录中缺失，相关课堂侧重依据逐字稿。</p>
+      </details>
+    </div>
+
+    <h2 id="consistency">一、右端项能由这些列向量拼出来吗？</h2>
+    <p>先回忆第4讲的列空间、零空间和秩—零度定理，再回忆第12讲从原矩阵取主元列的方法。设 $A=\begin{bmatrix}1&amp;2&amp;1\\2&amp;4&amp;2\end{bmatrix}$。第2列是第1列的两倍，第3列与第1列相同，所以</p>
+    $$Ax=(x_1+2x_2+x_3)\begin{bmatrix}1\\2\end{bmatrix}.$$
+    <p><strong>相容</strong>就是 $Ax=b$ 至少有一个解。用列空间记号，$b\in R(A)$，也等价于 $\operatorname{rank}[A\mid b]=\operatorname{rank}(A)$。取 $b=(3,6)^{\mathsf T}$，只需让 $x_1+2x_2+x_3=3$，例如 $x=(3,0,0)^{\mathsf T}$。换成 $\tilde b=(3,5)^{\mathsf T}$，第一行要求这个和为 $3$，第二行要求它为 $5/2$，所以不相容。</p>
+    <p>现在固定 $A$，希望找一个矩阵 $G$。右端项只要能实现，$Gb$ 就交出一组可用的系数。因为 $b$ 有 $m$ 个分量，$Gb$ 要有 $n$ 个分量，所以 $G$ 的形状是 $n\times m$。</p>
+
+    <h2 id="penrose">二、把“能解的方程都给一个解”写成矩阵等式</h2>
+    <div class="callout tip">
+      <p><strong>教材定义8.1.1。</strong>设 $A\in\mathbb R^{m\times n}$，$G\in\mathbb R^{n\times m}$。$G$ 满足下列一个或多个 Penrose 方程时，称为相应类型的广义逆。</p>
+      $$\begin{aligned}
+      (1)\;&amp;AGA=A, &amp;(2)\;&amp;GAG=G,\\
+      (3)\;&amp;(AG)^{\mathsf T}=AG, &amp;(4)\;&amp;(GA)^{\mathsf T}=GA.
+      \end{aligned}$$
+    </div>
+    <p>本讲取 $G=\begin{bmatrix}1&amp;0\\0&amp;0\\0&amp;0\end{bmatrix}$。算得 $AG=\begin{bmatrix}1&amp;0\\2&amp;0\end{bmatrix}$、$GA=\begin{bmatrix}1&amp;2&amp;1\\0&amp;0&amp;0\\0&amp;0&amp;0\end{bmatrix}$，再乘得 $(AG)A=A$、$(GA)G=G$。两个方阵都不对称，所以这个 $G$ 满足（1）（2），不满足（3）（4）。对 $b=(3,6)^{\mathsf T}$，$G$ 只取第一分量，交出 $(3,0,0)^{\mathsf T}$，代回刚好恢复 $(3,6)^{\mathsf T}$。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">满足的编号</th><th scope="col">记号</th><th scope="col">用来解决什么问题</th></tr></thead>
+        <tbody>
+          <tr><td>$\{1\}$</td><td>减号逆 $A^-$</td><td>相容时，$A^-b$ 给出一个精确解。</td></tr>
+          <tr><td>$\{1,4\}$</td><td>极小范数广义逆 $A_m^-$</td><td>相容时，在所有精确解中选长度最短的 $x$。</td></tr>
+          <tr><td>$\{1,3\}$</td><td>最小二乘广义逆 $A_l^-$</td><td>让残差长度 $\|Ax-b\|_2$ 最小。</td></tr>
+          <tr><td>$\{1,2,3,4\}$</td><td>加号逆 $A^+$</td><td>先让残差最小，再从达到该残差的 $x$ 中选最短的一个。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>$A\{1\}$ 是所有满足（1）的 $G$ 的集合，允许其中某个 $G$ 同时满足其他条件。减号逆用 $A^-$ 表示；可逆方阵的普通逆写作 $A^{-1}$。</p>
+
+    <h3 id="minus-inverse">为什么（1）就够了？</h3>
+    <p><strong>定理8.2.3。</strong>固定 $G\in\mathbb R^{n\times m}$，它属于 $A\{1\}$ 当且仅当对每个 $b\in R(A)$，$x=Gb$ 都满足 $Ax=b$。例如本讲所有可实现的 $b$ 都形如 $(s,2s)^{\mathsf T}$，上面的 $G$ 给出 $(s,0,0)^{\mathsf T}$，再乘 $A$ 就回到 $(s,2s)^{\mathsf T}$。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架。</strong>用 $b=Ay$ 描述所有可实现的右端项，再用 $y=e_j$ 把等式落实到每一列。</p>
+      <p>若 $AGA=A$，任取 $b\in R(A)$，写成 $b=Ay$，便有 $AGb=AGAy=Ay=b$。反过来，任取 $y\in\mathbb R^n$，令 $b=Ay$，假设给出 $(AGA)y=Ay$。依次取 $y=e_1,\ldots,e_n$，两边第 $j$ 列对第 $j$ 列相同，所以 $AGA=A$。</p>
+    </div>
+    <p>只验一道题的 $b$ 会漏掉其他列方向。例如 $A=I_2$，$G=\operatorname{diag}(1,0)$ 对 $b=e_1$ 有 $AGb=b$，对 $b=e_2$ 则有 $AGb=0$。因此单次代回验的是这个 $b$，逐列验 $AGA=A$ 才能确认 $G$ 是减号逆。</p>
+
+    <h2 id="construct-inverse">三、怎样构造一个减号逆？</h2>
+    <p><strong>教材定理8.2.1。</strong>若 $r=\operatorname{rank}A\ge1$，可逆矩阵 $P,Q$ 使 $PAQ=J=\begin{bmatrix}I_r&amp;0\\0&amp;0\end{bmatrix}_{m\times n}$，则 $G\in A\{1\}$ 当且仅当</p>
+    $$G=Q\begin{bmatrix}I_r&amp;K\\L&amp;M\end{bmatrix}P,$$
+    <p>其中 $K,L,M$ 可任取，尺寸分别为 $r\times(m-r)$、$(n-r)\times r$、$(n-r)\times(m-r)$。例如对 $A$ 做 $R_2\leftarrow R_2-2R_1$，再做 $C_2\leftarrow C_2-2C_1$、$C_3\leftarrow C_3-C_1$。此时 $P=\begin{bmatrix}1&amp;0\\-2&amp;1\end{bmatrix}$，$Q=\begin{bmatrix}1&amp;-2&amp;-1\\0&amp;1&amp;0\\0&amp;0&amp;1\end{bmatrix}$。三块取零，$G=QJ^{\mathsf T}P=\begin{bmatrix}1&amp;0\\0&amp;0\\0&amp;0\end{bmatrix}$，得到前面用的同一个 $G$。</p>
+    <div class="proof-box">
+      <p>令 $H=Q^{-1}GP^{-1}$。把 $AGA=A$ 左乘 $P$、右乘 $Q$，得到等价条件 $JHJ=J$。分块相乘只保留 $H$ 的左上 $r\times r$ 块，因此该块必须等于 $I_r$，其他块可以任取。当 $A=0$，$AGA=0$ 对所有 $n\times m$ 的 $G$ 都成立。若 $m=n=r$，自由块消失，唯一结果是 $G=A^{-1}$。</p>
+    </div>
+    <details>
+      <summary>手算一个减号逆的捷径：从满秩分解出发</summary>
+      <p>若 $A=BC$，$B$ 列满秩、$C$ 行满秩，找 $U,V$ 使 $UB=I_r$、$CV=I_r$，则 $G=VU$ 满足 $AGA=B(CV)(UB)C=BC=A$。实际可挑可逆的 $r$ 阶子块构造单侧逆。这里 $B=(1,2)^{\mathsf T}$，$C=(1,2,1)$，取 $U=(1,0)$、$V=(1,0,0)^{\mathsf T}$，立即得到同一个 $G$。题目若要求全部减号逆，用上面的分块形式。</p>
+    </details>
+
+    <details>
+      <summary>课堂短证：减号逆的秩为什么至少是 $r$？</summary>
+      <p>定理8.2.2 给出 $\operatorname{rank}G\ge\operatorname{rank}A$，因为 $\operatorname{rank}A=\operatorname{rank}(AGA)\le\operatorname{rank}G$。在本讲的 $G$ 上等号成立。若把 $G$ 的第二列换成零空间向量 $(-1,0,1)^{\mathsf T}$，则 $AG$ 保持原值，仍有 $AGA=A$，而 $G$ 的两列独立，秩升到了 $2$。这就是秩不等式可以严格成立的情形。</p>
+    </details>
+
+    <h2 id="solution-set">四、先判相容，再把所有解写齐</h2>
+    <div class="callout tip">
+      <p><strong>教材定理8.2.5。</strong>先确认 $AGA=A$。于是 $Ax=b$ 相容当且仅当 $AGb=b$。在相容时，通解为</p>
+      $$x=Gb+(I_n-GA)y,\qquad y\in\mathbb R^n.$$
+    </div>
+    <p>用上面的 $G$ 计算 $I_3-GA=\begin{bmatrix}0&amp;-2&amp;-1\\0&amp;1&amp;0\\0&amp;0&amp;1\end{bmatrix}$。对 $b=(3,6)^{\mathsf T}$，$x_0=Gb=(3,0,0)^{\mathsf T}$，左乘 $A$ 恰好得到 $b$。由此</p>
+    $$x=\begin{bmatrix}3\\0\\0\end{bmatrix}
+    +s\begin{bmatrix}-2\\1\\0\end{bmatrix}
+    +t\begin{bmatrix}-1\\0\\1\end{bmatrix},\qquad s,t\in\mathbb R.$$
+    <p>第一列为零，剩下两列独立。这两个方向每加一次，就用第一坐标抵消后两坐标对 $x_1+2x_2+x_3$ 的影响。代回得到 $(3-2s-t)+2s+t=3$。有两个自由参数，也与 $n-r=2$ 一致。</p>
+    <div class="proof-box">
+      <p><strong>为什么判得准？</strong>若有解，写 $b=Ax$，便有 $AGb=AGAx=Ax=b$。若 $AGb=b$，直接取 $x=Gb$ 就得到一个解。</p>
+      <p><strong>为什么没有漏解？</strong>先证 $R(I_n-GA)\subseteq N(A)$，因为 $A(I_n-GA)y=(A-AGA)y=0$。再证反向包含，若 $z\in N(A)$，就有 $Az=0$，于是 $(I_n-GA)z=z$。两边都成立，所以 $R(I_n-GA)=N(A)$。相容时，任一解与 $Gb$ 的差在 $N(A)$ 中，而给 $Gb$ 加任意一个零空间向量仍是解。</p>
+    </div>
+
+    <h3 id="two-right-sides">换一个右端项，答卷应该怎样写？</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">右端项</th><th scope="col">用同一个 $G$ 代回</th><th scope="col">结论</th></tr></thead>
+        <tbody>
+          <tr><td>$(3,6)^{\mathsf T}$</td><td>$A(Gb)=(3,6)^{\mathsf T}=b$</td><td>相容，$Gb$ 是特解，加上零空间得精确通解。</td></tr>
+          <tr><td>$(3,5)^{\mathsf T}$</td><td>$A(G\tilde b)=(3,6)^{\mathsf T}\ne\tilde b$</td><td>不相容。若题目继续问最小二乘，须满足残差最小的要求。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>辨析一。</strong>改取 $G'=\begin{bmatrix}0&amp;0\\1/2&amp;0\\0&amp;0\end{bmatrix}$，也有 $AG'=AG$、$AG'A=A$。相容时它给出另一特解 $(0,3/2,0)^{\mathsf T}$，两特解的差 $(-3,3/2,0)^{\mathsf T}$ 在零空间里。若 $A$ 列满秩，零空间只有零向量，相容时即使减号逆可有多种选法，精确解仍唯一。</p>
+    <p><strong>辨析二。</strong>对不相容的 $\tilde b$，这个 $G$ 给出的残差长度是 $1$。改试 $x=(13/5,0,0)^{\mathsf T}$，则 $Ax-\tilde b=(-2/5,1/5)^{\mathsf T}$，长度是 $1/\sqrt5$。任取减号逆所给的 $G\tilde b$ 可能离最优解还很远。另一边，即使相容也还可以挑最短的解。本例 $b=(3,6)^{\mathsf T}$ 时，$x_*=(1/2,1,1/2)^{\mathsf T}$ 满足 $Ax_*=b$，且与通解中的两个自由方向都正交。加上任何非零自由方向都会增加长度平方，所以它就是极小范数解。第19讲会算出 $A^+$，用它把这两类问题统一起来。</p>
+
+    <h2 id="matrix-equation">五、选读：把同一个思路用到矩阵方程</h2>
+    <details>
+      <summary>Penrose 定理、算例和全部减号逆</summary>
+      <p><strong>定理8.2.4。</strong>设 $A,B,C$ 分别为 $m\times n$、$p\times q$、$m\times q$，$G\in A\{1\}$、$H\in B\{1\}$。则 $AXB=C$ 有解当且仅当 $AGCHB=C$。相容时通解为 $X=GCH+Y-GAYBH$，其中 $Y\in\mathbb R^{n\times p}$ 任意。</p>
+      <p>取 $A=(1,0)$、$B=(1,0)^{\mathsf T}$、$C=(2)$，令 $G=B$、$H=A$，则 $AGCHB=2$，$GCH=\operatorname{diag}(2,0)$。$GAYBH$ 恰好取出 $Y$ 左上角并把其余位置清零，所以通解左上角固定为 $2$，其余三格可任填。这个方程只读取 $X$ 的左上角。</p>
+      <div class="proof-box">
+        <p>若 $C=AXB$，则 $AGCHB=(AGA)X(BHB)=C$。若 $AGCHB=C$，$GCH$ 就是特解。对任意 $Y$，$A(Y-GAYBH)B=AYB-(AGA)Y(BHB)=0$。反过来，只要 $AZB=0$，就有 $Z=Z-GAZBH$，故这样的齐次项生成了全部齐次解。</p>
+      </div>
+      <p><strong>定理8.2.6。</strong>固定一个 $G\in A\{1\}$，把 $A\widehat G A=A$ 看成上面的方程，可将所有减号逆写成 $\widehat G=G+Z-GAZAG$，其中 $Z\in\mathbb R^{n\times m}$ 任意。例如 $A=G=\operatorname{diag}(1,0)$ 时，$GAZAG$ 只保留 $Z_{11}$。于是 $\widehat G_{11}=1$，其余元素任意，和秩标准形的分块结论一致。</p>
+    </details>
+
+    <h2 id="exam-map">六、历年题怎样问</h2>
+    <ul>
+      <li><strong>直接考 §8.2。</strong>汇编《2012年矩阵论试题参考答案》第六题第1问求全部 $\{1\}$ 逆（8分），第3问判矩阵方程是否有解（6分），题面和答案见 PDF105–106页。课后第7、8题保留这两道小问。</li>
+      <li><strong>与第19讲连考。</strong>2011-01-12 A卷第五题（1）（iii）在前两问算出 $A^+$ 后要求判相容，并依情形求通解或极小最小二乘解（5分，累计分差；PDF87、93–94页）。2012-01-09 A卷第三题把满秩分解、$A^+$、判相容与求解放在一道20分题里（PDF95、97页）。课后第6题先练该卷的满秩分解，作为第19讲的入口。</li>
+    </ul>
+    <div class="callout warn">
+      <p><strong>答卷上写完整三步。</strong>先写所用的 $G$ 及其依据，再写出 $x_0=Gb$ 和 $Ax_0$ 的数值，最后写“相容，通解为……”或“不相容”。对于相容题，把 $I_n-GA$ 算出来，并检查独立自由方向是不是 $n-r$ 个。</p>
+    </div>
+
+    <h2 id="quick-practice">七、即时练习与闭卷回忆</h2>
+    <p>仍用本讲的 $A$ 和 $G$，先遮住答案。取 $b=(0,2)^{\mathsf T}$ 和 $b'=(1,2)^{\mathsf T}$，分别算 $Gb$、$AGb$，再对相容的一组写通解。最后回答：为什么 $I_n-GA$ 的列空间一定覆盖整个 $N(A)$？</p>
+    <details>
+      <summary>即时反馈</summary>
+      <p>$Gb=0$，$AGb=0\ne b$，所以第一组不相容。$Gb'=(1,0,0)^{\mathsf T}$，$AGb'=b'$，第二组通解为 $(1-2s-t,s,t)^{\mathsf T}$。覆盖性来自 $Az=0\Rightarrow (I_n-GA)z=z$，即每个零空间向量都能用它自己作为输入生成。</p>
+    </details>
+    <div class="callout tip">
+      <p><strong>闭卷检查。</strong>用一句话解释 $b\in R(A)$。再写出 $AGA=A$ 的两向推理，并回答 $AG$、$GA$、$I_n-GA$ 分别是几阶。最后从零写出相容时的通解公式，指出哪一项在改变 $x$ 而保留 $Ax$。</p>
+    </div>
+
+    <h2 id="exercises">八、课后问答</h2>
+    <p>先做第1–6题，按“写依据、列中间式、代回验证”提交。第7–8题可配合选读，练全部减号逆和矩阵方程。需要再做一题短证明时，选教材第8章习题2（印刷246页 / PDF253页）。</p>
+    <section id="question-q01" data-question-id="lesson18-q01">
+      <h3>1. 四条条件与矩阵形状</h3>
+      <p>若 $A$ 是 $2\times3$ 的实矩阵，写出 $G$、$AG$、$GA$ 的尺寸。写出四条 Penrose 方程，并说明减号逆和加号逆分别要求哪些条件。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$Gb$ 要与未知向量 $x$ 的尺寸一致。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用乘法判断尺寸，再按“两个三因子等式、两个对称条件”的顺序回忆。</p>
+          <p class="details-label">完整解答</p>
+          <p>$G$ 是 $3\times2$，$AG$ 是 $2\times2$，$GA$ 是 $3\times3$。四条方程依次为 $AGA=A$、$GAG=G$、$(AG)^{\mathsf T}=AG$、$(GA)^{\mathsf T}=GA$。减号逆要求满足第（1）条，允许还满足其他条件。加号逆同时满足四条。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson18-q02">
+      <h3>2. 一个右端项与所有右端项</h3>
+      <p>证明 $AGA=A$ 当且仅当 $Gb$ 对每个 $b\in R(A)$ 都是 $Ax=b$ 的解。若只对某个非零 $b$ 验证 $AGb=b$，给出一个不能推出 $AGA=A$ 的反例。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把任意可实现的 $b$ 写成 $Ay$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>一边直接代入，另一边取 $y=e_j$ 比较矩阵各列。反例让 $G$ 只保留一个坐标。</p>
+          <p class="details-label">完整解答</p>
+          <p>若 $AGA=A$，任取 $b\in R(A)$，写成 $b=Ay$ 就有 $AGb=AGAy=Ay=b$。反之任取 $y$，因 $Ay\in R(A)$，有 $(AGA)y=Ay$。在单位向量 $e_j$ 上逐列比较即得 $AGA=A$。取 $A=I_2$、$G=\operatorname{diag}(1,0)$、$b=(1,0)^{\mathsf T}$，此时 $AGb=b$，但 $AGA=G\ne A$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson18-q03">
+      <h3>3. 课件算例：选子块求一个减号逆</h3>
+      <p>《矩阵论8》第6张给出 $A=\begin{bmatrix}1&amp;-1&amp;2\\2&amp;2&amp;3\end{bmatrix}$。求一个减号逆并验算。自编附问：用所得减号逆判断 $b=(1,2)^{\mathsf T}$ 是否相容并给出一个特解。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>前两列组成可逆的 $2\times2$ 矩阵。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>把可逆子块的逆放在 $G$ 的前两行，末行补零，使 $AG$ 直接等于 $I_2$。</p>
+          <p class="details-label">完整解答</p>
+          <p>前两列的子块行列式为 $4$，其逆为 $\frac14\begin{bmatrix}2&amp;1\\-2&amp;1\end{bmatrix}$。取 $G=\frac14\begin{bmatrix}2&amp;1\\-2&amp;1\\0&amp;0\end{bmatrix}$，则 $AG=I_2$，所以 $AGA=A$。$Gb=(1,0,0)^{\mathsf T}$，乘 $A$ 得其第1列 $(1,2)^{\mathsf T}=b$，故相容，$Gb$ 为一个特解。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson18-q04">
+      <h3>4. 通解为什么能覆盖全部自由方向</h3>
+      <p>给定 $AGA=A$。证明 $R(I_n-GA)=N(A)$ 并求 $\operatorname{rank}(I_n-GA)$。若 $Ax=b$ 相容，说明为什么换一个减号逆也能得到同一个解集。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先左乘 $A$，再让零空间里的任意向量 $z$ 代入 $(I_n-GA)z$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>证明两个包含关系，用秩—零度定理数自由方向。比较两个减号逆给出的特解。</p>
+          <p class="details-label">完整解答</p>
+          <p>任取 $y$，$A(I_n-GA)y=0$，故 $R(I_n-GA)\subseteq N(A)$。若 $z\in N(A)$，则 $(I_n-GA)z=z$，反向包含也成立。于是 $\operatorname{rank}(I_n-GA)=\dim N(A)=n-\operatorname{rank}A$。若 $G_1,G_2$ 均为减号逆且方程相容，则 $A(G_1b-G_2b)=b-b=0$。两个特解相差一个零空间向量，且两种写法的齐次项都遍历 $N(A)$，故解集相同。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson18-q05">
+      <h3>5. 教材第8章习题3</h3>
+      <p>求 $A=\begin{bmatrix}2&amp;1&amp;0&amp;1\\1&amp;0&amp;1&amp;1\\1&amp;0&amp;1&amp;1\end{bmatrix}$ 的一个减号逆，并求 $Ax=b$ 的通解，其中 $b=(2,1,1)^{\mathsf T}$。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>取左上角可逆子块，$G$ 的右侧一列和底部两行可先取零。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>前两行加上“第三行等于第二行”决定输出，把 $G$ 构造成只用右端项的前两分量。</p>
+          <p class="details-label">完整解答</p>
+          <p>左上子块 $\begin{bmatrix}2&amp;1\\1&amp;0\end{bmatrix}$ 的逆为 $\begin{bmatrix}0&amp;1\\1&amp;-2\end{bmatrix}$。取 $G=\begin{bmatrix}0&amp;1&amp;0\\1&amp;-2&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{bmatrix}$。$AG=\begin{bmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;1&amp;0\end{bmatrix}$，故 $AGA=A$。$Gb=(1,0,0,0)^{\mathsf T}$，$AGb=b$，方程相容。$I_4-GA$ 的前两列为零，后两列为 $(-1,2,1,0)^{\mathsf T}$ 和 $(-1,1,0,1)^{\mathsf T}$。通解为 $x=(1-s-t,2s+t,s,t)^{\mathsf T}$，$s,t\in\mathbb R$。代回三行依次得 $2,1,1$，两个独立参数符合 $4-2=2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson18-q06">
+      <h3>6. 2012-01-09 A卷第三题（1）</h3>
+      <p>设 $A=\begin{bmatrix}1&amp;1&amp;0&amp;1\\0&amp;1&amp;1&amp;0\\1&amp;2&amp;1&amp;1\end{bmatrix}$、$b=(3,0,4)^{\mathsf T}$，计算 $A$ 的满秩分解（原卷本小问8分，汇编 PDF97页）。自编衔接：用秩或行关系预判此 $b$ 是否相容。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先把第三行约掉，再按行最简形标出主元列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用原矩阵第1、2列组成 $B$，用行最简形的非零行组成 $C$，检查 $BC$。</p>
+          <p class="details-label">完整解答</p>
+          <p>第3行减去前两行，再令第1行减第2行，得非零两行 $(1,0,-1,1)$、$(0,1,1,0)$，主元在第1、2列。故 $A=BC$，$B=\begin{bmatrix}1&amp;1\\0&amp;1\\1&amp;2\end{bmatrix}$，$C=\begin{bmatrix}1&amp;0&amp;-1&amp;1\\0&amp;1&amp;1&amp;0\end{bmatrix}$。后两列由 $-B_{:1}+B_{:2}$ 和 $B_{:1}$ 恢复，且两因子秩均为2。原卷参考解使用另一组基，所得分解等价。自编附问：$A$ 的第三行等于前两行之和，但 $4\ne3+0$，所以不相容。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson18-q07">
+      <h3>7. 2012年参考答案第六题第1问</h3>
+      <p>给定 $A=\begin{bmatrix}1&amp;0\\0&amp;-1\\2&amp;1\end{bmatrix}$，求 $A$ 的全部 $\{1\}$ 逆（8分，汇编 PDF105–106页「2012年矩阵论试题参考答案」）。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$A$ 列满秩，所以 $A(GA-I_2)=0$ 能推出 $GA=I_2$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>令 $G$ 的第三列为 $(a,b)^{\mathsf T}$，逐列解 $GA=I_2$。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A$ 的前两行构成可逆子块，故 $N(A)=\{0\}$。因此 $AGA=A\Leftrightarrow GA=I_2$。设 $G$ 的三列为 $g_1,g_2,g_3$，则 $g_1+2g_3=e_1$、$-g_2+g_3=e_2$。令 $g_3=(a,b)^{\mathsf T}$，得到全部解 $G=\begin{bmatrix}1-2a&amp;a&amp;a\\-2b&amp;-1+b&amp;b\end{bmatrix}$，其中 $a,b\in\mathbb R$ 任意。逐列代回得到 $GA=I_2$，验证任取两参数均成立。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson18-q08">
+      <h3>8. 2012年参考答案第六题第3问</h3>
+      <p>给定 $A=\begin{bmatrix}1&amp;0\\0&amp;-1\\2&amp;1\end{bmatrix}$ 和 $D=\begin{bmatrix}1&amp;1\\1&amp;0\\0&amp;2\end{bmatrix}$，判断矩阵方程 $AX=D$ 是否有解（6分，汇编 PDF105–106页「2012年矩阵论试题参考答案」）。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>从上一题取 $a=b=0$，把 $D$ 的两列视作两个右端项。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>对 $AX=D$，两列必须都相容。等价地检查 $AGD=D$。</p>
+          <p class="details-label">完整解答</p>
+          <p>取 $G=\begin{bmatrix}1&amp;0&amp;0\\0&amp;-1&amp;0\end{bmatrix}$，因 $GA=I_2$，它是减号逆。算得 $GD=\begin{bmatrix}1&amp;1\\-1&amp;0\end{bmatrix}$、$AGD=\begin{bmatrix}1&amp;1\\1&amp;0\\1&amp;2\end{bmatrix}\ne D$。第一列不相容，第二列可以实现，所以整个矩阵方程无解。按行复核：$A$ 的第三行等于第一行的两倍减第二行，$D$ 第一列应满足 $0=2\cdot1-1$，实际不成立。</p>
+        </div>
+      </details>
+    </section>
+    <nav class="lesson-nav" aria-label="讲义导航">
+      <a href="../lesson17-matrix-series-perturbation/lesson17.html">← 第17讲 · 矩阵序列、矩阵级数与扰动</a>
+      <a href="../lesson19-moore-penrose-least-squares/lesson19.html">第19讲 · 极小范数解、最小二乘与 Moore–Penrose 逆 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson18-generalized-inverse-consistency", chapterId: "chapter-08", day: 18 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

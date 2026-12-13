@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第10日 · 矩阵相似的条件与 Jordan 标准形</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第3章3.4、3.5前半 · 第10日</div>
+    <h1>矩阵相似的条件与 Jordan 标准形</h1>
+    <p class="subtitle">用因子判定相似，再把初等因子排成 Jordan 块</p>
+    <ul class="goals">
+      <li>能区分数字矩阵的相似和特征矩阵的相抵，并解释它们为什么等价。</li>
+      <li>能写出比较系数和提取常数余项的证明骨架，指出哪里用到了可逆性。</li>
+      <li>能选择足够的因子来证明相似或否定相似，说明互异特征值的捷径何时适用。</li>
+      <li>能把每份初等因子写成一个 Jordan 块，核对块大小、块数与是否可对角化。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与原卷</strong>
+      <ul>
+        <li>戴华《矩阵论》3.4，印刷102页下半部至104页（止于3.5节标题前）/ PDF109–111页。引理3.4.1–3.4.2、定义3.4.1和定理3.4.1–3.4.3。第3章习题6（1）、7见印刷115页 / PDF122页。</li>
+        <li>3.5前半，印刷104页末至107页例3.5.1结束 / PDF111–114页相应部分。覆盖定义3.5.1、定理3.5.1–3.5.3及例3.5.1。</li>
+        <li>教师课件《矩阵论3》第40–48张。第40–44张讲相似与相抵，第45–47张讲 Jordan 块及其因子，第48张讲由初等因子求标准形和对角化判据。</li>
+        <li>2011-01-12 A卷第一题（2）和（1）（iii），汇编PDF86页，参考答案PDF91页。两小问各4分，分别按累计评分16至20、12至16计算。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、算出三种因子之后，可以回答什么？</h2>
+    <p>第8讲用初等变换求 Smith 形，第9讲学会用三种因子判断两张 λ-矩阵是否相抵。这一讲把已会的计算用在数字矩阵上。比较的是两张特征矩阵，最后回答的是两个数字矩阵能否通过换基互相得到。</p>
+    <details>
+      <summary>前置回顾 · 相似、特征矩阵、三种因子的计算顺序</summary>
+      <p>数字矩阵 $A,B$ 同阶，若有可逆数字矩阵 $S$ 使 $A=SBS^{-1}$，则 $A,B$ 相似。$M_A(\lambda)=\lambda I-A$ 称为 $A$ 的特征矩阵，$\det M_A$ 是特征多项式。第9讲的通常顺序是同阶子式求首一最大公因式得到 $D_k$，再求 $d_k=D_k/D_{k-1}$（$D_0=1$），最后在复数域逐个分解 $d_k$，记下每份正指数的幂。</p>
+    </details>
+    <div class="intuition-box">
+      <p>先看第8讲开头那对矩阵 $A=0_{2\times2}$ 和 $B=\begin{bmatrix}0&-1\\0&0\end{bmatrix}$。两张特征矩阵的行列式都是 $\lambda^2$，但 $\lambda I-A$ 的元素都有因子 $\lambda$，$\lambda I-B$ 却有一个元素1。从第9讲可知，一阶行列式因子不同，两张特征矩阵已能区分开。接下来要解释这为什么能判定 $A,B$ 的相似性。</p>
+    </div>
+    <ul>
+      <li><a href="#characteristic-matrix">先认清比较的对象</a>，看原矩阵和特征矩阵各在式子的哪一层。</li>
+      <li><a href="#similarity-theorem">建立相似判据</a>，再跟着<a href="#constant-multipliers">两个引理</a>读懂判据的证明。</li>
+      <li><a href="#textbook-example">做一道教材相似判定题</a>，知道什么时候需要比较到二阶子式。</li>
+      <li><a href="#jordan-block">认识 Jordan 块</a>，把初等因子变成数字矩阵的标准形，再到<a href="#exam-map">历年题</a>分别练判相似和写标准形。</li>
+    </ul>
+
+    <h2 id="characteristic-matrix">二、题目说“矩阵的因子”，到底从哪里算？</h2>
+    <p><strong>先用白话理解。</strong>把 $A$ 想成一台按固定规则处理输入的机器。想找某个方向上的输入是否只被放大了 $\lambda$ 倍，就把“统一放大 $\lambda$ 倍的结果”减去“按 $A$ 处理的结果”。这个差由 $\lambda I-A$ 给出。先把 $\lambda$ 留空，就能用同一张表检查不同倍数，也能查看每一小块里有哪些共同因子。</p>
+    <div class="callout tip">
+      <p><strong>定义3.4.1。</strong>设 $A$ 是 $n$ 阶数字矩阵。特征矩阵 $M_A(\lambda)=\lambda I-A$ 的行列式因子、不变因子和初等因子，分别称为矩阵 $A$ 的行列式因子、不变因子和初等因子。</p>
+    </div>
+    <p><strong>算例。</strong>取 $A=\operatorname{diag}(2,3)$。输入 $x=(1,0)^{\mathsf T}$，机器给出 $Ax=(2,0)^{\mathsf T}$，所以差为 $M_Ax=(\lambda-2,0)^{\mathsf T}$，在 $\lambda=2$ 时等于0。保留 $\lambda$，写出 $M_A=\operatorname{diag}(\lambda-2,\lambda-3)$，接着算三种因子。</p>
+    <ol>
+      <li><strong>行列式因子 $D_k$ 看同阶小块共有的东西。</strong>一阶看各个格子，$(\lambda-2)-(\lambda-3)=1$，所以 $D_1=1$。二阶只有整个行列式，所以 $D_2=(\lambda-2)(\lambda-3)$。</li>
+      <li><strong>不变因子 $d_k$ 看从上一个阶数到这一个阶数多了什么。</strong>$D_0=1$，所以 $d_1=D_1/D_0=1$，$d_2=D_2/D_1=(\lambda-2)(\lambda-3)$。它们按顺序放在 Smith 形的对角线上。</li>
+      <li><strong>初等因子把每个位置的多项式按根分开记。</strong>$d_1=1$ 没有根可记，$d_2$ 分成 $\lambda-2$ 和 $\lambda-3$ 两份。遇到同一个根时，保留它在该位置的整个幂。</li>
+    </ol>
+    <p><strong>为什么说特征矩阵总是满秩？</strong>判断时看整条多项式是否恒等于零。比如 $M_A(2)=\operatorname{diag}(0,-1)$ 的秩为1，而保留 $\lambda$ 时，行列式含有 $\lambda^2$，所以 $M_A(\lambda)$ 的秩为2。一般 $n$ 阶的最高次项一定是 $\lambda^n$，故特征矩阵的多项式秩总为 $n$。</p>
+
+    <h2 id="similarity-theorem">三、为什么特征矩阵相抵就足以判相似？</h2>
+    <p><strong>先用白话理解。</strong>同一个位置可以用两套坐标轴报出来。数字矩阵相似也是这个意思，同一条处理规则换了一套坐标来记，输入要按新旧坐标换算，输出要换回去。特征矩阵的相抵更像整理一张表，可以分别做可撤销的行操作和列操作。下面的定理把这两个问题接在一起。</p>
+    <div class="callout tip">
+      <p><strong>定理3.4.1。</strong>设 $A,B$ 是同一数域 $F$ 上的 $n$ 阶数字矩阵，则 $A$ 与 $B$ 在 $F$ 上相似，当且仅当 $\lambda I-A$ 与 $\lambda I-B$ 在 $F[\lambda]$ 上相抵。</p>
+    </div>
+    <p><strong>算例。</strong>沿用 $A=\operatorname{diag}(2,3)$，取 $B=\begin{bmatrix}2&1\\0&3\end{bmatrix}$。先从能看见的行列操作验证一次。对 $M_B$ 做 $R_1\leftarrow R_1-R_2$，右上角从 $-1$ 变成 $-1-(\lambda-3)=-(\lambda-2)$。再做 $C_2\leftarrow C_2+C_1$，右上角归零，得到 $M_A$，所以两张特征矩阵相抵。定理告诉我们原矩阵 $A,B$ 相似。</p>
+    <p>也能从换坐标核对同一件事。取 $S=\begin{bmatrix}1&-1\\0&1\end{bmatrix}$，它把 $B$ 使用的坐标换成 $A$ 使用的坐标。拿 $B$ 坐标下的 $x=(0,1)^{\mathsf T}$ 来试，先换坐标得到 $Sx=(-1,1)^{\mathsf T}$，再用 $A$ 处理得 $(-2,3)^{\mathsf T}$。先用 $B$ 处理得到 $(1,3)^{\mathsf T}$，再乘 $S$，同样得到 $(-2,3)^{\mathsf T}$。对两列一起计算得 $AS=SB=\begin{bmatrix}2&-2\\0&3\end{bmatrix}$。因为 $\det S=1$，$S$ 可逆，确有 $A=SBS^{-1}$。</p>
+
+    <h3 id="constant-multipliers">引理3.4.1 · 常数乘子怎样变成同一个换基矩阵？</h3>
+    <p><strong>先用白话理解。</strong>等式对每个 $\lambda$ 都成立，左边每个格子里乘 $\lambda$ 的数和不乘 $\lambda$ 的数，必须分别跟右边对上。就像 $2x+3=ax+b$ 对每个 $x$ 都要成立，乘 $x$ 的数只能是2，剩下的数只能是3。这里把一个数的系数换成了一整张矩阵。</p>
+    <p><strong>条件与结论。</strong>若存在 $n$ 阶数字矩阵 $P,Q$，使 $M_A=PM_BQ$，则 $A$ 与 $B$ 相似。这里从等式本身即可推出 $P,Q$ 可逆。</p>
+    <p><strong>算例。</strong>取 $P=\begin{bmatrix}1&-1\\0&1\end{bmatrix}$、$Q=\begin{bmatrix}1&1\\0&1\end{bmatrix}$。相乘得 $PQ=I_2$。而 $PB=\begin{bmatrix}2&-2\\0&3\end{bmatrix}$，再乘 $Q$ 得 $PBQ=\operatorname{diag}(2,3)$。于是 $PM_BQ=\lambda I_2-\operatorname{diag}(2,3)$。一次项说明两边的操作可以互相撤销，常数项说明撤销前后对应的是哪两个数字矩阵。</p>
+    <div class="proof-box">
+      <p><strong>一般证明。</strong>展开 $\lambda I-A=\lambda PQ-PBQ$。由于 $P,Q$ 不含 $\lambda$，等式的一次项给 $PQ=I$，常数项给 $A=PBQ$。$P,Q$ 为方阵，故 $Q=P^{-1}$，于是 $A=PBP^{-1}$。</p>
+    </div>
+
+    <h3 id="matrix-remainders">引理3.4.2 · 含 λ 的乘子怎样提取常数余项？</h3>
+    <p><strong>先用白话理解。</strong>17个鸡蛋，每盒放5个，可以装3盒，还剩2个。多项式这里也做类似的事，先减去能装进“特征矩阵的倍式”里的部分，一直减到剩下的表里只有固定数字。这张剩下的数字表叫<strong>常数余项</strong>。矩阵相乘讲究先后顺序，所以同一张表从左边减倍式和从右边减倍式，可能剩下不同的数字。</p>
+    <p><strong>条件与结论。</strong>教材设 $A$ 为 $n$ 阶非零数字矩阵，$U,V$ 为同阶 λ-矩阵。存在 λ-矩阵 $Q,R$ 和数字矩阵 $U_0,V_0$，使</p>
+    <div class="math-block">$$U=M_AQ+U_0,\qquad V=RM_A+V_0.$$</div>
+    <p><strong>算例。</strong>令 $A=\operatorname{diag}(2,3)$，$E=\begin{bmatrix}0&1\\0&0\end{bmatrix}$，取 $U=V=I_2+\lambda E$。左乘 $A$ 会把 $E$ 的第一行乘2，所以 $AE=2E$。右乘 $A$ 会把 $E$ 的第二列乘3，所以 $EA=3E$。两边分别减掉所选倍式。</p>
+    <div class="math-block">$$\begin{aligned}
+      I_2+\lambda E&=M_A E+(I_2+2E),\\
+      I_2+\lambda E&=E M_A+(I_2+3E).
+    \end{aligned}$$</div>
+    <p>左边放 $M_A$ 时剩 $U_0=\begin{bmatrix}1&2\\0&1\end{bmatrix}$，右边放 $M_A$ 时剩 $V_0=\begin{bmatrix}1&3\\0&1\end{bmatrix}$。这两个2、3来自实际减掉的倍式。若只把 $\lambda$ 取0，两边都只会得到 $I_2$。</p>
+    <div class="proof-box">
+      <p><strong>一般证明。</strong>若 $U$ 的最高次项为 $\lambda^m C$（$m\ge1$、$C\ne0$），就从 $U$ 减去 $M_A\lambda^{m-1}C$，其最高次项恰好抵消。次数严格下降，重复至常数余项，把每步减去的右侧乘子相加就是 $Q$。同理，从 $V$ 减去 $\lambda^{m-1}C M_A$，即可从右侧提取 $M_A$。零或常数 λ-矩阵取零商。若 $A=0$，直接按 $\lambda I$ 提取所有正次项，结论同样成立。</p>
+      <p>证明还会用到同一个事实。若 $H$ 是非零 λ-矩阵，且最高次项为 $\lambda^m C$，则 $HM_A$ 和 $M_AH$ 的最高次项都为 $\lambda^{m+1}C$。这里最高次项的系数是 $C$，因为 $M_A$ 的一次项系数为 $I$。</p>
+    </div>
+    <p><strong>次数怎么算。</strong>把各格中 $\lambda$ 的最高幂当成这张表的次数。取 $H=\lambda E$，那么 $M_AH=(\lambda^2-2\lambda)E$，$HM_A=(\lambda^2-3\lambda)E$。左右乘积都从一次升到二次，因为 $I_2$ 乘 $E$ 时保留了最高次项的系数。</p>
+
+    <h3 id="similarity-proof">定理3.4.1 的完整证明</h3>
+    <p><strong>先用白话理解。</strong>已知的左右操作会随 $\lambda$ 改变，想要的坐标换算却得用一张固定的数字表。先减去跟特征矩阵一起出现的部分，把剩下的操作记成 $T$。拿到固定的 $T$ 后，还要验证它有逆，才能用来换坐标。</p>
+    <p><strong>证明骨架。</strong>顺向把常数换基矩阵带进特征矩阵。逆向先提取两侧的常数余项，用次数关系得到一个常数矩阵 $T$，再证明 $U_0T=I$，最后回到引理3.4.1。</p>
+    <details>
+      <summary>先看一个含 λ 的乘子怎样化成数字矩阵</summary>
+      <p>继续用上面的 $A,B,E$，记 $t=\lambda-2$、$s=\lambda-3$。取 $U=I_2+sE$、$V=I_2+(1-s)E$。因为 $E^2=0$，两者的逆只需把 $E$ 项改号。计算 $UM_BV$ 得</p>
+      <div class="math-block">$$\begin{aligned}
+        UM_BV&=M_A+\bigl[t(1-s)+s^2-1\bigr]E\\
+              &=M_A\qquad(t=s+1).
+      \end{aligned}$$</div>
+      <p>从 $V=RM_A+V_0$ 读出 $R=-E$、$V_0=I_2+E$，因为 $EM_A=sE$。从 $U=M_AQ+U_0$ 读出 $Q=E$、$U_0=I_2-E$，因为 $M_AE=tE$。接着按证明计算 $T$。</p>
+      <div class="math-block">$$\begin{aligned}
+        T&=U^{-1}-M_BR=(I_2-sE)-(-tE)\\
+         &=I_2+(t-s)E=I_2+E,\\
+        U_0T&=(I_2-E)(I_2+E)=I_2.
+      \end{aligned}$$</div>
+      <p>$\lambda$ 在差里消掉了，留下 $T=I_2+E$。它的逆 $U_0=I_2-E$ 正是前面算例里的换基矩阵 $S$。</p>
+    </details>
+    <details>
+      <summary>展开必要性和充分性的推导</summary>
+      <div class="proof-box">
+        <p><strong>必要性。</strong>若 $A=SBS^{-1}$，则 $M_A=SM_BS^{-1}$。数字矩阵 $S,S^{-1}$ 也是彼此可逆的 λ-矩阵，按定理3.3.5可知 $M_A,M_B$ 相抵。</p>
+        <p><strong>充分性。</strong>设 $M_A=UM_BV$，其中 $U,V$ 有多项式逆。按引理3.4.2写 $U=M_AQ+U_0$、$V=RM_A+V_0$，再把第二式代入 $U^{-1}M_A=M_BV$。</p>
+        <div class="math-block">$$\underbrace{(U^{-1}-M_BR)}_{T}M_A=M_BV_0.$$</div>
+        <p>$M_BV_0$ 至多一次。若 $T$ 有正次数，则 $TM_A$ 的次数等于 $\deg T+1$，超过一次，矛盾。因此 $T$ 是数字矩阵。</p>
+        <div class="math-block">$$\begin{aligned}
+          I&=UT+UM_BR\\
+           &=UT+M_AV^{-1}R\\
+           &=U_0T+M_A(QT+V^{-1}R).
+        \end{aligned}$$</div>
+        <p>最后一项只要非零，次数就至少为1，无法与常数 $I-U_0T$ 相等。因此最后一项为零，$I=U_0T$。这证明了 $T$ 可逆且 $T^{-1}=U_0$。将 $TM_A=M_BV_0$ 左乘 $U_0$ 得 $M_A=U_0M_BV_0$。两侧乘子已是数字矩阵，再用引理3.4.1得到 $A=U_0BU_0^{-1}$。</p>
+      </div>
+    </details>
+    <div class="callout warn">
+      <p>对照知识点整理 PNG 22（印刷标号19）时，按教材印刷104页 / PDF111页补上中间矩阵 $T$ 和 $U_0T=I$。正是这一步证明常数余项 $U_0$ 可逆。</p>
+    </div>
+
+    <h2 id="factor-criteria">四、题目给不同信息时，选哪一种因子来比？</h2>
+    <p><strong>先用白话理解。</strong>两箱货的总重量相同，箱里的货也可能分装得不一样。特征多项式就像总重量，初等因子还告诉你每一份是怎么分装的。相似不变量是换一套坐标后仍保留的信息。只要有一项不同，就能判定不相似。要凭因子确认相似，得核对一份完整记录。</p>
+    <div class="callout tip">
+      <p><strong>定理3.4.2–3.4.3。</strong>同一数域上的两个同阶数字矩阵相似，当且仅当以下任意一种记录完全相同。行列式因子须逐阶相同，不变因子须逐项相同，初等因子须连同每一种幂的出现次数一起比较。</p>
+    </div>
+    <p><strong>算例。</strong>还是第3节的 $A,B$。对 $M_A$，$(\lambda-2)-(\lambda-3)=1$，所以 $D_1=1$。对 $M_B$，直接找到一个格子等于 $-1$，同样得到 $D_1=1$。两张表均为上三角，故都得到 $D_2=(\lambda-2)(\lambda-3)$。两阶都比完了，可以判相似。也可以把同一结果改写为不变因子 $1,(\lambda-2)(\lambda-3)$，或初等因子 $\lambda-2,\lambda-3$，用其中一组就够。</p>
+    <div class="proof-box">
+      <p><strong>推论依据。</strong>定理3.4.1把相似变成特征矩阵相抵。定理3.3.3给出全部 $D_k$ 或全部 $d_k$ 的等价条件。按定理3.3.6，用初等因子比较还需同秩。两张特征矩阵都是 $n$ 阶满秩，故这项条件自动满足。初等因子按教材在复数域拆分，凭同一组幂可以重组出相同的首一不变因子，因此比较实矩阵时也能据此判定实相似。</p>
+    </div>
+    <ul>
+      <li>要求证明<strong>相似</strong>时，说明一整组数据为何相同。已经给出 Smith 形就直接比对角元。题目有块对角结构时，可以逐块求初等因子，再保留重数合并。</li>
+      <li>要求判断是否<strong>不相似</strong>时，找到一项相似不变量的差异即可。先比较特征多项式，必要时再选低阶子式或比较 $\operatorname{rank}(A-aI)$。</li>
+      <li>要求<strong>给出相似变换矩阵</strong>时，找到可逆 $S$ 使 $AS=SB$，并把等式代回检查。</li>
+    </ul>
+
+    <h2 id="textbook-example">五、标准例题 · 特征多项式一样，怎样证明相似？</h2>
+    <p>教材第3章习题6（1），印刷115页 / PDF122页。两矩阵只有一个共同的三重特征值，适合练习通过二阶子式补足判断依据。</p>
+    <div class="math-block">$$A=\begin{bmatrix}3&2&-5\\2&6&-10\\1&2&-3\end{bmatrix},\qquad
+      B=\begin{bmatrix}6&20&-34\\6&32&-51\\4&20&-32\end{bmatrix}.$$</div>
+    <p><strong>先看出列之间的关系。</strong>算 $A-2I$，第一列是 $(1,2,1)^{\mathsf T}$，第二列是它的2倍，第三列是它的 $-5$ 倍。也就是说，写下一根列向量和三个倍数，就能把三列还原。这就是下面写成 $uv^{\mathsf T}$ 的意思，$u$ 是那根列向量，$v^{\mathsf T}$ 记每列的倍数。$B-2I$ 也能用同样的办法看。</p>
+    <ol>
+      <li><strong>先定三阶。</strong>记 $t=\lambda-2$。两张特征矩阵分别是 $tI-uv^{\mathsf T}$，其中 $A-2I$ 对应 $u=(1,2,1)^{\mathsf T}$、$v=(1,2,-5)^{\mathsf T}$，$B-2I$ 对应 $u=(2,3,2)^{\mathsf T}$、$v=(2,10,-17)^{\mathsf T}$。分别算得 $v^{\mathsf T}u=1+4-5=0$、$4+30-34=0$。按列展开行列式，取两列或更多列自 $-uv^{\mathsf T}$ 时有成比例的列，故只剩 $\det(tI-uv^{\mathsf T})=t^3-t^2v^{\mathsf T}u=t^3$。</li>
+      <li><strong>再定一阶。</strong>两张特征矩阵都含非零常数元素，例如 $M_A$ 第1行第2列为 $-2$，$M_B$ 第1行第2列为 $-20$，所以 $D_1(A)=D_1(B)=1$。</li>
+      <li><strong>最后定二阶。</strong>代入 $\lambda=2$ 后，两张特征矩阵都是秩1的常数阵，所以所有二阶子式在 $\lambda=2$ 处为零，都含 $t$。两边同取第2、3行和第1、2列，可分别算出下面的子式。</li>
+    </ol>
+    <div class="math-block">$$\begin{aligned}
+      \begin{vmatrix}-2&\lambda-6\\-1&-2\end{vmatrix}&=4+(\lambda-6)=t,\\
+      \begin{vmatrix}-6&\lambda-32\\-4&-20\end{vmatrix}&=120+4(\lambda-32)=4t.
+    \end{aligned}$$</div>
+    <p>全部二阶子式都有因子 $t$，所选子式的首一形式又恰好是 $t$，故两边都是 $D_2=t$。完整的行列式因子序列均为 $(1,t,t^3)$，按定理3.4.2，$A,B$ 相似。用取商复核得到 $(1,t,t^2)$，乘积为 $t^3$，并且 $1\mid t\mid t^2$。</p>
+
+    <h2 id="counterexamples">六、相同的特征值或特征多项式，什么时候还不够？</h2>
+    <p>上一题把一、二、三阶的行列式因子都比完才得出结论。现在回到开头的例子。根及其总次数相同，仍要看同一个根的次数是分给几份的。</p>
+    <p>对 $0_{2\times2}$ 与 $\begin{bmatrix}0&-1\\0&0\end{bmatrix}$，两张特征矩阵的 $D_2$ 都是 $\lambda^2$。前者 $D_1=\lambda$，故不变因子是 $\lambda,\lambda$，初等因子有两份 $\lambda$。后者 $D_1=1$，故不变因子是 $1,\lambda^2$，初等因子只有一份 $\lambda^2$。单凭 $D_1$ 的差异已可判不相似。两份一次幂与一份二次幂乘起来相同，却给出不同的初等因子记录。</p>
+    <p>还有一种常见混淆。直接对数字矩阵做可逆行列变换，例如 $I_2$ 把各行乘2可得 $2I_2$，它们作为常数 λ-矩阵相抵，但特征多项式分别为 $(\lambda-1)^2$ 和 $(\lambda-2)^2$。定理3.4.1要求比较<strong>特征矩阵</strong>。</p>
+
+    <h2 id="jordan-form">七、怎样把每一份初等因子写成一个 Jordan 块？</h2>
+    <p>前面用初等因子比较两张矩阵。现在只给一张矩阵，想换一套坐标，让每组坐标怎么变化都尽量看得清楚。先看一小组坐标内部怎样传递，再说明怎样把这样的几组拼成整张矩阵。</p>
+
+    <h3 id="jordan-block">先认清一个块的样子</h3>
+    <p><strong>先用白话理解。</strong>想象几个人排成一列，每人把自己手里的数字乘同样的数 $a$，再加上右边那个人原来手里的数字。最右边的人只做乘法。Jordan 块就是把这两条规则写进一张矩阵。对角线上的 $a$ 管自己的数字，上一条对角线的1管右边传过来的数字。</p>
+    <div class="callout tip">
+      <p><strong>定义3.5.1。</strong>设 $a\in\mathbb C$、$k\ge1$。$k$ 阶 Jordan 块 $J_k(a)$ 的主对角线全为 $a$，紧挨主对角线的上一条对角线全为1，其余元素为0。以若干这样的块为对角块的矩阵，叫 Jordan 形矩阵。</p>
+    </div>
+    <p><strong>算例。</strong>$J_1(2)=[2]$ 只有一个位置，例如输入5得到10。三阶块作用在三个位置上，每人都用这一轮开始时的数字来算。</p>
+    <div class="math-block">$$\begin{aligned}
+      J_3(2)&=\begin{bmatrix}2&1&0\\0&2&1\\0&0&2\end{bmatrix},\\[4pt]
+      J_3(2)\begin{bmatrix}1\\3\\4\end{bmatrix}
+        &=\begin{bmatrix}2\cdot1+3\\2\cdot3+4\\2\cdot4\end{bmatrix}
+        =\begin{bmatrix}5\\10\\8\end{bmatrix}.
+    \end{aligned}$$</div>
+    <p><strong>几块放在一起怎么算。</strong>不同组各算各的，组间的格子填0。例如 $\operatorname{diag}(J_1(2),J_2(3))$ 把 $(5,1,4)^{\mathsf T}$ 变成 $(2\cdot5,3\cdot1+4,3\cdot4)^{\mathsf T}=(10,7,12)^{\mathsf T}$。第一个位置接受一阶块的计算，后两个位置接受二阶块的计算。</p>
+    <p><strong>一个块给几个独立特征方向。</strong>要找只被乘2的向量，就先减掉“人人乘2”的部分，看右边传来的数字是否全为0。对 $J_3(2)$，$(J_3(2)-2I)x=(x_2,x_3,0)^{\mathsf T}$，所以 $x_2=x_3=0$，只剩 $x_1$ 自由，特征子空间维数为1。它的特征多项式却是 $(\lambda-2)^3$，根2的代数重数为3。一般地，$J_k(a)-aI$ 把 $(x_1,\ldots,x_k)^{\mathsf T}$ 变成 $(x_2,\ldots,x_k,0)^{\mathsf T}$，每个块恰好提供一个独立特征方向。</p>
+    <details>
+      <summary>教材性质 · 一个 Jordan 块的幂怎样计算？</summary>
+      <p><strong>先用白话理解。</strong>把“乘自己的数”和“接右边的数”分开。只做后一种操作时，数字每次往左传一个位置，走出最左端就消失。例如三阶块去掉 $2I$ 后，记位移矩阵为 $N$。对 $(1,3,4)^{\mathsf T}$，依次乘 $N$ 会得到 $(3,4,0)^{\mathsf T}$、$(4,0,0)^{\mathsf T}$、$(0,0,0)^{\mathsf T}$。</p>
+      <p>一般地，将 $J_k(a)$ 写成 $aI+N$，其中 $N$ 只有紧挨主对角线的上一条对角线为1，且 $N^k=0$。像这样乘到某个正整数次幂就变成零矩阵的矩阵叫幂零矩阵。因为 $aI$ 与 $N$ 可交换，对正整数 $p$，二项式展开给出</p>
+      <div class="math-block">$$J_k(a)^p=\sum_{j=0}^{\min(p,k-1)}\binom{p}{j}a^{p-j}N^j.$$</div>
+      <p>例如 $J_3(2)^2=4I+4N+N^2=\begin{bmatrix}4&4&1\\0&4&4\\0&0&4\end{bmatrix}$。$N^j$ 把1放到主对角线上方第 $j$ 条对角线，因而可以按对角线直接填系数。</p>
+    </details>
+
+    <h3 id="jordan-elementary-divisors">为何一份幂恰好对应一个块？</h3>
+    <p><strong>先用白话理解。</strong>同样是三个位置，可以排成一列，也可以各自单独算。特征多项式都能写出三个 $(\lambda-2)$，却看不出三个位置之间有没有传递。要辨认一整列，就看特征矩阵里那串 $-1$ 能否凑成一个非零常数子式。</p>
+    <p>把第9讲的上双对角矩阵算一遍，就能看出为什么不能把 $(\lambda-a)^k$ 拆成 $k$ 份一次幂。对 $J_k(a)$，令 $t=\lambda-a$。其特征矩阵的主对角线为 $t$，上一条对角线为 $-1$。因此全行列式为 $t^k$。当 $k\ge2$ 时，取前 $k-1$ 行、后 $k-1$ 列，子矩阵下三角，对角元全为 $-1$，故子式为 $(-1)^{k-1}$。由第9讲的常数子式判据，各低阶 $D_i$ 都等于1。取商可知前 $k-1$ 个不变因子等于1，最后一个等于 $t^k$。一阶块直接由唯一元素 $t$ 得到同一结论。</p>
+    <p><strong>算例。</strong>$J_3(2)$ 的二阶子式 $\begin{vmatrix}-1&0\\\lambda-2&-1\end{vmatrix}=1$，所以 $D_1=D_2=1$，$D_3=(\lambda-2)^3$。相邻取商后，前两项是1，只有最后一项贡献初等因子，得到<strong>一份</strong> $(\lambda-2)^3$。若三个位置各自单独乘2，即 $2I_3$，它的三项不变因子都是 $\lambda-2$，得到的是<strong>三份</strong> $\lambda-2$。</p>
+
+    <h3 id="jordan-theorem">由因子写出标准形并检查</h3>
+    <p><strong>先用白话理解。</strong>把每份初等因子当作一个房间的分配单。根 $a$ 告诉你这个房间里每个人都乘几倍，指数 $k$ 告诉你房间里排了几个人。几个房间可以换顺序，同一个房间里怎样传递数字以及房间里的人数都有明确记录。把这些房间各自的规则写进同一张矩阵，就得到了 Jordan 标准形。</p>
+    <div class="callout tip">
+      <p><strong>定理3.5.1。</strong>每个 $n$ 阶复矩阵都相似于一个 Jordan 形矩阵。每份初等因子 $(\lambda-a)^k$ 对应一个 $J_k(a)$，这些块组成 $A$ 的 Jordan 标准形。交换块的排列次序也得到同一个矩阵的 Jordan 标准形。</p>
+    </div>
+    <p><strong>算例。</strong>一张四阶矩阵的初等因子为 $\lambda-2,\lambda-2,(\lambda-3)^2$。前两份各摆一个 $[2]$，最后一份摆一个 $J_2(3)$。按块沿对角线摆放，块之间填0。</p>
+    <div class="math-block">$$J=\operatorname{diag}(J_1(2),J_1(2),J_2(3))=
+      \begin{bmatrix}2&0&0&0\\0&2&0&0\\0&0&3&1\\0&0&0&3\end{bmatrix}.$$</div>
+    <p>块大小相加为 $1+1+2=4$。对每个特征值，<strong>代数重数数位置，特征子空间维数数块</strong>。特征值2占两个位置、分在两块，两个数都是2。特征值3也占两个位置，却在同一块，两个数分别是2和1。可以直接验算，$(J-3I)x=(-x_1,-x_2,x_4,0)^{\mathsf T}$，令它等于零，只剩 $x_3$ 自由。</p>
+    <p>若把最后一个二阶块移到最前面，结果为 $\operatorname{diag}(J_2(3),[2],[2])$，对角线变为 $3,3,2,2$，唯一的非对角元1从 $(3,4)$ 移到 $(1,2)$。两次摆放用了相同的块，所以都是这个矩阵的 Jordan 标准形。这就是“除块顺序外唯一”的意思。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架与依据。</strong>一份幂做一个块，再用定理3.4.3证明组好的矩阵与原矩阵相似。具体地，把 $A$ 的初等因子逐份写成 $(\lambda-a_i)^{k_i}$。它们的乘积是 $D_n=\det(\lambda I-A)$，因此 $\sum_i k_i=n$。用这些块组出的 $J$ 与 $A$ 同阶。每块的因子已算出，按第9讲的分块定理合并后，$J$ 与 $A$ 的初等因子完全相同，故相似。任何另一张与 $A$ 相似的 Jordan 形矩阵也有同样的初等因子，每份幂唯一确定块内的 $a_i,k_i$，所以只有块顺序可变。</p>
+    </div>
+    <h4>换一套坐标轴，怎样让同一个变换呈现 Jordan 形？</h4>
+    <p><strong>先用白话理解。</strong>一台机器的处理规则固定，换一种记录输入和输出的顺序，写在纸上的表就变了。选对坐标轴，表里的数字就能按上一节的块来排。</p>
+    <p><strong>定理3.5.2。</strong>复数域上有限维空间的线性变换有一组基，使它在这组基下的矩阵呈 Jordan 形。</p>
+    <p><strong>算例。</strong>某组基下的矩阵为 $C=\begin{bmatrix}2&0\\1&2\end{bmatrix}$，用 $P=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ 交换两根基向量。$P^{-1}=P$，所以先右乘 $P$ 交换列，再左乘 $P$ 交换行。</p>
+    <div class="math-block">$$\begin{aligned}
+      CP&=\begin{bmatrix}0&2\\2&1\end{bmatrix},\\[4pt]
+      P^{-1}CP&=\begin{bmatrix}2&1\\0&2\end{bmatrix}=J_2(2).
+    \end{aligned}$$</div>
+    <p>一般地，先在任意一组基下写出矩阵 $A$。定理3.5.1给出 $P^{-1}AP=J$，用 $P$ 的各列作为新基向量在旧基下的坐标，就得到定理3.5.2的结论。</p>
+
+    <h4>什么时候能让各个坐标完全独立地算？</h4>
+    <p><strong>先用白话理解。</strong>如果换坐标后，每个位置只乘自己的倍数，整张表就是对角矩阵。这要求每个 Jordan 块只占一个位置，组内也就没有向邻位传数字的1。</p>
+    <p><strong>定理3.5.3。</strong>复矩阵可相似对角化，当且仅当它的全部初等因子都是一次的。</p>
+    <p><strong>算例。</strong>$2I_2$ 的两份 $\lambda-2$ 给出两个一阶块，已经是对角矩阵。$J_2(2)$ 的特征矩阵有一个元素等于 $-1$，故 $D_1=1$。又有 $D_2=(\lambda-2)^2$，取商后只得到一份初等因子 $(\lambda-2)^2$，所以只能写成一个二阶块。两者都有二重根2，可否对角化取决于这两次幂如何分到块里。一般地，全部初等因子一次等价于 Jordan 形的块全部一阶，因此得到这个判据。</p>
+    <p><strong>复数域的条件用在哪里。</strong>写 Jordan 块前要能找到每份幂的根。例如实矩阵 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 把平面上的向量转过90度，特征多项式为 $\lambda^2+1$，在实数里找不到根。在复数里可拆成 $(\lambda-i)(\lambda+i)$，加上非零常数元素给出 $D_1=1$，就得到两个复数一阶块 $[i]$ 和 $[-i]$。</p>
+
+    <h3 id="jordan-example">标准例题 · 从原矩阵算到 Jordan 形</h3>
+    <p>教材例3.5.1，印刷107页 / PDF114页。求 $A=\begin{bmatrix}-1&-2&6\\-1&0&3\\-1&-1&4\end{bmatrix}$ 的 Jordan 标准形。先复用第5节找各阶因子的方法，再把指数换成块大小。</p>
+    <ol>
+      <li>记 $t=\lambda-1$。$M_A$ 第2行第1列是1，因此 $D_1=1$。</li>
+      <li>$A-I=uv^{\mathsf T}$，其中 $u=(2,1,1)^{\mathsf T}$、$v=(-1,-1,3)^{\mathsf T}$，故 $M_A(1)$ 秩为1，所有二阶子式都含 $t$。取第2、3行和第1、2列，子式为 $1-\lambda=-t$，所以 $D_2=t$。</li>
+      <li>$v^{\mathsf T}u=-2-1+3=0$。沿用第5节的行列式展开，$D_3=\det(tI-uv^{\mathsf T})=t^3$。相邻取商得 $(1,t,t^2)$，拆出初等因子 $t,t^2$。</li>
+      <li>一份 $t$ 给 $J_1(1)$，一份 $t^2$ 给 $J_2(1)$。取这两个块按此顺序排列。</li>
+    </ol>
+    <div class="math-block">$$J=\operatorname{diag}(J_1(1),J_2(1))=\begin{bmatrix}1&0&0\\0&1&1\\0&0&1\end{bmatrix}.$$</div>
+    <p>检验。块大小和为3，特征多项式为 $(\lambda-1)^3$，两个块给出两个独立特征方向，和 $3-\operatorname{rank}(A-I)=2$ 一致。这里有两张整理好的表。$\lambda I-A$ 的 Smith 形把 $1,t,t^2$ 放在对角线上，方便读出因子。$A$ 的 Jordan 形把根1放在对角线的三个位置上，并用 $(2,3)$ 位置的1表示后两个位置同属一个二阶块。</p>
+
+    <h2 id="exam-map">八、历年题 · 判断相似和写 Jordan 形分别需要什么？</h2>
+    <p><a href="#question-q06">2011-01-12 A卷第一题（2）</a>要求判断相似。若两个 $n$ 阶矩阵都有同样的 $n$ 个互异特征值，且这些值都在讨论的数域中，则它们都能对角化到按相同顺序排列的对角阵。白话说，每个根只占一个位置，就用一个一阶块安放它。原卷两边都算出 $\lambda^2-\lambda-2=(\lambda+1)(\lambda-2)$，一个根为 $-1$，另一个为2，所以都能化成 $\operatorname{diag}(-1,2)$。遇到重根时，再用完整因子判据，或先用某项不变量排除。</p>
+    <p><a href="#question-q08">同卷第一题（1）（iii）</a>只要求写出 Jordan 形，正好承接第9讲已算出的初等因子。考试时逐份标明对应的块，写出完整数字矩阵，并核对总阶数。题目进一步要求写 $P$ 时，才需要求每个块对应的向量，第11讲会用 $AP=PJ$ 组织这个计算。</p>
+
+    <h2 id="questions">九、即时练习与课后问答</h2>
+    <p>先做两分钟判断。令 $A=2I_2$、$B=\begin{bmatrix}2&3\\0&2\end{bmatrix}$。两边 $D_2=(\lambda-2)^2$，还要看哪一项？</p>
+    <details>
+      <summary>核对两分钟练习</summary>
+      <p>比较 $D_1$。$M_A$ 的元素全含 $\lambda-2$，且有元素等于 $\lambda-2$，所以 $D_1(A)=\lambda-2$。$M_B$ 有非零常数 $-3$，所以 $D_1(B)=1$。两边不相似。</p>
+    </details>
+    <p>再练一次组块。已知四阶矩阵的初等因子是 $\lambda^2,\lambda-1,\lambda-1$。写出一种 Jordan 形，并说出特征值1的特征子空间维数。</p>
+    <details>
+      <summary>核对组块练习</summary>
+      <p>$J=\operatorname{diag}(J_2(0),[1],[1])$。三个块的大小为2、1、1，总阶数4。特征值1对应两个一阶块，所以其特征子空间维数为2。</p>
+    </details>
+    <p>先做第1–3题核对概念和证明步骤。第4–7题练习比较因子、选择证法和构造低阶相似矩阵，第8题完成本日的 Jordan 形原卷练习。</p>
+    <section id="question-q01" data-question-id="lesson10-q01">
+      <h3>1. 数字矩阵的秩与特征矩阵的秩</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>设 $A=\operatorname{diag}(0,2)$。写出特征矩阵，比较 $\operatorname{rank}A$ 和 $\operatorname{rank}(\lambda I-A)$，再算 $A$ 的三种因子。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>对特征矩阵保留 $\lambda$，先看全行列式是否恒为零。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先辨认对象，再用同阶求公因式、相邻取商、逐项拆幂的顺序。</p>
+          <p class="details-label">完整解答</p>
+          <p>$A$ 只有一个非零对角元，秩为1。$M_A=\operatorname{diag}(\lambda,\lambda-2)$，$\det M_A=\lambda(\lambda-2)$ 为非零多项式，故 $\operatorname{rank}M_A=2$。</p>
+          <p>两个非零元素相减为2，所以 $D_1=1$。唯一的二阶子式已首一，故 $D_2=\lambda(\lambda-2)$。由 $D_0=1$ 取商得 $(d_1,d_2)=(1,\lambda(\lambda-2))$。初等因子为 $\lambda,\lambda-2$。检查二者乘积为特征多项式。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson10-q02">
+      <h3>2. 同一个 λ-矩阵的两侧余项</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>设 $A=\operatorname{diag}(2,5)$，$E=\begin{bmatrix}0&amp;0\\1&amp;0\end{bmatrix}$，$G(\lambda)=I_2+\lambda E$。分别求 $G=M_AQ+U_0$ 和 $G=RM_A+V_0$ 中的商与常数余项。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>比较一次项先定 $Q,R$，再算 $AE$ 和 $EA$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>两个倍式都只需抵消 $\lambda E$，所以两个商都是 $E$。由乘法次序决定余项。</p>
+          <p class="details-label">完整解答</p>
+          <p>因为 $M_A=\lambda I_2-A$，取 $Q=R=E$。直接相乘得到 $AE=5E$、$EA=2E$，从而</p>
+          <div class="math-block">$$\begin{aligned}
+M_AQ+U_0&amp;=(\lambda E-5E)+(I_2+5E)=G,\\
+RM_A+V_0&amp;=(\lambda E-2E)+(I_2+2E)=G.
+\end{aligned}$$</div>
+          <p>所以 $U_0=I_2+5E$，$V_0=I_2+2E$。两式一次项相同，常数项分别相加都得到 $I_2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson10-q03">
+      <h3>3. 补齐充分性证明的两处关键推理</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>设 $M_A=UM_BV$，其中 $U,V$ 为可逆 λ-矩阵。已知 $U=M_AQ+U_0$、$V=RM_A+V_0$，令 $T=U^{-1}-M_BR$。证明 $T$ 是可逆数字矩阵，并由此得出 $A,B$ 相似。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先用 $U^{-1}M_A=M_BV$ 得到含 $T$ 的一次等式，再看 $UT+UM_BR$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>$M_A$ 的一次项系数为 $I$，与非零 λ-矩阵相乘时次数加1。先靠这一点证明 $T$ 为常数，再从 $I$ 中提出 $M_A$ 证明 $U_0T=I$。</p>
+          <p class="details-label">完整解答</p>
+          <p>将 $V=RM_A+V_0$ 代入 $U^{-1}M_A=M_BV$ 并移项，得 $TM_A=M_BV_0$。右端至多一次，而非零的 $TM_A$ 次数为 $\deg T+1$，故 $T$ 是数字矩阵。</p>
+          <p>由 $UM_B=M_AV^{-1}$ 以及 $U=M_AQ+U_0$，有</p>
+          <div class="math-block">$$I=UT+UM_BR=U_0T+M_A(QT+V^{-1}R).$$</div>
+          <p>右端的最后一项若非零，次数至少1，与 $I-U_0T$ 为常数矛盾。因此 $U_0T=I$，两者都是方阵，故 $T$ 可逆且 $T^{-1}=U_0$。左乘 $U_0$ 得 $M_A=U_0M_BV_0$。比较一次项得 $U_0V_0=I$，比较常数项得 $A=U_0BV_0=U_0BU_0^{-1}$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson10-q04">
+      <h3>4. 为什么每个矩阵都与它的转置相似？</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>教材第3章习题7，印刷115页 / PDF122页，亦见课件第44张。设 $A$ 为 $n$ 阶矩阵，证明 $A$ 与 $A^{\mathsf T}$ 相似。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>写出 $\lambda I-A^{\mathsf T}$ 与 $\lambda I-A$ 的关系，再看转置怎样交换子式的行列编号。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>对每个阶数，在两个方向配对全部子式，再对同阶子式取首一最大公因式。</p>
+          <p class="details-label">完整解答</p>
+          <p>设 $M_A=\lambda I-A$，则 $M_{A^{\mathsf T}}=M_A^{\mathsf T}$。任取 $k$ 个行号组成 $J$ 和 $k$ 个列号组成 $K$。$M_{A^{\mathsf T}}$ 取 $J$ 行 $K$ 列得到的子矩阵，是 $M_A$ 取 $K$ 行 $J$ 列所得子矩阵的转置，二者行列式相同。</p>
+          <p>交换行列编号的操作可以往返，所以两张特征矩阵每一阶的全部子式一一对应。它们的首一最大公因式逐阶相同。由定理3.4.2，$A$ 与 $A^{\mathsf T}$ 相似。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson10-q05">
+      <h3>5. 同特征值、同特征子空间维数，能否仍不相似？</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>令 $C=\operatorname{diag}(N_3,0)$、$D=\operatorname{diag}(N_2,N_2)$，其中</p>
+      <div class="math-block">$$N_3=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\0&amp;0&amp;0\end{bmatrix},\qquad
+N_2=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}.$$</div>
+      <p>核对 $C,D$ 的特征多项式及特征值0对应的特征子空间维数，再用初等因子判断是否相似。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第9讲教材例3.3.2的上双对角矩阵，取 $t=\lambda$。块对角阵的初等因子按出现次数合并。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先由三角结构和秩核对给定信息，再分别找两阶和一阶的非零常数子式，确定各块的因子。</p>
+          <p class="details-label">完整解答</p>
+          <p>两矩阵都是四阶上三角阵，对角元全为0，故特征多项式都是 $\lambda^4$。$N_3$ 的两列线性无关，秩2，$N_2$ 秩1。因此 $\operatorname{rank}C=\operatorname{rank}D=2$，两边的特征子空间 $\ker C,\ker D$ 都是二维。</p>
+          <p>对 $\lambda I_3-N_3$，取第1、2行及第2、3列的子式得1，故 $D_1=D_2=1$。全行列式为 $\lambda^3$，所以该块只贡献 $\lambda^3$。零标量块的特征矩阵为 $[\lambda]$，贡献 $\lambda$。因此 $C$ 的初等因子为 $\lambda^3,\lambda$。</p>
+          <p>对每个 $\lambda I_2-N_2$，元素 $-1$ 给 $D_1=1$，全行列式为 $\lambda^2$，故该块只贡献 $\lambda^2$。$D$ 的初等因子是两份 $\lambda^2$。两组不同，由定理3.4.3知 $C,D$ 不相似。</p>
+          <p>也可以用平方复核。$N_3^2$ 的第1行第3列为1，所以 $C^2$ 的秩为1。$N_2^2=0$，所以 $D^2=0$。相似矩阵的平方也相似，应有相同的秩。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson10-q06">
+      <h3>6. 2011 原卷 · 用两条路线判断相似</h3>
+      <p>建议用时 9 分钟。</p>
+      <p>2011-01-12 A卷第一题（2），汇编PDF86页。参考答案PDF91页按累计分从16到20，本题计4分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}17&amp;-6\\45&amp;-16\end{bmatrix},\qquad
+B=\begin{bmatrix}14&amp;-60\\3&amp;-13\end{bmatrix}.$$</div>
+      <p>试问 $A$ 和 $B$ 是否相似？并说明理由。课后加练一遍行列式因子法。</p>
+      <details>
+        <summary>查看原卷小问</summary>
+        <figure class="figure source">
+          <img src="figures/source/exam-2011-p86-part2.png" alt="2011年1月12日矩阵论A卷第一题第二问，给定两个二阶矩阵，判断是否相似并说明理由">
+          <figcaption class="caption">2011-01-12 A卷第一题（2），试卷汇编PDF86页。</figcaption>
+        </figure>
+      </details>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先算两个二阶矩阵的迹与行列式，判断特征值是否互异。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>原卷路线为互异特征值与共同对角形。因子路线用常数非对角元确定 $D_1$，用全行列式确定 $D_2$。</p>
+          <p class="details-label">完整解答</p>
+          <p>两矩阵的迹均为1。$\det A=17(-16)+6\cdot45=-2$，$\det B=14(-13)+60\cdot3=-2$。故两边的特征多项式均为 $\lambda^2-\lambda-2=(\lambda+1)(\lambda-2)$。</p>
+          <p><strong>原卷路线。</strong> 两个特征值 $-1,2$ 互异且均为实数，所以两个二阶矩阵均相似于同一对角矩阵 $\operatorname{diag}(-1,2)$，从而 $A,B$ 相似。</p>
+          <p><strong>因子路线。</strong> $M_A$ 与 $M_B$ 的第1行第2列分别是6与60，所以两边 $D_1=1$。$D_2$ 都等于刚求出的特征多项式。完整的行列式因子序列相同，由定理3.4.2得 $A,B$ 相似。相邻取商得两边的不变因子均为 $1,(\lambda+1)(\lambda-2)$，逐项拆分也给出相同的初等因子 $\lambda+1,\lambda-2$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson10-q07">
+      <h3>7. 参数题 · 判断相似后构造变换矩阵</h3>
+      <p>建议用时 9 分钟。</p>
+      <p>设 $a\in\mathbb R$，$A=\begin{bmatrix}2&amp;1\\0&amp;2\end{bmatrix}$，$B=\begin{bmatrix}2&amp;a\\0&amp;2\end{bmatrix}$。确定 $A,B$ 何时相似，并在相似时写出可逆 $S$ 使 $A=SBS^{-1}$。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出判断依据和计算步骤"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两个 $D_2$ 一样，比较 $-a$ 是否提供非零常数子式。求 $S$ 时先试对角矩阵。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用 $D_1$ 判断参数范围，再写出 $AS=SB$ 的一个可逆解。</p>
+          <p class="details-label">完整解答</p>
+          <p>两边 $D_2=(\lambda-2)^2$，而 $M_A$ 有非零常数 $-1$，故 $D_1(A)=1$。若 $a=0$，则 $M_B=(\lambda-2)I_2$，$D_1(B)=\lambda-2$，所以不相似。若 $a\ne0$，则 $M_B$ 有非零常数 $-a$，故 $D_1(B)=1$。两边完整的因子序列一致，所以相似。</p>
+          <p>当 $a\ne0$，取 $S=\operatorname{diag}(1,a)$。直接相乘得 $AS=SB=\begin{bmatrix}2&amp;a\\0&amp;2a\end{bmatrix}$，且 $\det S=a\ne0$。所以 $A=SBS^{-1}$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson10-q08">
+      <h3>8. 2011 原卷 · 从初等因子写出 Jordan 标准形</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>2011-01-12 A卷第一题（1）（iii），汇编PDF86页，答案PDF91页。累计评分从12到16，本小问计4分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}2&amp;-3&amp;4\\4&amp;-6&amp;8\\6&amp;-7&amp;8\end{bmatrix}.$$</div>
+      <p>写出 $A$ 的 Jordan 标准形。</p>
+      <p>需要对照因子的计算步骤时，可回看<a href="../lesson09-determinantal-elementary-divisors/lesson09.html#question-q07">第9讲原卷第7题</a>。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="列出初等因子、对应的块与阶数检验"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>沿用第9讲第7题已经算出的初等因子。一个 $(\lambda-a)^k$ 写成一个 $J_k(a)$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先确认两份初等因子是什么，再分别读出根和指数，最后写出数字矩阵并核对阶数。</p>
+          <p class="details-label">完整解答</p>
+          <p>第9讲已求得 $d_1=d_2=1$、$d_3=\lambda^2(\lambda-4)$。如需从头复核，$M_A$ 的元素3给 $D_1=1$。选第1、2行与第1、2列得二阶子式 $\lambda(\lambda+4)$，选第2、3行与第1、2列得 $6\lambda+8$。后者在 $\lambda=0,-4$ 都非零，所以两项互素，$D_2=1$。全行列式用 $R_2\leftarrow R_2-2R_1$ 后从第二行提出 $\lambda$，再展开。</p>
+          <div class="math-block">$$D_3=\lambda[(\lambda+4)(\lambda-8)+32]=\lambda^2(\lambda-4).$$</div>
+          <p>相邻取商后，只需分解 $d_3$。一份 $\lambda^2$ 对应二阶块 $J_2(0)$，一份 $\lambda-4$ 对应一阶块 $J_1(4)$，所以</p>
+          <div class="math-block">$$J=\operatorname{diag}(J_2(0),J_1(4))=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;4\end{bmatrix}.$$</div>
+          <p>块大小和为 $2+1=3$，乘回两份初等因子得到特征多项式 $\lambda^2(\lambda-4)$。特征值0对应一个块，复核原矩阵的秩为2（第二行是第一行的两倍，第三行与第一行线性无关），所以 $\dim\ker A=1$。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">十、主动回忆与课后任务</h2>
+    <p><strong>核心结论。</strong>两个同阶数字矩阵相似，当且仅当它们的特征矩阵相抵。求复矩阵的 Jordan 形时，从 $\lambda I-A$ 求 $D_k$，相邻取商得到 $d_k$，逐个拆分 $d_k$，再把每份 $(\lambda-a)^k$ 换成一个 $J_k(a)$。</p>
+    <ol>
+      <li>闭卷写出判据两边的对象，并解释为什么特征矩阵的秩总是 $n$。</li>
+      <li>先写 $M_A=PM_BQ$，说出一次项和常数项分别给出什么。</li>
+      <li>在充分性证明中，分别说明“$T$ 是常数”和“$T$ 可逆”各从哪条等式得到。</li>
+      <li>解释为什么两份 $\lambda-2$ 和一份 $(\lambda-2)^2$ 会导致不同的相似类型。</li>
+      <li>给定一个特征值，怎样从块大小之和与块数分别读出它的代数重数、特征子空间维数？</li>
+    </ol>
+    <p><strong>课后任务。</strong>先闭卷做第6题的相似判定和第8题的 Jordan 形，分别核对理由和块大小。再重做教材例3.5.1，目标是从原矩阵独立算出 $J$。最后回忆充分性证明中 $T$ 为何是常数、为何可逆。</p>
+    <p>把今天教材例3.5.1得到的 $J$ 带到第11讲。下一讲从 $AP=PJ$ 开始构造 Jordan 链与变换矩阵 $P$，再用 Cayley–Hamilton 定理和最小多项式化简矩阵高次幂。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson09-determinantal-elementary-divisors/lesson09.html">← 第9日 · 行列式因子、不变因子与初等因子</a>
+      <a href="../lesson11-jordan-minimal-polynomial/lesson11.html">第11日 · Jordan 链、Cayley–Hamilton 定理与最小多项式 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson10-matrix-similarity", chapterId: "chapter-03", day: 10 };
+  </script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第14讲 · 奇异值分解、惯性与 Hermite 二次型</title>
+  <link rel="stylesheet" href="../../学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../../学习工作台/vendor/katex/katex.min.js"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第4章 4.6 与第5章 5.1 · 第14讲</div>
+    <h1>奇异值分解、惯性与 Hermite 二次型</h1>
+    <p class="subtitle">从一个矩形矩阵怎样改变长度，讲到一个二次型为什么有正有负</p>
+    <ul class="goals">
+      <li>用 $A^{\mathsf H}A$ 找到拉伸方向和拉伸倍数，手算完整 SVD 并逐列验算。</li>
+      <li>解释 Hermite 二次型为什么恒取实值，能用正交或酉换基消掉交叉项。</li>
+      <li>区分标准形、规范形与惯性，能用惯性判断相合与二次型的符号。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与试卷</strong>
+      <ul>
+        <li>戴华《矩阵论》4.6，<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=146">印刷139–142页 / PDF146–149页（至习题前）</a>。引理4.6.1–4.6.2、定义4.6.1、定理4.6.1–4.6.2与例4.6.1。<a href="../../课件_按单元划分/矩阵论4.ppt">《矩阵论4》</a>第50–54张。</li>
+        <li>5.1，<a href="../../课本_pdf版本/矩阵论%20(戴华)%20.pdf#page=153">印刷146–151页 / PDF153–158页（至5.2前）</a>。定理5.1.1–5.1.9、定义5.1.1。<a href="../../课件_按单元划分/矩阵论5.ppt">《矩阵论5》</a>第2–19张。</li>
+        <li>2011-01-12 A卷第四题（1）2分、第五题（1）（i）5分。<a href="../../矩阵论历年试卷和答案/矩阵论试题%2B答案（比较全）(4).pdf#page=87">汇编PDF87页</a>为题面，第92、93页分别为评分依据。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、从第13讲的正交换基出发</h2>
+    <p><strong>前置回顾。</strong>单位向量长度为1。酉矩阵 $Q$ 的列是一组标准正交基，满足 $Q^{\mathsf H}Q=I$，所以 $\|Qy\|_2=\|y\|_2$。在实数情形，酉矩阵对应正交矩阵，共轭转置 $\mathsf H$ 就是转置 $\mathsf T$。第13讲用同一套正交坐标描述方阵的输入与输出。今天的矩阵有3个输入坐标、2个输出坐标，要为两边各找一套基。</p>
+    <div class="intuition-box">
+      <p><strong>贯穿算例</strong>取课件第54张、第4章习题24（2）的矩阵。</p>
+      <div class="math-block">$$A=\begin{bmatrix}0&amp;-1&amp;1\\2&amp;0&amp;0\end{bmatrix},\qquad Ax=(x_3-x_2,\,2x_1)^{\mathsf T}.$$</div>
+      <p>沿 $e_1=(1,0,0)^{\mathsf T}$ 输入，输出是 $(0,2)^{\mathsf T}$，长度变成2倍。沿 $(0,1,1)^{\mathsf T}/\sqrt2$ 输入，输出为零，因为 $x_3-x_2$ 抵消了。还剩一个与这两条都正交的方向。接下来的方法会把这些方向系统地求出来。</p>
+    </div>
+
+    <h2 id="gram">二、为什么先算 $A^{\mathsf H}A$</h2>
+    <p><strong>引理4.6.1–4.6.2。</strong>对 $A\in\mathbb C^{m\times n}$，$A^{\mathsf H}A$ 和 $AA^{\mathsf H}$ 都是 Hermite 方阵，即与各自的共轭转置相等。它们的特征值均为非负实数，正特征值相同且重数相同，各有 $r=\operatorname{rank}(A)$ 个。三个矩阵的秩都等于 $r$。</p>
+    <div class="math-block">$$G=A^{\mathsf T}A=\begin{bmatrix}4&amp;0&amp;0\\0&amp;1&amp;-1\\0&amp;-1&amp;1\end{bmatrix},
+    \qquad AA^{\mathsf T}=\begin{bmatrix}2&amp;0\\0&amp;4\end{bmatrix}.$$</div>
+    <p>$G$ 的右下块把 $(-1,1)^{\mathsf T}$ 乘成两倍，把 $(1,1)^{\mathsf T}$ 乘成零，所以两侧方阵的特征值分别为 $4,2,0$ 和 $4,2$。为什么它们管长度？因为 $x^{\mathsf H}(A^{\mathsf H}A)x=(Ax)^{\mathsf H}(Ax)=\|Ax\|_2^2$。例如输入 $x=(0,1,0)^{\mathsf T}$，左式读出 $G_{22}=1$，右式就是输出 $(-1,0)^{\mathsf T}$ 的长度平方。两边都在算同一件事。</p>
+    <details>
+      <summary>证明 · 非负、同秩与正谱配对</summary>
+      <div class="proof-box">
+        <p>若 $Gx=\lambda x$ 且 $x\ne0$，则 $\lambda=\|Ax\|_2^2/\|x\|_2^2\ge0$。用 $A^{\mathsf H}$ 代替 $A$ 就得到 $AA^{\mathsf H}$ 的结论。$Ax=0$ 直接推出 $Gx=0$。反之 $Gx=0$ 使 $\|Ax\|_2^2=0$，所以 $Ax=0$。同一输入空间上的核相同，由秩—零度得 $\operatorname{rank}(G)=\operatorname{rank}(A)$。用 $A^{\mathsf H}$ 做同样推理，并用共轭转置保持秩，得 $\operatorname{rank}(AA^{\mathsf H})=r$。</p>
+        <p>若 $\lambda&gt;0$，$x\mapsto Ax$ 把 $G$ 的 $\lambda$ 特征子空间映到 $AA^{\mathsf H}$ 的 $\lambda$ 特征子空间，因为 $(AA^{\mathsf H})Ax=A(Gx)=\lambda Ax$。逆映射是 $w\mapsto A^{\mathsf H}w/\lambda$，两个方向复合分别得到 $x,w$。因此两边特征子空间同维。两边都是 Hermite，可酉对角化，所以特征子空间维数就是重数。</p>
+      </div>
+    </details>
+
+    <h2 id="singular-values">三、从长度平方到奇异值</h2>
+    <p><strong>定义4.6.1。</strong>若非负实数 $\sigma$ 和非零向量 $u\in\mathbb C^n,\ v\in\mathbb C^m$ 满足 $Au=\sigma v$、$A^{\mathsf H}v=\sigma u$，则 $\sigma$ 是奇异值，$u$ 是右奇异向量（输入），$v$ 是左奇异向量（输出）。本讲沿用教材的 $u$ 在右、$v$ 在左的记号。将 $A^{\mathsf H}A$ 的特征值从大到小排序，取前 $\min(m,n)$ 个的非负平方根，得到奇异值列表。</p>
+    <p>例如 $u=e_1,\ v=(0,1)^{\mathsf T}$ 时，$Au=(0,2)^{\mathsf T}=2v$，$A^{\mathsf T}v=(2,0,0)^{\mathsf T}=2u$。两个向量都归一化后，$\sigma=2$ 就是输入到输出的长度倍数。$Gu=4u$ 里的4记录的是长度的平方，所以还要开方。</p>
+    <p><strong>正值怎样配对？</strong>由两个定义式可得 $Gu=\sigma^2u$。反过来，若 $Gu=\sigma^2u$、$\sigma&gt;0$ 且 $u$ 是单位向量，取 $v=Au/\sigma$。它的长度为1，而且 $A^{\mathsf H}v=Gu/\sigma=\sigma u$。例如 $u=(0,-1,1)^{\mathsf T}/\sqrt2$，有 $Au=(\sqrt2,0)^{\mathsf T}$，除以 $\sqrt2$ 得到左向量 $(1,0)^{\mathsf T}$。</p>
+    <div class="callout warn">
+      <p><strong>零值怎么处理？</strong>贯穿算例是 $2\times3$、秩为2，奇异值列表只有 $2,\sqrt2$。$G$ 多出的一个零特征值给出一个被压到零的输入方向 $\ker A$，而输出端 $\ker A^{\mathsf T}=\{0\}$。只有 $r&lt;\min(m,n)$ 时，左右两边才都有非零的核向量，可以各取一个给 $\sigma=0$ 配对。$\sigma=0$ 时直接找核或补正交基。</p>
+    </div>
+
+    <h2 id="svd">四、把成对的方向排成 SVD</h2>
+    <p><strong>定理4.6.2。</strong>任意 $A\in\mathbb C^{m\times n}$ 都可写成 $A=VDU^{\mathsf H}$。$U$ 是 $n$ 阶酉矩阵，$V$ 是 $m$ 阶酉矩阵，$D=V^{\mathsf H}AU$ 为 $m\times n$，主对角线上依次填入 $\sigma_1\ge\cdots\ge\sigma_r&gt;0$，其余元素为零。若 $A=0$，可直接取 $U=I_n,V=I_m,D=0$。实矩阵可以用实正交的 $U,V$。</p>
+    <h3 id="svd-example">标准例题 · 完整求出课件的 $2\times3$ SVD</h3>
+    <ol>
+      <li><strong>先做输入端。</strong>从 $G$ 取 $4,2,0$ 对应的单位特征向量 $u_1=e_1,\ u_2=(0,-1,1)^{\mathsf T}/\sqrt2,\ u_3=(0,1,1)^{\mathsf T}/\sqrt2$。后两列内积为 $(-1+1)/2=0$，且都与 $e_1$ 正交。</li>
+      <li><strong>再做输出端。</strong>$v_1=Au_1/2=(0,1)^{\mathsf T}$，$v_2=Au_2/\sqrt2=(1,0)^{\mathsf T}$。输出空间只有两维，两列已构成标准正交基。若只有 $r&lt;m$ 个已配对的左向量，就在它们的正交补里补齐。</li>
+      <li><strong>组装并验算。</strong>按同一顺序放列，验 $AU=VD$。两边的列均依次为 $(0,2)^{\mathsf T},(\sqrt2,0)^{\mathsf T},(0,0)^{\mathsf T}$。</li>
+    </ol>
+    <div class="math-block">$$U=[u_1,u_2,u_3],\quad V=\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix},\quad
+    D=\begin{bmatrix}2&amp;0&amp;0\\0&amp;\sqrt2&amp;0\end{bmatrix}.$$</div>
+    <p>把三个因子从右向左读。若 $x=c_1u_1+c_2u_2+c_3u_3$，$U^{\mathsf H}x$ 先取出坐标，$D$ 留下 $(2c_1,\sqrt2c_2)^{\mathsf T}$，$V$ 把它拼成 $2c_1v_1+\sqrt2c_2v_2$。例如 $x=u_1+u_2+u_3=(1,0,\sqrt2)^{\mathsf T}$，得到 $Ax=(\sqrt2,2)^{\mathsf T}$，与直接乘 $A$ 一致。只保留正奇异值对应的列，可得紧凑分解 $A=V_r\operatorname{diag}(\sigma_1,\ldots,\sigma_r)U_r^{\mathsf H}$。</p>
+    <details>
+      <summary>证明 · 为什么算出来的左向量一定正交？</summary>
+      <div class="proof-box">
+        <p>取 $G$ 的标准正交特征基 $u_1,\ldots,u_n$。对 $i,j\le r$ 定义 $v_i=Au_i/\sigma_i$，则</p>
+        <div class="math-block">$$v_i^{\mathsf H}v_j=\frac{u_i^{\mathsf H}Gu_j}{\sigma_i\sigma_j}
+          =\frac{\sigma_j}{\sigma_i}u_i^{\mathsf H}u_j=\delta_{ij},$$</div>
+        <p>其中 $\delta_{ij}$ 在 $i=j$ 时为1，其余为零。对 $j&gt;r$，$u_j$ 对应零特征值，所以 $Au_j=0$。任取标准正交向量补齐 $V$，则 $AU$ 的前 $r$ 列为 $\sigma_jv_j$，后面各列为零，恰好等于 $VD$。补上的向量与 $\operatorname{ran}A$ 正交，因此也在 $\ker A^{\mathsf H}$ 中。重奇异值对应的右空间可换选标准正交基，再按 $Au_i/\sigma_i$ 成对生成左列。</p>
+      </div>
+    </details>
+    <p><strong>方阵什么时候可以直接从特征值读奇异值？</strong>定理4.6.1给出一条充分条件。若 $A$ 正规，即 $A^{\mathsf H}A=AA^{\mathsf H}$，由第13讲可写 $A=Q\Lambda Q^{\mathsf H}$，于是 $A^{\mathsf H}A=Q\operatorname{diag}(|\lambda_i|^2)Q^{\mathsf H}$，开方得到 $|\lambda_i|$。例如 $\operatorname{diag}(-3,\mathrm i)$ 的奇异值为 $3,1$。对 $N=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}$，两个特征值都为零，但 $N^{\mathsf H}N=\operatorname{diag}(0,4)$，奇异值是 $2,0$。</p>
+
+    <h2 id="hermite">五、从长度平方走到有正有负的二次型</h2>
+    <p>刚才用 $x^{\mathsf H}Gx$ 测输出的长度平方。现在用 $H=G-2I_3$，同一个输入得到 $x^{\mathsf H}Hx=\|Ax\|_2^2-2\|x\|_2^2$。这个数衡量输出的长度平方比输入长度平方的两倍多多少。</p>
+    <div class="math-block">$$H=\begin{bmatrix}2&amp;0&amp;0\\0&amp;-1&amp;-1\\0&amp;-1&amp;-1\end{bmatrix},\qquad
+    x^{\mathsf H}Hx=2|x_1|^2-|x_2+x_3|^2.$$</div>
+    <p>沿 $u_1$ 代入得 $4-2=2$，沿 $u_2$ 得 $2-2=0$，沿 $u_3$ 得 $0-2=-2$。这就从“拉伸多大”接到了“结果是什么符号”。</p>
+    <p><strong>Hermite 矩阵和二次型（5.1.1、5.1.3）。</strong>复方阵 $H$ 满足 $H^{\mathsf H}=H$ 时称为 Hermite 矩阵。逐元素看就是 $h_{ij}=\overline{h_{ji}}$，主对角元为实数。表达式 $f(x)=x^{\mathsf H}Hx=\sum_{i,j}\overline{x_i}h_{ij}x_j$ 称为 Hermite 二次型。举例取 $C=\begin{bmatrix}1&amp;\mathrm i\\-\mathrm i&amp;1\end{bmatrix}$，则</p>
+    <div class="math-block">$$x^{\mathsf H}Cx
+    =|x_1|^2+|x_2|^2+\mathrm i\,\overline{x_1}x_2-\mathrm i\,\overline{x_2}x_1
+    =|x_1+\mathrm i x_2|^2.$$</div>
+    <p>交叉项的两个系数互为共轭，合在一起得到实数。代入 $x=(1,\mathrm i)^{\mathsf T}$ 得 $|1+\mathrm i^2|^2=0$，代入 $(1,-\mathrm i)^{\mathsf T}$ 得 $4$。相同长度的两个向量，可以得到完全不同的二次型值。</p>
+    <details>
+      <summary>定理5.1.1的证明 · 怎样从实值反推出 Hermite？</summary>
+      <div class="proof-box">
+        <p>定理说，对 $M\in\mathbb C^{n\times n}$，$M$ 为 Hermite 当且仅当对每个 $x\in\mathbb C^n$，$x^{\mathsf H}Mx$ 都是实数。若 $M$ 为 Hermite，标量 $x^{\mathsf H}Mx$ 的共轭是 $x^{\mathsf H}M^{\mathsf H}x=x^{\mathsf H}Mx$。</p>
+        <p>反过来，取 $x=e_j$ 知 $m_{jj}$ 为实数。对 $j\ne k$，代入 $e_j+e_k$ 并扣掉两个对角项，得到 $m_{jk}+m_{kj}$ 为实数，所以两项虚部相反。再代入 $\mathrm i e_j+e_k$，得到 $-\mathrm i m_{jk}+\mathrm i m_{kj}$ 为实数，所以两项实部相等。合起来 $m_{kj}=\overline{m_{jk}}$。例如对上面的 $C$，两个交叉和分别为 $\mathrm i-\mathrm i=0$ 与 $-\mathrm i(\mathrm i)+\mathrm i(-\mathrm i)=2$。第二次代入专门检查第一次区分不出的实部。</p>
+      </div>
+    </details>
+    <p>教材还有几条常用运算规则。正整数次幂、可逆时的逆和实系数线性组合都保持 Hermite，因为共轭转置会反转乘法顺序并对系数取共轭。对同阶 Hermite 矩阵 $M,N$，$(MN)^{\mathsf H}=NM$，所以 $MN$ 为 Hermite 当且仅当 $MN=NM$。例如 $\operatorname{diag}(1,2)\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}=\begin{bmatrix}0&amp;1\\2&amp;0\end{bmatrix}$，交换乘积的顺序会把两个非对角元对调。若对每个同阶方阵 $S$，$S^{\mathsf H}MS$ 都是 Hermite，取 $S=I$ 就得到 $M$ 是 Hermite。反方向直接取共轭转置。</p>
+
+    <h2 id="congruence">六、先消交叉项，再把系数缩到 $1,-1,0$</h2>
+    <p>同一个 $x$ 在新基中有坐标 $y$，所以写 $x=Py$，其中 $P$ 是可逆方阵。代入二次型，左右的 $x$ 都发生改变，于是 $x^{\mathsf H}Hx=y^{\mathsf H}(P^{\mathsf H}HP)y$。若 $B=P^{\mathsf H}HP$，就说 $B$ 与 $H$ <strong>相合</strong>（也称合同）。例如 $H=[2], P=[1/\sqrt2]$ 时，$2|x|^2$ 变成 $|y|^2$，矩阵从 $[2]$ 变为 $[1]$。系数改变了，同一个输入所对应的函数值相同。</p>
+    <h3 id="standard-form">第一步 · 酉换基得到标准形</h3>
+    <p><strong>定理5.1.2–5.1.4、5.1.7。</strong>Hermite 矩阵的特征值为实数，不同特征值对应的特征向量互相正交。Hermite 等价于能用酉矩阵对角化为实对角阵，实对称情形也可用实正交矩阵。若 $Q^{\mathsf H}HQ=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$，取 $x=Qy$，便得到二次型的<strong>标准形</strong> $\sum_j\lambda_j|y_j|^2$。</p>
+    <p>贯穿算例中 $H=G-2I_3$，所以 $Hu_j=Gu_j-2u_j$，沿用刚才的特征向量即可。把它们按正、负、零排成 $Q=[u_1,u_3,u_2]$，则 $Q^{\mathsf T}HQ=\operatorname{diag}(2,-2,0)$，二次型成为 $2|y_1|^2-2|y_2|^2$。原来 $x_2,x_3$ 混合在一起，换到这组基后每个坐标单独贡献一个平方项。</p>
+    <details>
+      <summary>证明 · 实特征值、正交与标准形</summary>
+      <div class="proof-box">
+        <p>若 $Hx=\lambda x$ 且 $x\ne0$，由实值性得 $\lambda=x^{\mathsf H}Hx/\|x\|_2^2\in\mathbb R$。再取 $Hz=\mu z$，则 $z^{\mathsf H}Hx=\lambda z^{\mathsf H}x=(Hz)^{\mathsf H}x=\mu z^{\mathsf H}x$，所以 $\lambda\ne\mu$ 时 $z^{\mathsf H}x=0$。Hermite 矩阵必正规，由第13讲的酉对角化定理得到完整特征基，在重根空间内可正交归一。实对称矩阵的各实特征值可解出实特征空间，并在其中选实标准正交基。反过来，由 $H=Q\Lambda Q^{\mathsf H}$ 和 $\Lambda^{\mathsf H}=\Lambda$ 得 $H^{\mathsf H}=H$。将 $x=Qy$ 代入便得到标准形。</p>
+      </div>
+    </details>
+    <h3 id="inertia">第二步 · 按系数缩放，得到规范形和惯性</h3>
+    <p><strong>定理5.1.5、5.1.8。</strong>设 $H$ 为 $n$ 阶 Hermite 矩阵，正、负、零特征值按重数分别有 $\pi,\nu,\delta$ 个。把这三个数按此顺序记为惯性 $\operatorname{In}(H)=(\pi,\nu,\delta)$。存在可逆 $P$ 使 $P^{\mathsf H}HP=\operatorname{diag}(I_\pi,-I_\nu,0_\delta)$，这是矩阵的相合标准形，对应二次型的<strong>规范形</strong>。$\pi,\nu$ 也叫正、负惯性指数，其和为 $\operatorname{rank}(H)$。</p>
+    <p>上例从 $\operatorname{diag}(2,-2,0)$ 出发，取 $y=Sz$，其中 $S=\operatorname{diag}(1/\sqrt2,1/\sqrt2,1)$，即 $P=QS$。例如 $2|z_1/\sqrt2|^2=|z_1|^2$，负项同理，零项原样保留。得到 $|z_1|^2-|z_2|^2$，惯性为 $(1,1,1)$。一般地，对每个非零 $\lambda_j$ 缩放对应坐标 $1/\sqrt{|\lambda_j|}$，零坐标乘1，即得 $(+1,-1,0)$ 的各块。</p>
+    <p><strong>Sylvester 惯性定律（定理5.1.6）。</strong>同阶 Hermite 矩阵相合，当且仅当它们的惯性相同。例如 $\operatorname{diag}(2,-2,0)$ 与 $\operatorname{diag}(8,-18,0)$ 之间可用 $P=\operatorname{diag}(2,3,1)$ 相合。$\operatorname{diag}(2,2,0)$ 虽然同样秩为2，但惯性为 $(2,0,1)$，与前两个矩阵不相合。仅知道秩，只知道有多少项有贡献，还不知道它们分别朝正还是朝负。</p>
+    <details>
+      <summary>证明 · 为什么可逆换元改不了正项个数？</summary>
+      <div class="proof-box">
+        <p>对规范形 $D_0=\operatorname{diag}(I_\pi,-I_\nu,0_\delta)$，前 $\pi$ 个坐标张成一个 $\pi$ 维子空间，其中每个非零向量都使二次型严格为正。若某个子空间维数大于 $\pi$，把它投影到前 $\pi$ 个坐标，由秩—零度可取到一个非零向量，使前 $\pi$ 个坐标全为零。此向量的值只能小于等于零，所以严格为正的子空间最多 $\pi$ 维。以 $\operatorname{diag}(1,-1,0)$ 为例，任取二维子空间，第一坐标总有办法在其中取零且向量非零。</p>
+        <p>可逆换元保持子空间维数和每个对应点的二次型值，故这个最大维数不变。对 $-H$ 重复同一证明，负项个数也不变。总维数固定，于是零项个数也不变。反过来，若两个矩阵惯性相同，它们都能化成同一规范形。更具体地，若 $P_H^{\mathsf H}HP_H=P_B^{\mathsf H}BP_B$，取 $P=P_HP_B^{-1}$ 就有 $P^{\mathsf H}HP=B$。</p>
+      </div>
+    </details>
+
+    <h2 id="classification">七、从惯性直接读出取值符号</h2>
+    <p>设 $f(x)=x^{\mathsf H}Hx$、$H$ 为 $n$ 阶 Hermite 矩阵。看规范形就能判断 $f$ 在所有非零向量上的符号。只打开某个正坐标得到正值，只打开某个负坐标得到负值。若一正一负两个坐标同取1，二者会抵消。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>类别</th><th>惯性条件</th><th>二元例子与取值</th></tr></thead>
+        <tbody>
+          <tr><td>正定</td><td>$\pi=n$</td><td>$|y_1|^2+|y_2|^2$，非零时严格为正</td></tr>
+          <tr><td>半正定（非负定）</td><td>$\nu=0$</td><td>$|y_1|^2$，沿 $(0,1)^{\mathsf T}$ 为零</td></tr>
+          <tr><td>负定</td><td>$\nu=n$</td><td>$-|y_1|^2-|y_2|^2$，非零时严格为负</td></tr>
+          <tr><td>半负定</td><td>$\pi=0$</td><td>$-|y_1|^2$，沿 $(0,1)^{\mathsf T}$ 为零</td></tr>
+          <tr><td>不定</td><td>$\pi&gt;0,\ \nu&gt;0$</td><td>$|y_1|^2-|y_2|^2$，沿两根坐标轴分别为 $1,-1$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>这里按教材定义5.1.1的非严格不等式读“半正定”和“半负定”。教材定理5.1.9为区分五种情形，在半定两行额外列出 $r&lt;n$，对应存在非零零值方向的半定情形。按定义，正定也满足半正定，负定也满足半负定，零型同时满足两种半定。</p>
+    <div class="callout warn">
+      <p><strong>区分 $f(x)=0$ 与 $Hx=0$。</strong>贯穿算例中 $x=u_1+u_3$ 有 $f(x)=2-2=0$，但 $Hx=2u_1-2u_3\ne0$。这里是正负抵消。若 $x=u_2$，则 $Hx=0$，这才是惯性里的零特征方向。对于 $G=A^{\mathsf T}A$，因为只有非负项，$x^{\mathsf T}Gx=0$ 则直接推出 $Ax=0$，也就有 $Gx=0$。</p>
+    </div>
+
+    <h2 id="exam">八、试卷映射与即时练习</h2>
+    <div class="callout tip">
+      <p><strong>先看题目要求保留什么。</strong>题目给矩形映射、问拉伸与方向，就用两套基做 $V^{\mathsf H}AU$。给 Hermite 二次型、问保留原特征值的标准形，就用一套酉基做 $Q^{\mathsf H}HQ$。若问规范形或相合，再允许沿各坐标缩放，读出正、负、零的个数。</p>
+    </div>
+    <ul>
+      <li><strong>矩形 SVD。</strong>2011-01-12 A卷第五题（1）（i），5分，先算 Gram 矩阵，再按相同顺序配对并补齐两侧基。常见漏步是只写出奇异值，或左右向量顺序对不上。</li>
+      <li><strong>半正定短证。</strong>同卷第四题（1），2分，从 $x^{\mathsf T}A^{\mathsf T}Ax=\|Ax\|_2^2$ 直接写出对任意输入成立的理由。只试若干向量无法完成证明。</li>
+    </ul>
+    <details>
+      <summary>两分钟即时练习 · 只动一个数</summary>
+      <p>沿用贯穿算例的 $G$。若将 $H=G-2I_3$ 改成 $G-I_3$，求它的惯性，并给出两个实际向量，使二次型一正一负。</p>
+      <details>
+        <summary>核对</summary>
+        <p>三根原特征向量 $u_1,u_2,u_3$ 对应的特征值变为 $3,1,-1$，所以惯性为 $(2,1,0)$，且不定。取 $u_1=(1,0,0)^{\mathsf T}$ 得3，取 $u_3=(0,1,1)^{\mathsf T}/\sqrt2$ 得 $-1$。</p>
+      </details>
+    </details>
+
+    <h2 id="recall">九、合上讲义回忆</h2>
+    <ol>
+      <li>$A$ 是 $2\times3$ 时，$A^{\mathsf H}A$ 与 $AA^{\mathsf H}$ 各是几阶？哪个给出输入方向？</li>
+      <li>为什么奇异值要开平方？为什么零奇异值不能用 $Au/\sigma$ 来求配对向量？</li>
+      <li>同一个二次型的标准形和规范形分别怎样得到？惯性的三个数在数什么？</li>
+      <li>怎样用两个实际向量说明一个二次型不定？何时零值来自正负抵消？</li>
+    </ol>
+
+    <h2 id="questions">十、课后问答</h2>
+    <p>先做第1、2、4、5题，练熟计算和符号判断。第3题练条件与反例，第6、7题闭卷完成。另做第4章习题24（1）（印刷145页 / PDF152页），用 $AU=VD$ 验算。第15讲接着用这些符号结论做正定判定和矩阵不等式。</p>
+
+    <section id="question-q01" data-question-id="lesson14-q01">
+      <h3>1. 宽矩阵的完整 SVD</h3>
+      <p>对 $B=\begin{bmatrix}1&amp;2&amp;2\\0&amp;0&amp;0\end{bmatrix}$ 求完整 SVD，并写出奇异值列表及两侧核的维数。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$B^{\mathsf T}B$ 可写成列向量 $(1,2,2)^{\mathsf T}$ 与自身转置的乘积。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先找唯一的正谱方向，再在两边分别补正交基。把给零方向的列数与奇异值列表的长度分开数。</p>
+          <p class="details-label">完整解答</p>
+          <p>记 $a=(1,2,2)^{\mathsf T}$。$B^{\mathsf T}B=aa^{\mathsf T}$，所以 $B^{\mathsf T}B\,a=9a$，而所有垂直于 $a$ 的向量都被送到零。右边取 $u_1=a/3$、$u_2=(0,1,-1)^{\mathsf T}/\sqrt2$、$u_3=(-4,1,1)^{\mathsf T}/(3\sqrt2)$。三列两两正交而且长度均为1。$Bu_1=(3,0)^{\mathsf T}$，所以 $v_1=e_1$，补 $v_2=e_2$。</p>
+          <div class="math-block">$$U=[u_1,u_2,u_3],\qquad V=I_2,\qquad D=\begin{bmatrix}3&amp;0&amp;0\\0&amp;0&amp;0\end{bmatrix}.$$</div>
+          <p>$BU=[3e_1,0,0]=VD$，故 $B=VDU^{\mathsf T}$。奇异值列表为 $(3,0)$。$\dim\ker B=2$、$\dim\ker B^{\mathsf T}=1$，分别来自两边的维数减秩。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson14-q02">
+      <h3>2. 重奇异值如何配对</h3>
+      <p>取 $B=\begin{bmatrix}0&amp;2\mathrm i&amp;0\\2&amp;0&amp;0\end{bmatrix}$。求完整 SVD。若把第一个右向量换成其相反数，相应左向量如何改？</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$B^{\mathsf H}B$ 的前两个对角元相同，因此可以直接选两根坐标轴。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用同一套编号，把每个 $u_j$ 的实际输出除以对应正奇异值，得到与它配对的 $v_j$。</p>
+          <p class="details-label">完整解答</p>
+          <p>$B^{\mathsf H}B=\operatorname{diag}(4,4,0)$。选 $u_1=e_1,u_2=e_2,u_3=e_3$，取 $v_1=Bu_1/2=(0,1)^{\mathsf T}$、$v_2=Bu_2/2=(\mathrm i,0)^{\mathsf T}$。令 $U=I_3,V=[v_1,v_2],D=\begin{bmatrix}2&amp;0&amp;0\\0&amp;2&amp;0\end{bmatrix}$。两左列内积为零，长度都是1，并且 $BU=[2v_1,2v_2,0]=VD$。</p>
+          <p>把 $u_1$ 换成 $-u_1$ 后，$B(-u_1)=-2v_1$，因此 $v_1$ 也要换成 $-v_1$。两边同步调整才保持这一对的等式。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson14-q03">
+      <h3>3. 实向量看不出的问题</h3>
+      <p>判断并说明理由。若 $M$ 是实方阵，且对每个实向量 $x$ 都有 $x^{\mathsf T}Mx=0$，能否推出 $M$ 是 Hermite？用一个 $2\times2$ 矩阵检验，再用复向量测试 $x^{\mathsf H}Mx$。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>选一个非零的实反对称矩阵。复向量可把第二个坐标取成 $\mathrm i$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>让两个实交叉项抵消，再看共轭怎样改变其中一项。</p>
+          <p class="details-label">完整解答</p>
+          <p>取 $M=\begin{bmatrix}0&amp;1\\-1&amp;0\end{bmatrix}$。实输入 $x=(a,b)^{\mathsf T}$ 得 $ab-ba=0$，但 $M^{\mathsf H}=M^{\mathsf T}=-M\ne M$。复输入 $x=(1,\mathrm i)^{\mathsf T}$ 时，$Mx=(\mathrm i,-1)^{\mathsf T}$，所以 $x^{\mathsf H}Mx=\mathrm i+(-\mathrm i)(-1)=2\mathrm i$，结果已不是实数。定理5.1.1要求对所有复向量检查，且共轭转置不可省略。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson14-q04">
+      <h3>4. 复二次型的标准形和规范形</h3>
+      <p>设 $f(x)=|x_1|^2+|x_2|^2+2\mathrm i\,\overline{x_1}x_2-2\mathrm i\,\overline{x_2}x_1$。写出矩阵、标准形、规范形和对应换元。给出一正一负的实际输入。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$\overline{x_1}x_2$ 的系数放到第1行第2列。试以 $x_2=1$ 解两组特征向量。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用标准正交特征向量消交叉项，再把非零对角系数的绝对值缩到1。</p>
+          <p class="details-label">完整解答</p>
+          <p>$H=\begin{bmatrix}1&amp;2\mathrm i\\-2\mathrm i&amp;1\end{bmatrix}$，且 $H^{\mathsf H}=H$。特征方程为 $(1-\lambda)^2-4=0$，根为 $3,-1$。分别取 $q_1=(\mathrm i,1)^{\mathsf T}/\sqrt2$、$q_2=(-\mathrm i,1)^{\mathsf T}/\sqrt2$。直接乘得 $Hq_1=3q_1,Hq_2=-q_2$，而 $q_1^{\mathsf H}q_2=((- \mathrm i)^2+1)/2=0$。</p>
+          <p>取 $Q=[q_1,q_2]$，以 $x=Qy$ 得标准形 $3|y_1|^2-|y_2|^2$。取 $x=Q\operatorname{diag}(1/\sqrt3,1)z$ 得规范形 $|z_1|^2-|z_2|^2$，惯性为 $(1,1,0)$。代入原输入 $x=q_1,q_2$ 分别得到 $3,-1$，所以二次型不定。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson14-q05">
+      <h3>5. 参数改变时，惯性在哪里跳变？</h3>
+      <p>沿用贯穿算例的 $G$，对 $t\in\mathbb R$ 求 $G-tI_3$ 的惯性。它何时与 $\operatorname{diag}(8,-3,0)$ 相合？</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>每个特征值统一减 $t$。符号只有在某一个特征值变成零时才有可能改变。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先列出 $4-t,2-t,-t$，再以 $0,2,4$ 分段。相合时匹配正、负、零的数量。</p>
+          <p class="details-label">完整解答</p>
+          <p>$t&lt;0$ 时三个特征值全正，惯性为 $(3,0,0)$。$t=0$ 时为 $(2,0,1)$。$0&lt;t&lt;2$ 时为 $(2,1,0)$。$t=2$ 时为 $(1,1,1)$。$2&lt;t&lt;4$ 时为 $(1,2,0)$。$t=4$ 时为 $(0,2,1)$。$t&gt;4$ 时为 $(0,3,0)$。每行的三个数之和都是3。</p>
+          <p>$\operatorname{diag}(8,-3,0)$ 的惯性为 $(1,1,1)$，由 Sylvester 惯性定律，只有 $t=2$ 时相合。进一步取 $Q=[u_1,u_3,u_2]$ 和 $P=Q\operatorname{diag}(2,\sqrt{3/2},1)$，可验 $P^{\mathsf T}(G-2I_3)P=\operatorname{diag}(8,-3,0)$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson14-q06">
+      <h3>6. 2011 A卷 · 两行证明半正定</h3>
+      <p>2011-01-12 A卷第四题（1），2分。设 $A\in\mathbb R^{m\times n}$，证明 $A^{\mathsf T}A$ 半正定。题面见汇编PDF87页，评分见第92页。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把矩阵乘积重新加括号，整个式子就变成一个向量的长度平方。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>写清对称性，再对任意实向量证明非负。</p>
+          <p class="details-label">完整解答</p>
+          <p>$(A^{\mathsf T}A)^{\mathsf T}=A^{\mathsf T}A$。对任意 $x\in\mathbb R^n$，$x^{\mathsf T}(A^{\mathsf T}A)x=(Ax)^{\mathsf T}(Ax)=\sum_{j=1}^m ((Ax)_j)^2\ge0$。由定义，$A^{\mathsf T}A$ 半正定。等号恰好发生在 $Ax=0$ 的时候。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson14-q07">
+      <h3>7. 2011 A卷 · 矩形 SVD</h3>
+      <p>2011-01-12 A卷第五题（1）（i），5分。求以下 $A$ 的奇异值分解。题面见汇编PDF87页，评分见第93页。</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;1\\0&amp;1\\1&amp;-1\end{bmatrix}.$$</div>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先算两列的内积和长度平方。输出的第三个方向可以通过解 $A^{\mathsf T}v=0$ 补上。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先按奇异值从大到小确定两根右向量，再把对应的两列归一，补成三维输出基。</p>
+          <p class="details-label">完整解答</p>
+          <p>两列内积为 $1-1=0$，长度平方依次为 $2,3$，故 $A^{\mathsf T}A=\operatorname{diag}(2,3)$。取 $U=[e_2,e_1]$，奇异值依次为 $\sqrt3,\sqrt2$。由 $v_j=Au_j/\sigma_j$ 得 $v_1=(1,1,-1)^{\mathsf T}/\sqrt3$、$v_2=(1,0,1)^{\mathsf T}/\sqrt2$。</p>
+          <p>解 $A^{\mathsf T}v=0$ 得 $v_a+v_c=0,\ v_a+v_b-v_c=0$，所以取单位向量 $v_3=(-1,2,1)^{\mathsf T}/\sqrt6$。令 $V=[v_1,v_2,v_3]$，$D=\begin{bmatrix}\sqrt3&amp;0\\0&amp;\sqrt2\\0&amp;0\end{bmatrix}$。前两列正交且已单位化，第三列与它们均正交且长度为1。$AU$ 的第1、2列分别是原来的第2、1列，恰好等于 $VD$ 的两列，故 $A=VDU^{\mathsf T}$。</p>
+        </div>
+      </details>
+    </section>
+
+    <nav class="lesson-nav">
+      <a href="../lesson13-qr-schur-normal/lesson13.html">← 第13讲 · QR 分解、Schur 定理与正规矩阵</a>
+      <a href="../lesson15-positive-definite-matrix-order/lesson15.html">第15讲 · 正定矩阵、矩阵不等式与特征值估计 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson14-svd-hermite-inertia", chapterId: "chapter-04", day: 14 };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矩阵论学习工作台</title>
+  <link rel="stylesheet" href="/学习工作台/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/学习工作台/style.css">
+  <script defer src="/学习工作台/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <div class="workbench-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="eyebrow">南航经管学院 · 矩阵论</div>
+        <h1>学习工作台</h1>
+      </div>
+      <div class="progress-strip" id="progress-strip" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="progress-summary">正在读取学习进度…</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button" type="button" data-open-ai-settings aria-haspopup="dialog">API 设置</button>
+        <button class="ghost-button" id="refresh-button" type="button">刷新</button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <aside class="file-tree-panel" aria-label="学习材料目录">
+        <div class="panel-heading">
+          <span>学习材料</span>
+          <span class="panel-hint">只读</span>
+        </div>
+        <div id="file-tree" class="file-tree" aria-live="polite"></div>
+      </aside>
+
+      <main class="main-panel">
+        <section id="overview-view" class="overview-view">
+          <div class="view-heading">
+            <div>
+              <div class="eyebrow">当前学习状态</div>
+              <h2>课程学习总览</h2>
+            </div>
+            <span id="last-error" class="muted-text">尚未记录错误</span>
+          </div>
+          <div class="overview-cards" id="overview-cards"></div>
+          <section id="tomato-suite" class="tomato-suite" aria-label="番茄钟和番茄园地">
+            <div class="tomato-focus-card">
+              <div class="section-heading tomato-heading">
+                <div>
+                  <div class="eyebrow">专注计时器</div>
+                  <h3>让每一次专注，长成一颗番茄</h3>
+                  <p>番茄会随着你的专注从破土生长到成熟。</p>
+                </div>
+                <label class="pomodoro-mode-label" for="pomodoro-mode">模式
+                  <select id="pomodoro-mode" aria-label="番茄钟模式">
+                    <option value="focus">专注模式</option>
+                    <option value="break">休息 5 分钟</option>
+                  </select>
+                </label>
+                <div class="pomodoro-duration-settings" aria-label="专注时长设置">
+                  <label for="pomodoro-focus-minutes">本轮专注</label>
+                  <div class="duration-input-wrap">
+                    <input id="pomodoro-focus-minutes" type="number" min="1" max="180" step="1" value="25" inputmode="numeric" aria-describedby="pomodoro-duration-hint">
+                    <span>分钟</span>
+                    <button id="pomodoro-apply-duration" class="duration-apply" type="button">应用</button>
+                  </div>
+                  <div class="duration-presets" aria-label="常用专注时长">
+                    <button type="button" data-focus-minutes="15">15</button>
+                    <button type="button" data-focus-minutes="25">25</button>
+                    <button type="button" data-focus-minutes="45">45</button>
+                    <button type="button" data-focus-minutes="60">60</button>
+                  </div>
+                  <span id="pomodoro-duration-hint" class="duration-hint">可设置 1–180 分钟</span>
+                </div>
+              </div>
+              <div class="pomodoro-layout">
+                <div class="pomodoro-ring" id="pomodoro-ring" role="timer" aria-live="polite" aria-label="番茄钟">
+                  <svg class="pomodoro-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="pomodoro-ring-gradient" x1="0" x2="1">
+                        <stop offset="0" stop-color="#7acb7e"></stop>
+                        <stop offset="1" stop-color="#287a4e"></stop>
+                      </linearGradient>
+                    </defs>
+                    <circle class="pomodoro-ring-track" cx="120" cy="120" r="98"></circle>
+                    <circle class="pomodoro-ring-progress" id="pomodoro-progress" cx="120" cy="120" r="98"></circle>
+                  </svg>
+                  <div class="pomodoro-ring-center">
+                    <div id="pomodoro-plant" class="pomodoro-plant" aria-hidden="true"></div>
+                    <strong id="pomodoro-time">25:00</strong>
+                    <span id="pomodoro-status">准备开始 · 0%</span>
+                  </div>
+                </div>
+                <div class="pomodoro-copy">
+                  <div id="pomodoro-stage" class="tomato-stage-label">当前生长阶段 01</div>
+                  <h4 id="pomodoro-title">土壤里刚冒出嫩苗</h4>
+                  <p id="pomodoro-description">开始一次专注，让第一片叶子慢慢展开。</p>
+                  <div class="pomodoro-actions">
+                    <button class="primary-button" id="pomodoro-start" type="button">开始专注</button>
+                    <button class="ghost-button" id="pomodoro-pause" type="button" disabled>暂停</button>
+                    <button class="ghost-button" id="pomodoro-reset" type="button">重新开始</button>
+                  </div>
+                  <p class="pomodoro-hint">完成专注后，番茄会自动收进你的番茄园地。</p>
+                </div>
+              </div>
+            </div>
+            <div class="garden-card">
+              <div class="section-heading">
+                <div>
+                  <div class="eyebrow">学习时长统计</div>
+                  <h3>番茄园地</h3>
+                  <p>每一颗番茄，都是一次专注留下的成果。</p>
+                </div>
+                <div class="garden-harvest-count"><strong id="garden-sessions">0</strong><span>次成功专注</span></div>
+              </div>
+              <div class="garden-stats">
+                <div class="garden-stat"><span>累计学习</span><strong id="garden-total">0m</strong></div>
+                <div class="garden-stat"><span>今日学习</span><strong id="garden-today">0m</strong></div>
+                <div class="garden-stat"><span>平均果重</span><strong id="garden-average-weight">—</strong></div>
+                <div class="garden-stat garden-stat-failed"><span>枯萎番茄</span><strong id="garden-failed">0</strong></div>
+              </div>
+              <div class="garden-chart-block">
+                <div class="chart-label">近 7 日专注时长</div>
+                <div class="chart-legend"><span><i class="chart-key chart-key-success"></i>成功专注</span><span><i class="chart-key chart-key-failed"></i>离开后枯萎</span></div>
+                <div id="garden-bars" class="garden-bars" aria-label="近七日专注时长柱状图"></div>
+              </div>
+              <div id="garden-fruits" class="garden-fruits" aria-live="polite">
+                <p class="garden-empty">完成第一次专注后，这里会长出你的第一颗番茄。</p>
+              </div>
+            </div>
+          </section>
+          <section class="graph-section">
+            <div class="section-heading">
+              <div>
+                <h3 id="graph-title">1–8 章课程知识图谱</h3>
+                <p id="graph-subtitle">先按教材章节查看整体进度，点击章节进入该章知识点、关系和要点。</p>
+              </div>
+              <button id="graph-back" class="ghost-button graph-back" type="button" hidden>返回 1–8 章</button>
+              <div class="mastery-legend" aria-label="掌握程度图例">
+                <span><i class="legend-dot mastery-not-started"></i>未开始</span>
+                <span><i class="legend-dot mastery-exposed"></i>接触过</span>
+                <span><i class="legend-dot mastery-basic"></i>基本掌握</span>
+                <span><i class="legend-dot mastery-skilled"></i>熟练</span>
+                <span><i class="legend-dot mastery-review"></i>需要复习</span>
+              </div>
+              <div class="relation-legend" aria-label="知识关系图例">
+                <span><i class="relation-line relation-prerequisite"></i>前置</span>
+                <span><i class="relation-line relation-derives"></i>推导</span>
+                <span><i class="relation-line relation-application"></i>应用</span>
+                <span><i class="relation-line relation-supports"></i>支撑</span>
+                <span><i class="relation-line relation-contrast"></i>辨析</span>
+              </div>
+            </div>
+            <div id="knowledge-graph" class="knowledge-graph" role="img" aria-label="矩阵论第1至第8章知识图谱"></div>
+            <div id="knowledge-detail" class="knowledge-detail" hidden></div>
+          </section>
+        </section>
+
+        <section id="lesson-view" class="lesson-view" hidden>
+          <div class="lesson-toolbar">
+            <button class="ghost-button" id="back-overview" type="button">返回总览</button>
+            <span id="current-file-label" class="current-file-label"></span>
+            <button class="ghost-button" id="ask-lesson" type="button" hidden>问 AI 助手</button>
+            <button class="primary-button" id="complete-lesson" type="button">标记本单元完成</button>
+          </div>
+          <iframe id="lesson-frame" title="HTML 讲义阅读区"></iframe>
+        </section>
+
+        <div id="global-error" class="global-error" role="alert" hidden></div>
+      </main>
+
+      <button id="pomodoro-float" class="pomodoro-float" type="button" aria-label="打开番茄钟" hidden>
+        <span class="pomodoro-float-ring" aria-hidden="true">
+          <svg viewBox="0 0 44 44" focusable="false">
+            <circle class="pomodoro-float-ring-track" cx="22" cy="22" r="18"></circle>
+            <circle id="pomodoro-float-progress" class="pomodoro-float-ring-progress" cx="22" cy="22" r="18"></circle>
+          </svg>
+        </span>
+        <span id="pomodoro-float-plant" class="pomodoro-float-plant" aria-hidden="true"></span>
+        <span class="pomodoro-float-copy"><strong id="pomodoro-float-time">25:00</strong><span id="pomodoro-float-status">准备开始</span></span>
+      </button>
+
+      <div id="focus-leave-modal" class="focus-leave-modal" hidden role="dialog" aria-modal="true" aria-labelledby="focus-leave-title">
+        <div class="focus-leave-card">
+          <div class="eyebrow">专注提醒</div>
+          <h2 id="focus-leave-title">加油，请继续专注</h2>
+          <p>检测到你离开了学习工作台。继续专注会保留这颗番茄；确认离开后，本轮会记录为枯萎番茄。</p>
+          <div class="focus-leave-actions">
+            <button id="focus-leave-continue" class="primary-button" type="button">继续专注</button>
+            <button id="focus-leave-confirm" class="ghost-button" type="button">确认离开并枯萎</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="ai-drawer" class="ai-drawer" aria-label="DeepSeek 学习助手" aria-hidden="true">
+        <div class="drawer-heading">
+          <div>
+            <div class="eyebrow">选中文本问答</div>
+            <h2>DeepSeek 学习助手</h2>
+          </div>
+          <div class="drawer-heading-actions">
+            <button class="text-button" type="button" data-open-ai-settings aria-haspopup="dialog">API 设置</button>
+            <button id="new-chat" class="text-button" type="button">新对话</button>
+            <button id="close-drawer" class="icon-button" type="button" aria-label="关闭侧边抽屉">×</button>
+          </div>
+        </div>
+        <div class="selected-context">
+          <div class="context-label">当前上下文</div>
+          <div id="context-scope" class="context-scope">上下文：尚未打开讲义</div>
+          <div id="selection-meta" class="selection-meta">尚未选择讲义文本</div>
+          <textarea id="selected-text" aria-label="当前选中文本"></textarea>
+          <button id="clear-selection" class="text-button" type="button">清除选文</button>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite">
+          <p class="muted-text">在讲义中划选一段文字，或直接提问当前讲义。助手会自动带上小节标题、本节正文、讲义大纲和你的掌握度。</p>
+        </div>
+        <div class="shortcut-row" aria-label="快捷提问">
+          <button type="button" data-prompt="解释这段内容，先给出直观理解，再给出严格的数学含义。">解释这段</button>
+          <button type="button" data-prompt="请给出一个和这段内容对应的简单例子。">举个例子</button>
+          <button type="button" data-prompt="请用研究生考试答题语言重述这段内容。">考试表述</button>
+          <button type="button" data-prompt="这段内容依赖哪些前置知识？">找前置知识</button>
+          <button type="button" data-prompt="请根据这段内容生成一道练习题，并附上评分要点。">生成练习题</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label for="chat-input">我的问题</label>
+          <textarea id="chat-input" rows="3" placeholder="输入问题后发送"></textarea>
+          <button class="primary-button" type="submit">发送</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+  <dialog id="ai-settings-dialog" class="ai-settings-dialog" aria-labelledby="ai-settings-title" aria-describedby="ai-settings-description">
+    <header class="ai-settings-heading">
+      <h2 id="ai-settings-title">AI 助手 API 设置</h2>
+      <button id="close-ai-settings" class="icon-button" type="button" aria-label="关闭 API 设置" autofocus>×</button>
+    </header>
+    <p id="ai-settings-description">优先使用中转站。中转失败时，自动尝试已配置的 DeepSeek 官方渠道。</p>
+    <p id="ai-settings-status" class="ai-settings-status" role="status"></p>
+
+    <form class="ai-provider" data-ai-provider="tokenrouter">
+      <fieldset>
+        <legend>TokenRouter 中转</legend>
+        <div class="ai-provider-details">
+          <code>moonup.dev</code>
+          <span data-key-status></span>
+        </div>
+        <label for="tokenrouter-key">中转站 API Key</label>
+        <div class="ai-key-field">
+          <input id="tokenrouter-key" type="password" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="tokenrouter-status">
+          <button type="button" class="ghost-button" data-toggle-key aria-controls="tokenrouter-key" aria-label="显示中转站 API Key" aria-pressed="false">显示</button>
+        </div>
+        <div class="ai-provider-actions">
+          <button type="submit" class="primary-button">保存</button>
+          <button type="button" class="ghost-button" data-test-key>测试连接</button>
+          <button type="button" class="ghost-button" data-remove-key hidden>移除 Key</button>
+        </div>
+      </fieldset>
+      <p id="tokenrouter-status" class="ai-settings-status" role="status" data-provider-status></p>
+    </form>
+
+    <form class="ai-provider" data-ai-provider="deepseek_official">
+      <fieldset>
+        <legend>DeepSeek 官方</legend>
+        <div class="ai-provider-details">
+          <code>api.deepseek.com</code>
+          <span data-key-status></span>
+        </div>
+        <label for="deepseek-key">官方 API Key</label>
+        <div class="ai-key-field">
+          <input id="deepseek-key" type="password" maxlength="512" autocomplete="off" spellcheck="false" aria-describedby="deepseek-status">
+          <button type="button" class="ghost-button" data-toggle-key aria-controls="deepseek-key" aria-label="显示官方 API Key" aria-pressed="false">显示</button>
+        </div>
+        <div class="ai-provider-actions">
+          <button type="submit" class="primary-button">保存</button>
+          <button type="button" class="ghost-button" data-test-key>测试连接</button>
+          <button type="button" class="ghost-button" data-remove-key hidden>移除 Key</button>
+        </div>
+      </fieldset>
+      <p id="deepseek-status" class="ai-settings-status" role="status" data-provider-status></p>
+    </form>
+    <p class="ai-settings-note">Key 保存在本机。测试连接会发送一条简短请求。</p>
+  </dialog>
+  <script src="/学习工作台/app.js" defer></script>
+</body>
+</html>

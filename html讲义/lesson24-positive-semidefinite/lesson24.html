@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 5 章期末复习：正定与半正定矩阵</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 5 章 · 期末专项复习（第 24 单元）</div>
+    <h1>第 5 章期末复习：正定与半正定矩阵</h1>
+    <p class="subtitle">把期末要点翻译成一张判定网：正定/半正定的六套充要条件、Cholesky 分解、子式的三种区别、矩阵不等式</p>
+    <ul class="goals">
+      <li>牢记并会证明正定矩阵、半正定矩阵的充要条件（定理 5.2.1、5.2.2）。</li>
+      <li>会求正定矩阵的 Cholesky 分解 $A=LL^{\mathsf H}$，理解它由 LU 分解推出。</li>
+      <li>分清子式、主子式、顺序主子式，知道半正定为何不能只看顺序主子式。</li>
+      <li>掌握矩阵序 $A\ge B$ 与特征值、迹、行列式的关系，会做正定相关的证明题。</li>
+      <li>能用 2009 年 A 卷第 5 题检验“谱分解 + 特征值”这一通用证明套路。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 1–2 页 Ch5 五条（本讲义选题依据）：证明正定的充要条件、半正定的充要条件；牢记教材出现的正定充要条件；求正定矩阵的 Cholesky 分解；正定（半正定）相关证明；注意子式、主子式和顺序主子式的区别；矩阵不等式和正定、半正定的关系。</li>
+        <li>教材：戴华《矩阵论》第 5 章〈Hermite 矩阵与正定矩阵〉，印刷第 146–168 页，约对应 PDF 第 153–175 页。关键定位：定义 5.1.1 与定理 5.1.1（印刷 146 / PDF 153）、§5.2 定义 5.2.1 正定/半正定（印刷 151 / PDF 158）、定理 5.2.1 正定六等价（印刷 152 / PDF 159）、定理 5.2.2 半正定六等价（印刷 153 / PDF 160）、定理 5.2.3 顺序主子式（印刷 154 / PDF 161）、定理 5.2.4–5.2.5 主子式（印刷 155 / PDF 162）、定理 5.2.6 Cholesky 分解（印刷 157 / PDF 164）、§5.4 定理 5.4.1–5.4.3 Rayleigh 商（印刷 163 / PDF 170）、定理 5.4.5–5.4.6 矩阵不等式（印刷 166 / PDF 173）。</li>
+        <li>课件：《矩阵论5》共 44 张。第 18 张 §5.1.9 Hermite 二次型的惯性指数分类（$s,r,n$ 五种情形）；第 26 张 §5.2.3 顺序主子式判定与归纳证明（$P^{\mathsf H}AP$ 分块）；第 34 张 §5.2.7 广义特征值问题（$P^{\mathsf H}AP=\operatorname{diag}(\lambda_i),\,P^{\mathsf H}BP=I$，B&gt;0）。</li>
+        <li>历年题：试卷汇编 PDF 第 71 页（2009 年 A 卷第 5 题题面，20 分：Hermite 阵 $A=B^3$、$A\ge0\Rightarrow \operatorname{tr}(A^2)\le(\operatorname{tr}A)^2$、$A&gt;0\Rightarrow \operatorname{tr}(A)\operatorname{tr}(A^{-1})\ge n$）、第 75 页（对应参考答案，核心是谱分解 $A=U\Lambda U^{\mathsf H}$）。</li>
+        <li>前置讲义：第 1 讲（内积）、第 23 讲（Hermite 阵谱分解、正规矩阵）；本讲义按考点重组，不替代教材原文。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这一章其实只问一句话：</strong>给定的 Hermite 矩阵，二次型 $x^{\mathsf H}Ax$ 是不是恒正（恒非负）？直接对任意 $x$ 验证不现实，所以要找等价的“可算条件”——最实用的是特征值全正（理论）和顺序主子式全正（计算）。半正定比正定微妙得多：顺序主子式全非负不够，必须查所有主子式。Cholesky 分解是正定的“开平方”，矩阵不等式 $A\ge B$ 则用 $A-B\ge0$ 定义，最终都归结到特征值的比较。
+    </div>
+
+    <figure class="figure">
+      <img src="figures/positive-criteria-map.svg" alt="正定与半正定充要条件对照图">
+      <figcaption class="caption">图 1 · 正定与半正定六套充要条件对照。注意第④行：顺序主子式判据只对正定成立，半正定必须用全部主子式（第⑤行）。</figcaption>
+    </figure>
+
+    <h2>一、考点地图：Ch5 五条要点具体要做什么</h2>
+
+    <p><strong>要点 1　正定的充要条件（证明题）。</strong>定义 5.2.1 是对任意 $x\ne0$ 有 $x^{\mathsf H}Ax>0$；定理 5.2.1 给出六条等价命题（合同于 $I$、特征值全正、$A=S^2$、$P^{\mathsf H}AP=I$、$A=Q^{\mathsf H}Q$ 等），要能走通证明链。</p>
+
+    <p><strong>要点 2　半正定的充要条件（证明题）。</strong>定理 5.2.2 同样六条等价，但标准形是 $\operatorname{diag}(I_r,0)$，特征值非负，平方因子的 $S$ 只需 Hermite 不必可逆。与正定对照记忆。</p>
+
+    <p><strong>要点 3　Cholesky 分解（计算题）。</strong>定理 5.2.6：$A&gt;0 \iff$ 存在非奇异下三角阵 $L$ 使 $A=LL^{\mathsf H}$，且对角元取正时唯一。要会从 $LDU$ 分解推出并实际分解。</p>
+
+    <p><strong>要点 4　三种“子式”的区别。</strong>子式（任取 $k$ 行 $k$ 列）、主子式（取相同的行号列号）、顺序主子式（取前 $k$ 行前 $k$ 列）。正定 ⟺ 全部顺序主子式正（定理 5.2.3）⟺ 全部主子式正（定理 5.2.4）；半正定只能用全部主子式非负（定理 5.2.5），顺序主子式非负不够。</p>
+
+    <p><strong>要点 5　矩阵不等式与正定。</strong>$A\ge B$ 指 $A-B\ge0$。定理 5.4.6：$A\ge B\Rightarrow\lambda_i(A)\ge\lambda_i(B)$，进而若 $A,B\ge0$ 则 $\operatorname{tr}A\ge\operatorname{tr}B,\ |A|\ge|B|$。教材习题还有“$A\ge B$ 且 $AB=BA\Rightarrow A^2\ge B^2$”。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>正定/半正定六等价是证明题的核心弹药，务必背熟并会串证明；顺序主子式是计算题第一判据；Cholesky 分解与矩阵不等式是常客；“半正定不能只看顺序主子式”是最经典的送命题陷阱。
+    </div>
+
+    <h2>二、定义与六套充要条件</h2>
+
+    <h3>1. 定义（定义 5.2.1）</h3>
+    <p>设 $A$ 是 $n$ 阶 Hermite 矩阵。若对任意 $x\in\mathbb{C}^n,\ x\ne0$ 都有 $x^{\mathsf H}Ax>0$，称 $A$ 为<strong>正定矩阵</strong>，记作 $A>0$；若对任意 $x\in\mathbb{C}^n$ 都有 $x^{\mathsf H}Ax\ge0$，称 $A$ 为<strong>半正定（非负定）矩阵</strong>，记作 $A\ge0$。</p>
+    <p><strong>前提不能丢：</strong>定义里 $A$ 必须是 Hermite 阵。对非 Hermite 阵谈 $x^{\mathsf H}Ax$ 的正负没有意义（它可能是复数）。判定题第一步永远是验 $A^{\mathsf H}=A$。</p>
+
+    <h3>2. 正定的六等价（定理 5.2.1）</h3>
+    <p>设 $A$ 是 $n$ 阶 Hermite 矩阵，则下列命题等价：</p>
+    <div class="proof-box">
+      <p><strong>(1)</strong> $A$ 是正定矩阵；</p>
+      <p><strong>(2)</strong> 对任意 $n$ 阶可逆矩阵 $P$，$P^{\mathsf H}AP$ 都是 Hermite 正定矩阵；</p>
+      <p><strong>(3)</strong> $A$ 的 $n$ 个特征值均为正数；</p>
+      <p><strong>(4)</strong> 存在 $n$ 阶可逆矩阵 $P$ 使 $P^{\mathsf H}AP=I$；</p>
+      <p><strong>(5)</strong> 存在 $n$ 阶可逆矩阵 $Q$ 使 $A=Q^{\mathsf H}Q$；</p>
+      <p><strong>(6)</strong> 存在 $n$ 阶可逆 Hermite 矩阵 $S$ 使 $A=S^2$。</p>
+    </div>
+    <p><strong>证明链：</strong>教材按 $(1)\Rightarrow(2)\Rightarrow(3)\Rightarrow(4)\Rightarrow(5)\Rightarrow(1)$ 与 $(1)\Leftrightarrow(6)$ 走。关键两处：$(2)\Rightarrow(3)$ 用谱分解 $U^{\mathsf H}AU=\operatorname{diag}(\lambda_i)$，由 $\operatorname{diag}(\lambda_i)>0$ 得 $\lambda_i>0$；$(1)\Rightarrow(6)$ 取 $S=U\operatorname{diag}(\sqrt{\lambda_i})U^{\mathsf H}$，则 $S^2=U\operatorname{diag}(\lambda_i)U^{\mathsf H}=A$。</p>
+
+    <h3>3. 半正定的六等价（定理 5.2.2）</h3>
+    <p>设 $A$ 是 $n$ 阶 Hermite 矩阵，则下列命题等价：</p>
+    <div class="proof-box">
+      <p><strong>(1)</strong> $A$ 是非负定矩阵；</p>
+      <p><strong>(2)</strong> 对任意 $n\times m$ 矩阵 $P$，$P^{\mathsf H}AP$ 是 Hermite 非负定矩阵；</p>
+      <p><strong>(3)</strong> $A$ 的 $n$ 个特征值均为非负数；</p>
+      <p><strong>(4)</strong> 存在 $n$ 阶可逆矩阵 $P$ 使 $P^{\mathsf H}AP=\begin{pmatrix}I_r&0\\0&0\end{pmatrix}$，$r=\operatorname{rank}(A)$；</p>
+      <p><strong>(5)</strong> 存在秩为 $r$ 的矩阵 $Q$ 使 $A=Q^{\mathsf H}Q$；</p>
+      <p><strong>(6)</strong> 存在 $n$ 阶 Hermite 矩阵 $S$ 使 $A=S^2$。</p>
+    </div>
+    <p><strong>与正定的三点差别：</strong>$P^{\mathsf H}AP$ 中 $P$ 不必可逆（允许降维）；标准形带零块；$S$ 只要求 Hermite 而不要求可逆。考试把这两张表对照写，差别就显出来了。</p>
+    <p><strong>推论 5.2.1：</strong>若 $A>0$，则 $A^{-1}>0$，$|A|>0$，$\operatorname{tr}(A)>\lambda_i$，$Q^{\mathsf H}AQ>0$（$Q$ 列满秩）。若 $A\ge0$，对应结论把“$>$”换成“$\ge$”（推论 5.2.2）。</p>
+
+    <h2>三、子式、主子式、顺序主子式：最容易混的三个概念</h2>
+
+    <h3>1. 三个定义</h3>
+    <div class="proof-box">
+      <p><strong>k 阶子式：</strong>在 $A$ 中任取 $k$ 行、任取 $k$ 列，交叉处元素按原顺序组成的 $k$ 阶行列式。行号集合与列号集合可以不同。</p>
+      <p><strong>k 阶主子式：</strong>取相同的 $k$ 个指标 $\{i_1&lt;\cdots&lt;i_k\}$，即取第 $i_1,\dots,i_k$ 行与第 $i_1,\dots,i_k$ 列，记作 $A\begin{pmatrix}i_1&\cdots&i_k\\i_1&\cdots&i_k\end{pmatrix}$。共 $\binom{n}{k}$ 个。</p>
+      <p><strong>k 阶顺序主子式：</strong>专取前 $k$ 行前 $k$ 列，即 $i_j=j$。记作 $\Delta_k=A\begin{pmatrix}1&\cdots&k\\1&\cdots&k\end{pmatrix}$。只有 $n$ 个。</p>
+    </div>
+    <p><strong>包含关系：</strong>顺序主子式 ⊂ 主子式 ⊂ 子式。正定判据里三个都出现，务必看清题目问的是哪一个。</p>
+
+    <h3>2. 用主子式判定（定理 5.2.3–5.2.5）</h3>
+    <p><strong>定理 5.2.3：</strong>$n$ 阶 Hermite 矩阵 $A$ 正定的充分必要条件是全部顺序主子式为正，即</p>
+    $$
+    \Delta_k=A\begin{pmatrix}1&\cdots&k\\1&\cdots&k\end{pmatrix}>0,\quad k=1,\dots,n.
+    $$
+    <p><strong>定理 5.2.4：</strong>$A>0\iff A$ 的所有主子式全大于零。</p>
+    <p><strong>定理 5.2.5：</strong>$A\ge0\iff A$ 的所有主子式均非负。</p>
+    <div class="callout warn">
+      <strong>最经典陷阱：</strong>Hermite 矩阵的全部<strong>顺序</strong>主子式非负，<strong>推不出</strong>半正定！教材原文反例：$A=\begin{pmatrix}1&-1&0\\-1&1&0\\0&0&-1\end{pmatrix}$ 是 Hermite 阵，$\Delta_1=1,\ \Delta_2=0,\ \Delta_3=0$ 全非负，但特征值含 $-1$，故 $A$ 不是半正定。半正定必须查所有主子式（含非顺序的）。原因：正定时顺序主子式全正可以通过合同变换保证所有主子式正；半正定时零顺序主子式破坏了归纳链条。
+    </div>
+    <p><strong>定理 5.2.3 的证明骨架（归纳法）：</strong>必要性——把 $A$ 分块为 $\begin{pmatrix}A_{11}&A_{12}\\A_{12}^{\mathsf H}&a_{nn}\end{pmatrix}$，取 $x=(y,0)^{\mathsf H}$ 得 $0&lt;x^{\mathsf H}Ax=y^{\mathsf H}A_{11}y$，故 $A_{11}$ 正定，由推论 5.2.1 其行列式 $\Delta_k>0$。充分性——对阶数归纳，取 $P=\begin{pmatrix}I_{n-1}&-A_{n-1}^{-1}a\\0&1\end{pmatrix}$，则 $P^{\mathsf H}AP=\begin{pmatrix}A_{n-1}&0\\0&a_{nn}-a^{\mathsf H}A_{n-1}^{-1}a\end{pmatrix}$，而 $a_{nn}-a^{\mathsf H}A_{n-1}^{-1}a=\dfrac{|A|}{\Delta_{n-1}}=\dfrac{\Delta_n}{\Delta_{n-1}}>0$，结合归纳假设 $A_{n-1}>0$ 得 $A>0$。</p>
+
+    <h2>四、Cholesky 分解：正定的“开平方”</h2>
+
+    <h3>1. 定理 5.2.6</h3>
+    <p>$n$ 阶 Hermite 矩阵 $A$ 正定的充分必要条件是存在 $n$ 阶非奇异下三角矩阵 $L$ 使</p>
+    $$
+    A=LL^{\mathsf H}. \tag{5.2.3}
+    $$
+    <p>若要求 $L$ 的对角元全为正数，则这种分解唯一，称为正定矩阵 $A$ 的 <strong>Cholesky 分解</strong>。</p>
+
+    <h3>2. 从 LU 分解推出（证明骨架）</h3>
+    <div class="proof-box">
+      <p><strong>必要性：</strong>$A>0\Rightarrow$ 顺序主子式全正（定理 5.2.3）$\Rightarrow A$ 有唯一 $LDU$ 分解 $A=L_1D U_1$，$L_1$ 单位下三角、$D=\operatorname{diag}(d_i)$、$d_i>0$。由 $A^{\mathsf H}=A$ 及 $LDU$ 分解唯一性得 $U_1=L_1^{\mathsf H}$，故 $A=L_1DL_1^{\mathsf H}$。令 $L=L_1\operatorname{diag}(\sqrt{d_1},\dots,\sqrt{d_n})$，则 $L$ 非奇异下三角且 $A=LL^{\mathsf H}$。</p>
+      <p><strong>充分性：</strong>若 $A=LL^{\mathsf H}$ 且 $L$ 非奇异，则对 $x\ne0$，$x^{\mathsf H}Ax=x^{\mathsf H}LL^{\mathsf H}x=\|L^{\mathsf H}x\|^2>0$（因 $L^{\mathsf H}x\ne0$），故 $A>0$。</p>
+    </div>
+    <p><strong>实际计算：</strong>设 $L=(l_{ij})$ 下三角且对角元正，比较 $A=LL^{\mathsf H}$ 的元素逐列解出：$l_{ii}=\sqrt{a_{ii}-\sum_{k=1}^{i-1}|l_{ik}|^2}$，$l_{ji}=\dfrac{1}{l_{ii}}\Big(a_{ji}-\sum_{k=1}^{i-1}l_{jk}\overline{l_{ik}}\Big)\ (j>i)$。根号内必须为正，这正是正定性的体现。</p>
+
+    <h2>五、矩阵不等式与正定、半正定</h2>
+
+    <h3>1. 矩阵序的定义</h3>
+    <p>对同阶 Hermite 矩阵 $A,B$，定义 $A\ge B$（或 $B\le A$）表示 $A-B\ge0$；$A>B$ 表示 $A-B>0$。这是一个偏序（不是全序——两个 Hermite 矩阵未必可比较）。</p>
+
+    <h3>2. 核心结论</h3>
+    <p><strong>定理 5.4.6：</strong>设 $A,B$ 均为 $n$ 阶 Hermite 矩阵，特征值分别为 $\lambda_1\ge\cdots\ge\lambda_n$ 和 $\mu_1\ge\cdots\ge\mu_n$。若 $A\ge B$，则</p>
+    $$
+    \lambda_i\ge\mu_i,\quad i=1,\dots,n.
+    $$
+    <p><strong>证明骨架：</strong>记 $E=A-B\ge0$，$E$ 的特征值 $\varepsilon_1\ge\cdots\ge\varepsilon_n$ 满足 $\varepsilon_n\ge0$。由定理 5.4.5（Weyl 型不等式）$\mu_i+\varepsilon_n\le\lambda_i$，故 $\lambda_i\ge\mu_i$。</p>
+    <p><strong>推论：</strong>若 $A,B\ge0$ 且 $A\ge B$，则 $\operatorname{tr}(A)\ge\operatorname{tr}(B)$、$|A|\ge|B|$（因特征值逐个不小于，乘积与和也不小于）。</p>
+    <p><strong>教材习题（第 24、25 题）：</strong>若 $A,B>0$ 且 $A\ge B$ 且 $AB=BA$，则 $A^2\ge B^2$；若 $A>0,B\ge0$ 且 $A^2\ge B^2$，则 $A\ge B$。<strong>交换条件 $AB=BA$ 不能少</strong>——它是同时对角化的钥匙（定理 4.5.3）。</p>
+
+    <h3>3. Rayleigh 商与特征值范围（定理 5.4.1–5.4.3）</h3>
+    <p>设 $A$ 为 Hermite 阵，$R(x)=\dfrac{x^{\mathsf H}Ax}{x^{\mathsf H}x}\ (x\ne0)$ 为 Rayleigh 商，则 $\lambda_n\le R(x)\le\lambda_1$，且 $\lambda_1=\max_{x\ne0}R(x)$，$\lambda_n=\min_{x\ne0}R(x)$。这把“$A\ge0\iff\lambda_n\ge0$”与二次型定义直接连起来：若全部特征值非负，则对任意 $x$，$R(x)\ge\lambda_n\ge0$，即 $x^{\mathsf H}Ax\ge0$。</p>
+
+    <h2>六、试卷映射：2009 年 A 卷第 5 题</h2>
+    <p><strong>题目（试卷汇编 PDF 第 71 页，20 分）：</strong>设 $A=(a_{ij})$ 为 $n$ 阶 Hermite 矩阵，证明：(1) 存在唯一 Hermite 矩阵 $B$ 使 $A=B^3$；(2) 若 $A\ge0$，则 $\operatorname{tr}(A^2)\le(\operatorname{tr}A)^2$；(3) 若 $A>0$，则 $\operatorname{tr}(A)\operatorname{tr}(A^{-1})\ge n$。</p>
+    <p><strong>第(1)问对应要点 1：</strong>由谱分解 $A=U\Lambda U^{\mathsf H}$，取 $B=U\operatorname{diag}(\lambda_i^{1/3})U^{\mathsf H}$ 即可（实数开三次方唯一），$B$ Hermite；唯一性由 $B^3=A$ 在谱分解下逐特征值 $\beta_i^3=\lambda_i$ 实根唯一得到。</p>
+    <p><strong>第(2)问对应要点 2：</strong>$A\ge0\Rightarrow\lambda_i\ge0$。$\operatorname{tr}(A^2)=\sum\lambda_i^2\le(\sum\lambda_i)^2=(\operatorname{tr}A)^2$，因为展开后多出非负交叉项 $2\sum_{i&lt;j}\lambda_i\lambda_j\ge0$。</p>
+    <p><strong>第(3)问对应要点 1 推论：</strong>$A>0\Rightarrow\lambda_i>0$，$\operatorname{tr}A=\sum\lambda_i$，$\operatorname{tr}(A^{-1})=\sum\lambda_i^{-1}$，由柯西不等式 $(\sum\lambda_i)(\sum\lambda_i^{-1})\ge n^2\ge n$（或用算术-调和平均）。</p>
+    <div class="callout tip">
+      <strong>试题规律：</strong>Ch5 的证明题几乎都走同一条路——先谱分解 $A=U\Lambda U^{\mathsf H}$，把矩阵命题逐个翻译成特征值的标量不等式，再用柯西、均值、单调性等初等工具。看到“Hermite + 正定 + 迹/行列式/幂”，第一反应就应该是特征值。
+    </div>
+
+    <h2>七、即时练习与回忆检查</h2>
+
+    <details class="question" id="question-q01" data-question-id="q01">
+      <summary>1. 写出正定矩阵的六条充要条件（定理 5.2.1）。</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="A>0 的六等价"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$A>0\iff$ ① 定义 $\forall x\ne0,\ x^{\mathsf H}Ax>0$；② $\forall$ 可逆 $P$，$P^{\mathsf H}AP>0$；③ 特征值全正；④ $\exists$ 可逆 $P,\ P^{\mathsf H}AP=I$；⑤ $\exists$ 可逆 $Q,\ A=Q^{\mathsf H}Q$；⑥ $\exists$ 可逆 Hermite $S,\ A=S^2$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q02" data-question-id="q02">
+      <summary>2. 半正定的充要条件与正定有哪三点关键差别？</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="标准形、P 的可逆性、S 的要求"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>① 标准形为 $\operatorname{diag}(I_r,0)$ 而非 $I$；② 定理 5.2.2(2) 中 $P$ 可为任意 $n\times m$ 阵（不必可逆），$Q$ 只需秩为 $r$；③ 平方因子 $S$ 只需 Hermite 而不必可逆。特征值由“全正”改为“全非负”。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q03" data-question-id="q03">
+      <summary>3. 什么是 Cholesky 分解？写出定理并说明它与 LU 分解的关系。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="A=LL^H 与 LDU"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$A>0\iff\exists$ 非奇异下三角 $L$ 使 $A=LL^{\mathsf H}$；$L$ 对角元取正时唯一。由 $A>0$ 得顺序主子式全正，故有唯一 $A=L_1DU_1$；由 $A^{\mathsf H}=A$ 与唯一性得 $U_1=L_1^{\mathsf H}$，取 $L=L_1\operatorname{diag}(\sqrt{d_i})$ 即得。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q04" data-question-id="q04">
+      <summary>4. 区分子式、主子式、顺序主子式，并说明各自在正定判定中的角色。</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="定义与判据"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>子式：任取 $k$ 行 $k$ 列；主子式：取相同指标的 $k$ 行 $k$ 列（$\binom nk$ 个）；顺序主子式：前 $k$ 行前 $k$ 列（$n$ 个）。正定 ⟺ 顺序主子式全正（5.2.3）⟺ 主子式全正（5.2.4）；半正定 ⟺ 全部主子式非负（5.2.5），顺序主子式非负不充分。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q05" data-question-id="q05">
+      <summary>5. 举反例说明：Hermite 阵顺序主子式全非负推不出半正定。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="4" placeholder="教材反例"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>教材例：$A=\begin{pmatrix}1&-1&0\\-1&1&0\\0&0&-1\end{pmatrix}$，$\Delta_1=1,\ \Delta_2=\begin{vmatrix}1&-1\\-1&1\end{vmatrix}=0,\ \Delta_3=0$，全非负；但特征值含 $-1$（第三行），故 $A$ 不是半正定。半正定必须查全部主子式（如 1 阶主子式 $a_{33}=-1&lt;0$ 即否定）。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q06" data-question-id="q06">
+      <summary>6. 若 A&gt;0，证明 A⁻¹&gt;0 且 |A|&gt;0。</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="特征值角度或二次型角度"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$A>0\Rightarrow\lambda_i>0$，故 $|A|=\prod\lambda_i>0$。$A^{-1}$ 的特征值为 $1/\lambda_i>0$，且 $A^{-1}$ Hermite（$(A^{-1})^{\mathsf H}=(A^{\mathsf H})^{-1}=A^{-1}$），由定理 5.2.1(3) 得 $A^{-1}>0$。也可直接：$x^{\mathsf H}A^{-1}x=(A^{-1}x)^{\mathsf H}A(A^{-1}x)>0$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q07" data-question-id="q07">
+      <summary>7. 设 A,B 为 Hermite 阵，A≥B。证明 λᵢ(A)≥λᵢ(B)（定理 5.4.6）。</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="E=A-B≥0 + 定理5.4.5"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>令 $E=A-B\ge0$，$E$ 特征值 $\varepsilon_1\ge\cdots\ge\varepsilon_n\ge0$。由定理 5.4.5（$A=B+E$ 的特征值夹逼）有 $\mu_i+\varepsilon_n\le\lambda_i$。因 $\varepsilon_n\ge0$，得 $\lambda_i\ge\mu_i$。进一步若 $A,B\ge0$，特征值逐个不小于给出 $\operatorname{tr}A\ge\operatorname{tr}B$、$|A|\ge|B|$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q08" data-question-id="q08">
+      <summary>8. 综合：设 A 为 n 阶 Hermite 正定阵，证明 tr(A)·tr(A⁻¹)≥n（2009 A 卷第 5 题(3)）。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="谱分解 + 柯西不等式"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>由谱分解 $A=U\Lambda U^{\mathsf H}$，$\lambda_i>0$。$\operatorname{tr}A=\sum\lambda_i$，$\operatorname{tr}(A^{-1})=\sum\lambda_i^{-1}$。由柯西不等式 $(\sum\lambda_i)(\sum\lambda_i^{-1})\ge(\sum\sqrt{\lambda_i\cdot\lambda_i^{-1}})^2=n^2\ge n$。故 $\operatorname{tr}(A)\operatorname{tr}(A^{-1})\ge n^2\ge n$（教材答案给的是较弱的 $\ge n$，用算术-调和平均亦可）。等号当 $\lambda_1=\cdots=\lambda_n$ 即 $A=cI$ 时取到。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：正定、半正定各有哪些充要条件？顺序主子式能否判半正定（举反例）？Cholesky 分解的形式与唯一性条件？$A\ge B$ 怎么定义、对特征值意味着什么？课后独立做 2009 年 A 卷第 5 题三问（试卷 PDF 第 71 页，对照第 75 页答案）；再把教材定理 5.2.3 的归纳证明完整写一遍。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson23-schur-normal-matrix-svd/lesson23.html">← 第23讲 · 四种分解与正规矩阵</a>
+    <a href="../lesson25-norms-review/lesson25.html">第25讲 · 向量与矩阵范数 →</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson24-positive-semidefinite", chapterId: "chapter-05" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

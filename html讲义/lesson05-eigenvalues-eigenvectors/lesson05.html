@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第 5 单元：特征值、特征向量与特征子空间</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 2 章 2.4 · 第 5 日</div>
+    <h1>特征值、特征向量与特征子空间</h1>
+    <p class="subtitle">从“哪些输入归零”，走向“哪些非零向量作用后只变成自身的倍数”</p>
+    <ul class="goals">
+      <li>能解释特征值、特征向量与特征子空间，区分零向量和零特征值。</li>
+      <li>能推导特征方程，并按五步法求全部特征向量，非标准基下能还原对象。</li>
+      <li>能分别计算代数重数与几何重数，证明几何重数不超过代数重数。</li>
+      <li>能使用迹、行列式、相似不变性与多项式性质检查结果，说明数域的影响。</li>
+      <li>能证明互异特征值对应的向量组无关，并完成两道历年题中的相关小问。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>本日来源与边界</strong>
+      <ul>
+        <li>教材：戴华《矩阵论》2.4，印刷第 60–68 页 / PDF 第 67–75 页。定义 2.4.1 在印刷60页底部；定义 2.4.2 与坐标推导在61–62页；例 2.4.1–2.4.2、特征子空间在62–63页；定理 2.4.1–2.4.3 在63–66页；定理 2.4.4–2.4.6 在67–68页。已按扫描页核对；PDF75页下方才开始2.5。</li>
+        <li>课件：《矩阵论2》第 28–39 张。28–33张为定义、坐标方程与特征子空间；34–36张为多项式系数、相似及多项式性质；37–38张为无关性与重数；39张为特征向量之和及数乘变换的证明题。</li>
+        <li>历年题：2016–2017学年第1学期，2016级，考试日期2017-01-05，汇编PDF1页确认卷头、2页第二题第（3）问5分；2017–2018学年第1学期，考试日期2018-01-05，PDF6页第一题第（1）问5分。后一卷页眉印“2018级”，本页依试卷明确学年和考试日期标识，保留该原始标注差异。</li>
+        <li>本日主线：2.4定义、算法、六个定理及必要反例；教材例2.4.3–2.4.5放在选读区。2.5对角化判据留给第6日；初等因子、最小多项式、Jordan形留给第3章。知识点整理PNG从第3章开始，本日不以它代替教材。</li>
+      </ul>
+    </div>
+    <div class="intuition-box">
+      <strong>今天的问题从昨天长出来。</strong>
+      <p>第4日研究 $\ker\mathcal T$：哪些输入满足 $\mathcal T(v)=0$？今天把右边的“0”放宽成“输入自己的某个倍数”，问有没有 $v\ne0$ 使 $\mathcal T(v)=\lambda v$。核正好就是 $\lambda=0$ 时的情形；于是今天要解的仍然是熟悉的齐次方程。</p>
+      <p>先用二维数字建立直觉，再推导方程，随后完整解教材例题，最后比较重数并补证明。主线可分两段各45–60分钟；8道问答作为小测与课后任务，选读区不占主线时间。题面全部直接展示，提示和完整答案分别折叠。</p>
+    </div>
+
+    <h2 id="review">一、前置三问：把“求核”接到新问题上</h2>
+    <ol>
+      <li>设 $C=\operatorname{diag}(2,0)$，求 $\ker C$。核中的零向量是否算一个独立方向？</li>
+      <li>齐次方程 $x_1+x_2=0$ 的全部解怎样写？只写 $(1,-1)^{\mathsf T}$，是否已经写出了全部解？</li>
+      <li>某对象在非标准基 $\varepsilon=((1,0)^{\mathsf T},(1,1)^{\mathsf T})$ 下坐标为 $(-2,1)^{\mathsf T}$，对象本身是什么？</li>
+    </ol>
+    <details>
+      <summary>前置三问的提示、思路与完整核对</summary>
+      <p><strong>最小提示：</strong>分别使用“解齐次方程”“自由变量”“坐标乘基”。</p>
+      <p><strong>思路：</strong>核看输入条件；解集保留所有参数；非标准基的坐标必须还原。</p>
+      <p><strong>完整解答：</strong>（1）$C(x_1,x_2)^{\mathsf T}=(2x_1,0)^{\mathsf T}=0$，故 $x_1=0$、$x_2$任意，$\ker C=\operatorname{span}\{(0,1)^{\mathsf T}\}$，维数1；零向量不贡献基方向。（2）全部解为 $t(1,-1)^{\mathsf T}$、$t\in\mathbb R$；给出一个非零解只提供了生成方向。（3）$v=-2(1,0)^{\mathsf T}+(1,1)^{\mathsf T}=(-1,1)^{\mathsf T}$。后面求特征向量时三种操作都会用到。</p>
+    </details>
+
+    <h2 id="eigenpair">二、先理解“变成自身的倍数”，再给它命名</h2>
+    <p>看同一空间上的变换 $\mathcal T(s,t)=(2s,-t)^{\mathsf T}$，标准基下矩阵为 $D=\operatorname{diag}(2,-1)$。</p>
+    <div class="math-block">$$De_1=2e_1,\qquad De_2=-e_2,\qquad D\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}2\\-1\end{bmatrix}.$$</div>
+    <p>前两个输入作用后仍落在原来的一维直线上；第三个没有变成自身的倍数，因为若 $(2,-1)^{\mathsf T}=c(1,1)^{\mathsf T}$，就同时要求 $c=2$ 和 $c=-1$。</p>
+    <div class="figure">
+      <img src="figures/eigen-directions.svg" alt="对角矩阵diag(2,-1)把e1拉长为2e1，把e2反向为负e2，却把(1,1)变到不共线的(2,-1)">
+      <p class="caption">蓝色标输入，绿色标输出。负特征值允许反向；“方向不变”准确地说是输出仍在输入所张成的同一条直线上。零特征值时输出归零，已不能说输出还有方向。</p>
+    </div>
+    <div class="callout tip">
+      <p><strong>标准描述（定义2.4.1）：</strong>设 $\mathcal T$ 是数域 $P$ 上线性空间 $V$ 的线性变换。如果存在 $\lambda\in P$ 及 $v\in V$、$v\ne0$，使</p>
+      <div class="math-block">$$\mathcal T(v)=\lambda v,$$</div>
+      <p>则 $\lambda$ 为 $\mathcal T$ 的特征值，$v$ 为属于该 $\lambda$ 的特征向量。矩阵版本为 $Ax=\lambda x$，其中 $A\in P^{n\times n}$、$x\in P^n\setminus\{0\}$。</p>
+    </div>
+    <p><strong>具体数字：</strong>$D(3,0)^{\mathsf T}=(6,0)^{\mathsf T}=2(3,0)^{\mathsf T}$，故2是特征值，$(3,0)^{\mathsf T}$是一个对应特征向量。$C=\operatorname{diag}(2,0)$ 满足 $C(0,5)^{\mathsf T}=0=0(0,5)^{\mathsf T}$，所以0也可以是特征值。</p>
+    <p><strong>通俗解释：</strong>特征值记录作用在这种输入上的“倍数”；特征向量指出哪个非零输入会这样变化。它不是矩阵的某个元素，也不是输出向量本身。</p>
+    <div class="callout warn">
+      <p><strong>为什么排除零向量？</strong>$A0=\lambda0$对任何数都成立，若允许零向量作特征向量，就无法区分任何 $\lambda$。但 $\lambda=0$ 完全允许：它意味着存在非零输入被送到零。</p>
+      <p><strong>为什么要求同一空间？</strong>需要把输出 $\mathcal T(v)$ 与输入的倍数比较。一般的 $\mathbb R^3\to\mathbb R^2$ 映射不能直接写这个等式；通常矩阵特征值问题针对方阵。</p>
+    </div>
+
+    <h2 id="characteristic-polynomial">三、特征方程从哪里来：把未知倍数变成行列式条件</h2>
+    <h3>1. 从对象到坐标，没有更换问题</h3>
+    <p>设 $\dim V=n$，固定一组基 $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_n)$，令 $v=\varepsilon x$，$A=[\mathcal T]_{\varepsilon}$。第3日的坐标公式给出</p>
+    <div class="math-block">$$\mathcal T(v)=\varepsilon Ax,\qquad \lambda v=\varepsilon(\lambda x).$$</div>
+    <p>基向量线性无关，所以 $\mathcal T(v)=\lambda v$ 当且仅当 $Ax=\lambda x$；$v\ne0$ 当且仅当 $x\ne0$。因此</p>
+    <div class="math-block">$$\begin{aligned}
+      \lambda\text{是特征值}
+      &\iff (\lambda I_n-A)x=0\text{有非零解}\\
+      &\iff \operatorname{rank}(\lambda I_n-A)<n\\
+      &\iff \det(\lambda I_n-A)=0.
+    \end{aligned}$$</div>
+    <p><strong>具体数字：</strong>取第4日的 $U=\begin{bmatrix}2&1\\0&1\end{bmatrix}$。代 $\lambda=1$，得 $I_2-U=\begin{bmatrix}-1&-1\\0&0\end{bmatrix}$，有非零解 $x=(-1,1)^{\mathsf T}$，且 $Ux=(-1,1)^{\mathsf T}$。代 $\lambda=0$，$-U$行列式为2，只能解出零向量，故0不是它的特征值。</p>
+    <p><strong>通俗解释：</strong>先找哪些倍数能让这个齐次方程“留下自由变量”；只有这种倍数才可能配上非零输入。行列式条件负责找倍数，齐次方程负责找输入，两个步骤不能互相代替。</p>
+    <h3>2. 三个名称分别指什么（定义2.4.2）</h3>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>$\lambda I_n-A$称为特征矩阵，$f_A(\lambda)=\det(\lambda I_n-A)$称为特征多项式；$f_A(\lambda)=0$称为特征方程，根称为特征根。对在指定数域内的根 $\lambda_0$，解 $(\lambda_0I_n-A)x=0$ 的全部非零解即为其对应特征向量。</p>
+    </div>
+    <p><strong>具体数字：</strong>对上面的 $U$，</p>
+    <div class="math-block">$$\lambda I_2-U=\begin{bmatrix}\lambda-2&-1\\0&\lambda-1\end{bmatrix},\qquad f_U(\lambda)=(\lambda-2)(\lambda-1).$$</div>
+    <p>所以特征方程是 $(\lambda-2)(\lambda-1)=0$，特征值为2和1；其中 $-1$ 是特征矩阵的一个非对角元素，不能据此说它是特征值。</p>
+    <p><strong>通俗解释：</strong>矩阵、多项式、方程分别是“带参数的系数表”“算出的表达式”“要求表达式等于零”。不要把三者的名字混用。</p>
+    <div class="callout warn">
+      <p>本书约定 $f_A(\lambda)=\det(\lambda I-A)$，首项为 $\lambda^n$。$\det(A-\lambda I)=(-1)^n f_A(\lambda)$，根相同，但奇数阶时整个多项式符号相反。求特征向量可解 $(A-\lambda I)x=0$；写特征多项式时仍按教材约定。</p>
+    </div>
+
+    <h2 id="eigenspace">四、特征子空间：把第4日的“核”完整用回来</h2>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>对特征值 $\lambda$，</p>
+      <div class="math-block">$$\begin{aligned}
+        E_{\lambda}(\mathcal T)&=\{v\in V\mid\mathcal T(v)=\lambda v\}\\
+        &=\ker(\mathcal T-\lambda\mathcal I).
+      \end{aligned}$$</div>
+      <p>它是 $V$ 的子空间，称为特征子空间；教材记为 $V_{\lambda}$，本页也用 $E_{\lambda}$ 以便辨认。矩阵情形 $E_{\lambda}(A)=\ker(A-\lambda I_n)$；其维数称为几何重数，记 $g_{\lambda}$：</p>
+      <div class="math-block">$$g_{\lambda}=\dim E_{\lambda}(A)=n-\operatorname{rank}(A-\lambda I_n).$$</div>
+    </div>
+    <p><strong>具体数字：</strong>$C=\operatorname{diag}(2,0)$ 有 $E_2=\{(t,0)^{\mathsf T}:t\in\mathbb R\}$，$E_0=\{(0,t)^{\mathsf T}:t\in\mathbb R\}$；两者维数均为1。$E_2$包含零向量，但属于2的特征向量必须取 $t\ne0$。</p>
+    <p><strong>通俗解释：</strong>特征子空间装下“同一个倍数对应的全部输入”，为了构成子空间必须保留零向量。几何重数数的是独立方向，不是特征向量的个数：一条直线上有无穷多个非零特征向量，却只有一个基方向。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架：</strong>把特征子空间识别为核，再调用核是子空间、秩—零度定理；也可直接检查线性组合。</p>
+      <p><strong>完整证明：</strong>$\mathcal T-\lambda\mathcal I$是线性变换，所以它的核是子空间。直接地，若 $u,v\in E_{\lambda}$，$a,b\in P$，则 $\mathcal T(au+bv)=a\lambda u+b\lambda v=\lambda(au+bv)$，且零向量满足条件。有限维矩阵情形，$A-\lambda I_n$ 的核维数由秩—零度定理得到上式。</p>
+    </div>
+    <p>因此，第4日的核就是今天的 $E_0$。方阵 $A$ 可逆当且仅当0不是其特征值：可逆时核只有零；不可逆时核有非零向量。</p>
+
+    <h2 id="eigenpair-algorithm">五、五步算法与教材标准例题：怎样写出“全部”</h2>
+    <ol>
+      <li><strong>确认对象和数域。</strong>若给的是变换，先选基、求基像、按列组成 $A$；通常分量与非标准基坐标不要混用。</li>
+      <li><strong>求倍数。</strong>计算 $f_A(t)=\det(tI-A)$ 并因式分解；每个不同的根只解一次齐次方程，重根的次数单独记录。</li>
+      <li><strong>逐根求核。</strong>对每个 $\lambda_i$ 行化简 $A-\lambda_iI$，写出自由变量、基础解系与 $E_{\lambda_i}$。行化简适合求解集；不能直接把行化简后的 $A$ 当成同谱矩阵。</li>
+      <li><strong>写全部非零解并还原对象。</strong>若核基为 $u_1,\ldots,u_g$，全部特征向量是 $\sum c_j u_j$、系数不全为0；变换题再按原基还原成向量、矩阵或多项式。</li>
+      <li><strong>检查。</strong>逐个验证 $Au_j=\lambda_i u_j$；算 $g_i=n-\operatorname{rank}(A-\lambda_iI)$；随后用迹、行列式与重数界交叉核对。</li>
+    </ol>
+    <h3>教材例2.4.1：重根不必然缺少方向</h3>
+    <p>设变换 $\mathcal A$ 在基 $(\varepsilon_1,\varepsilon_2,\varepsilon_3)$ 下的矩阵为</p>
+    <div class="math-block">$$A=\begin{bmatrix}1&2&0\\2&1&0\\0&0&-1\end{bmatrix}.$$</div>
+    <p><strong>第一步：特征多项式。</strong>利用右下方的单独分块，</p>
+    <div class="math-block">$$\begin{aligned}
+      f_A(t)&=(t+1)\det\begin{bmatrix}t-1&-2\\-2&t-1\end{bmatrix}\\
+      &=(t+1)((t-1)^2-4)=(t+1)^2(t-3).
+    \end{aligned}$$</div>
+    <p>不同特征值是 $-1,3$；根 $-1$出现两次。这个“出现次数”稍后正式称为代数重数。</p>
+    <p><strong>第二步：代 $\lambda=-1$，求核。</strong></p>
+    <div class="math-block">$$A+I_3=\begin{bmatrix}2&2&0\\2&2&0\\0&0&0\end{bmatrix}
+      \sim\begin{bmatrix}1&1&0\\0&0&0\\0&0&0\end{bmatrix}.$$</div>
+    <p>条件只有 $x_1+x_2=0$。取 $x_1=s,x_2=-s,x_3=t$，得</p>
+    <div class="math-block">$$E_{-1}(A)=\operatorname{span}\left\{
+      u_1=\begin{bmatrix}1\\-1\\0\end{bmatrix},\quad
+      u_2=\begin{bmatrix}0\\0\\1\end{bmatrix}\right\}.$$</div>
+    <p>全部特征向量是 $su_1+tu_2$，其中 $(s,t)\ne(0,0)$；两个自由变量给 $g_{-1}=2$。还原为变换的特征向量：</p>
+    <div class="math-block">$$s(\varepsilon_1-\varepsilon_2)+t\varepsilon_3,\qquad(s,t)\ne(0,0).$$</div>
+    <p><strong>第三步：代 $\lambda=3$，求核。</strong></p>
+    <div class="math-block">$$A-3I_3=\begin{bmatrix}-2&2&0\\2&-2&0\\0&0&-4\end{bmatrix}
+      \sim\begin{bmatrix}1&-1&0\\0&0&1\\0&0&0\end{bmatrix}.$$</div>
+    <p>得 $x_1=x_2,x_3=0$，故 $E_3(A)=\operatorname{span}\{u_3\}$，$u_3=(1,1,0)^{\mathsf T}$，$g_3=1$。变换的全部对应特征向量是 $c(\varepsilon_1+\varepsilon_2)$、$c\ne0$。</p>
+    <p><strong>第四步：实际代回。</strong>$Au_1=(-1,1,0)^{\mathsf T}=-u_1$，$Au_2=(0,0,-1)^{\mathsf T}=-u_2$，$Au_3=(3,3,0)^{\mathsf T}=3u_3$。两次核计算的秩分别为1、2，与零度2、1相符。</p>
+    <div class="callout warn">
+      <p>只写 $u_1$、$u_2$ 叫给出一组特征子空间的基；只写“$-1$是二重根，所以有两个方向”则没有依据。先解方程、数自由变量，再报几何重数；下面会看到二重根只有一个方向的例子。</p>
+    </div>
+
+    <h2 id="eigenvalue-multiplicity">六、代数重数与几何重数：一个数根，一个数方向</h2>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>特征值 $\lambda_0$ 作为 $f_A(t)$ 的根的重数称为代数重数，记 $m_{\lambda_0}$；即 $f_A(t)=(t-\lambda_0)^m q(t)$、$q(\lambda_0)\ne0$ 时 $m_{\lambda_0}=m$。几何重数 $g_{\lambda_0}=\dim E_{\lambda_0}$。定理2.4.6指出</p>
+      <div class="math-block">$$1\le g_{\lambda_0}\le m_{\lambda_0}.$$</div>
+    </div>
+    <p><strong>具体数字：</strong>比较 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ 与 $H=2I_2$。二者都有 $f(t)=(t-2)^2$，所以 $m_2=2$。但</p>
+    <div class="math-block">$$\begin{aligned}
+      J-2I_2&=\begin{bmatrix}0&1\\0&0\end{bmatrix},&E_2(J)&=\operatorname{span}\{e_1\},&g_2(J)&=1;\\
+      H-2I_2&=0_{2\times2},&E_2(H)&=\mathbb R^2,&g_2(H)&=2.
+    \end{aligned}$$</div>
+    <p><strong>通俗解释：</strong>特征多项式告诉你“2这个根重复了两次”，不自动提供两个独立输入。几何重数必须回到方程去数；$J$中第二个方向被额外剪切，$e_2$满足 $Je_2=(1,2)^{\mathsf T}$，不是 $2e_2$。</p>
+    <div class="proof-box">
+      <p><strong>定理2.4.6的条件与骨架：</strong>有限维、$\lambda_0$确为所在数域内的特征值。取特征子空间基，扩充成全空间基；利用前 $g$ 个基向量的像，读出分块矩阵；最后比较特征多项式因子次数。</p>
+      <p><strong>完整证明：</strong>令 $g=\dim E_{\lambda_0}$，取其基 $v_1,\ldots,v_g$ 并扩充为 $V$ 的一组基。在此基下，前 $g$ 个基像为 $\mathcal T(v_i)=\lambda_0v_i$，因而表示矩阵为</p>
+      <div class="math-block">$$B=\begin{bmatrix}\lambda_0 I_g&C\\0&D\end{bmatrix},\qquad
+        f_B(t)=(t-\lambda_0)^g\det(tI_{n-g}-D).$$</div>
+      <p>换基后特征多项式不变（下一节给出一般证明），所以 $(t-\lambda_0)^g$ 整除 $f_A(t)$，根的代数重数至少为 $g$。又因 $\lambda_0$是特征值，至少存在一个非零特征向量，$g\ge1$。若 $g=n$，剩余块不存在，直接有 $B=\lambda_0I_n$、$f_B(t)=(t-\lambda_0)^n$，结论同样成立。</p>
+    </div>
+    <h3>教材例2.4.2的具体版本：求导变换为什么只有常数方向</h3>
+    <p>在3维空间 $\mathbb R[x]_3=\{a_0+a_1x+a_2x^2\}$ 上，$\mathcal D(f)=f'$。基 $(1,x,x^2)$ 下，</p>
+    <div class="math-block">$$[\mathcal D]=\begin{bmatrix}0&1&0\\0&0&2\\0&0&0\end{bmatrix},\qquad f_{[\mathcal D]}(t)=t^3.$$</div>
+    <p>只存在特征值0，代数重数3；$\mathcal D(f)=0$要求 $a_1+2a_2x=0$，故 $a_1=a_2=0$，$E_0(\mathcal D)=\operatorname{span}\{1\}$，几何重数1。全部特征向量是非零常数多项式。</p>
+    <p><strong>通俗解释：</strong>求导把次数降低，非零的正常数倍不会降低次数。因此非零特征值不可能成立；只有被求导为零的常数留下来。教材一般情形用归一化基 $(1,x,x^2/2!,\ldots)$，超对角元素全为1，结论仍是 $m_0=n,g_0=1$。注意本书 $\mathbb R[x]_3$表示次数<strong>小于</strong>3，维数是3。</p>
+
+    <h2 id="spectral-invariants">七、用不变量检查计算：迹、行列式与相似</h2>
+    <h3>1. 特征多项式系数有什么含义（定理2.4.1–2.4.2）</h3>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>对 $A\in P^{n\times n}$，</p>
+      <div class="math-block">$$f_A(t)=t^n+\sum_{k=1}^n(-1)^k b_k t^{n-k},\qquad b_1=\operatorname{tr}A,\quad b_n=\det A.$$</div>
+      <p>$b_k$是所有 $k$阶主子式之和。“主”指选取同一组行、列指标，并不只指左上角的顺序主子式。$\operatorname{tr}A$是对角元素之和。对复数域上的全部 $n$ 个根（按代数重数重复列出），</p>
+      <div class="math-block">$$\sum_{i=1}^n\lambda_i=\operatorname{tr}A,\qquad
+        \prod_{i=1}^n\lambda_i=\det A.$$</div>
+    </div>
+    <p><strong>具体数字：</strong>主例题 $A$有 $\operatorname{tr}A=1+1-1=1$，三个二阶主子式依次为 $-3,-1,-1$，和为 $-5$，且 $\det A=3$。所以</p>
+    <div class="math-block">$$f_A(t)=t^3-t^2-5t-3=(t+1)^2(t-3).$$</div>
+    <p>根按重数列为 $-1,-1,3$，和为1，积为3。只列不同根 $-1,3$ 再求和会得到2，这是漏计重数，并非定理失效。</p>
+    <p><strong>通俗解释：</strong>矩阵的对角和、行列式分别给所有根的总和、总乘积，能快速发现漏根、符号或重数错误；两个数校验通过仍不能代替完整特征方程。</p>
+    <div class="proof-box">
+      <p><strong>系数公式的证明骨架与完整论证：</strong>把 $tI-A$ 的第 $j$ 列写成 $te_j-a_j$，按行列式对每列的多线性展开。选出指标集 $S$ 中的 $k$列取 $-a_j$，其余列取 $te_j$，该项带系数 $(-1)^kt^{n-k}$。沿其余单位列展开，只剩同一指标集 $S$ 对应的主子式 $\det A[S,S]$。对全部 $|S|=k$ 求和便得 $b_k$；$k=1$为对角元素之和，$k=n$为行列式。复数域上由代数基本定理有 $f_A(t)=\prod_{i=1}^n(t-\lambda_i)$，比较 $t^{n-1}$系数与常数项即得和、积公式。</p>
+    </div>
+    <h3>2. 为什么换基后特征值不会变（定理2.4.3）</h3>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>若 $B=P^{-1}AP$、$P$可逆，则 $f_B(t)=f_A(t)$；因此特征值及其代数重数相同，迹相同。对应特征子空间由 $x\mapsto P^{-1}x$一一对应，几何重数也相同；行列式同样不变。</p>
+    </div>
+    <p><strong>具体数字：</strong>第4日 $U=\begin{bmatrix}2&1\\0&1\end{bmatrix}$，换基矩阵 $P=\begin{bmatrix}1&1\\0&1\end{bmatrix}$，新矩阵 $B=\begin{bmatrix}2&2\\0&1\end{bmatrix}$。二者都有 $f(t)=(t-2)(t-1)$。旧坐标特征向量 $x=(-1,1)^{\mathsf T}$属于1；新坐标 $y=P^{-1}x=(-2,1)^{\mathsf T}$满足 $By=y$。</p>
+    <p><strong>通俗解释：</strong>变换和特征值没变，坐标列变了。新基是 $(e_1,e_1+e_2)$，$-2e_1+(e_1+e_2)=-e_1+e_2$仍是同一个对象。课件第32张“特征向量呢”的问题，应区分对象本身与它的坐标。</p>
+    <div class="proof-box">
+      <p><strong>完整证明：</strong>由 $tI-B=P^{-1}(tI-A)P$，</p>
+      <div class="math-block">$$\det(tI-B)=\det(P^{-1})\det(tI-A)\det P=f_A(t).$$</div>
+      <p>若 $Ax=\lambda x$，令 $y=P^{-1}x$，则 $By=P^{-1}Ax=\lambda y$；$x\ne0$时 $y\ne0$。逆映射为 $y\mapsto Py$，故这还是对应特征子空间之间的线性同构，维数相等。迹与行列式可比较相同特征多项式的系数得到，任意数域上均成立。</p>
+    </div>
+    <div class="callout warn">
+      <p><strong>反过来不成立：</strong>上一节 $J$与 $2I_2$有相同特征多项式，却有不同的几何重数，因此不相似。行等价也不能代替相似：$\operatorname{diag}(2,1)$行化简成为 $I_2$，特征值从 $2,1$变为 $1,1$。用行化简解 $A-\lambda I$没问题，把它用于保留 $A$ 的特征值则不对。</p>
+    </div>
+    <h3>3. 数域与两个新名称</h3>
+    <div class="callout tip">
+      <p><strong>标准描述：</strong>复数域上的 $n$阶矩阵有 $n$个特征值，按代数重数计；不同根的集合称为谱，记 $\sigma(A)$（教材用 $\lambda(A)$），谱半径为 $\rho(A)=\max\{|\lambda|:\lambda\in\sigma(A)\}$。实矩阵讨论全部特征根时，通常在复数域中求根；但实空间上的特征向量仍须属于实空间。</p>
+    </div>
+    <p><strong>具体数字：</strong>主例题谱为 $\{-1,3\}$、谱半径为3。旋转矩阵 $R=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$满足 $f_R(t)=t^2+1$：在 $\mathbb R^2$没有实特征值和实特征向量；在 $\mathbb C^2$特征值为 $i,-i$，对应向量可取 $(1,-i)^{\mathsf T}$、$(1,i)^{\mathsf T}$，复谱半径为1。</p>
+    <p><strong>通俗解释：</strong>“一定有 $n$ 个”要带上复数域与重数条件。实平面旋转90°没有保持原直线的非零实输入；允许复坐标后才能找到那两个特征向量。谱半径取绝对值，不是直接取最大的实数根。</p>
+
+    <h2 id="eigenvector-independence">八、哪些方向能够合在一起：互异特征值的无关性</h2>
+    <div class="callout tip">
+      <p><strong>标准描述（定理2.4.4）：</strong>若 $\lambda_1,\ldots,\lambda_r$是同一线性变换（或矩阵）的互不相同特征值，$v_i\ne0$分别是对应特征向量，则 $v_1,\ldots,v_r$线性无关。</p>
+    </div>
+    <p><strong>具体数字：</strong>对 $D=\operatorname{diag}(2,-1)$，$e_1,e_2$分属2、$-1$。若 $ae_1+be_2=0$，比较坐标立即得 $a=b=0$。相反，$e_1$和 $3e_1$虽都是特征向量，却属于同一特征值2并且相关。</p>
+    <p><strong>通俗解释：</strong>不同倍数对应的非零方向不会重复占用同一个独立方向。但“都是特征向量”并不足够，必须检查特征值互异；一般矩阵也不保证这些向量正交。例如前面的 $U$有分属2、1的特征向量 $(1,0)^{\mathsf T}$、$(-1,1)^{\mathsf T}$，它们内积为 $-1\ne0$，无关却不正交。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架：</strong>从假想的线性关系出发，作用 $\mathcal T$，减去某个特征值乘原式，消去一个向量；用归纳假设处理剩余向量。</p>
+      <p><strong>完整证明：</strong>$r=1$时由 $v_1\ne0$成立。设结论对 $r-1$个互异特征值成立。若 $\sum_{i=1}^r c_iv_i=0$，作用 $\mathcal T$得 $\sum c_i\lambda_i v_i=0$，减去 $\lambda_r$乘原式，得</p>
+      <div class="math-block">$$\sum_{i=1}^{r-1}c_i(\lambda_i-\lambda_r)v_i=0.$$</div>
+      <p>由归纳假设，$c_i(\lambda_i-\lambda_r)=0$。因根互异，$i&lt;r$的 $c_i=0$；代回原式得 $c_rv_r=0$，又 $v_r\ne0$，故 $c_r=0$。所有系数为零，证毕。</p>
+    </div>
+    <div class="callout tip">
+      <p><strong>标准描述（定理2.4.5）：</strong>从每个互异特征值 $\lambda_i$的特征子空间中，分别取 $k_i$个线性无关向量。把这些组拼在一起，所得 $\sum k_i$个向量仍线性无关。</p>
+    </div>
+    <p><strong>具体数字：</strong>主例题中 $E_{-1}$的 $u_1=(1,-1,0)^{\mathsf T}$、$u_2=(0,0,1)^{\mathsf T}$组内无关；$E_3$取 $u_3=(1,1,0)^{\mathsf T}$。三者合起来无关：若 $au_1+bu_2+cu_3=0$，则 $a+c=0,-a+c=0,b=0$，解得 $a=b=c=0$。</p>
+    <p><strong>通俗解释：</strong>先确保每个“同倍数组”内部没有重复方向，再把不同倍数组合起来，就不会新添重复。这正是第6日讨论能否凑齐一整组特征向量基的基础。</p>
+    <div class="proof-box">
+      <p><strong>完整证明：</strong>把任一零线性组合按特征值分组，记 $w_i=\sum_{j=1}^{k_i}c_{ij}v_{ij}\in E_{\lambda_i}$，则 $\sum_iw_i=0$。若有非零 $w_i$，所有非零的 $w_i$分属互异特征值，按定理2.4.4无关，不可能和为零。因此每个 $w_i=0$；再用各组内部的无关性，得每个 $c_{ij}=0$，合组无关。</p>
+    </div>
+    <div class="callout warn">
+      <p><strong>不同特征值的向量相加通常失去特征性：</strong>$D(e_1+e_2)=2e_1-e_2$，不能等于 $c(e_1+e_2)$。一般地，若 $u,v$分属不同特征值且非零，则它们无关；假设 $\mathcal T(u+v)=c(u+v)$，得 $(\lambda_1-c)u+(\lambda_2-c)v=0$，无关性迫使 $c=\lambda_1=\lambda_2$，矛盾。</p>
+    </div>
+
+    <h2 id="eigenvalue-transformations">九、把特征值代进多项式：条件和使用边界</h2>
+    <div class="callout tip">
+      <p><strong>标准描述（课件36张，承接教材2.3的幂与多项式）：</strong>若 $Ax=\lambda x$、$x\ne0$，$p(t)=a_0+a_1t+\cdots+a_mt^m$，则</p>
+      <div class="math-block">$$p(A)x=p(\lambda)x.$$</div>
+      <p>特别地，$A^kx=\lambda^kx$（$k\ge0$）。若 $A$可逆，则 $\lambda\ne0$、$A^{-1}x=\lambda^{-1}x$；原来的同一个 $x$仍然适用。</p>
+    </div>
+    <p><strong>具体数字：</strong>主例题取 $x=(1,1,0)^{\mathsf T}$、$\lambda=3$，$p(t)=t^2+t-1$。直接算得</p>
+    <div class="math-block">$$p(A)=\begin{bmatrix}5&6&0\\6&5&0\\0&0&-1\end{bmatrix},\qquad
+      p(A)x=\begin{bmatrix}11\\11\\0\end{bmatrix}=p(3)x.$$</div>
+    <p>同一个 $x$还满足 $A^{-1}x=\frac13x$。而属于 $-1$的方向在 $p(A)$下对应 $p(-1)=-1$。</p>
+    <p><strong>通俗解释：</strong>在已经找到的特征方向上，矩阵作用退化为数的倍乘，做幂、加法和多项式都可按该倍数算。矩阵的常数项是 $a_0I$；这不表示可以对任意向量都直接把矩阵换成某个数。</p>
+    <div class="proof-box">
+      <p><strong>完整证明：</strong>归纳得 $A^kx=\lambda^kx$，其中 $k=0$时 $I x=x$。故 $p(A)x=\sum_{k=0}^ma_kA^kx=(\sum_{k=0}^ma_k\lambda^k)x=p(\lambda)x$。若 $A$可逆而 $\lambda=0$，则 $Ax=0$与 $x\ne0$矛盾；对 $Ax=\lambda x$两端作用 $A^{-1}$，得 $x=\lambda A^{-1}x$，除以非零 $\lambda$即得逆矩阵公式。</p>
+    </div>
+    <div class="callout warn">
+      <p><strong>不要反向套用：</strong>$D=\operatorname{diag}(2,-1)$的两特征值平方不同；换成 $K=\operatorname{diag}(1,-1)$，则 $K^2=I_2$，每个非零实向量都是 $K^2$的特征向量，但 $(1,1)^{\mathsf T}$不是 $K$的特征向量。多项式可能把不同特征值合并，产生更大的特征子空间。</p>
+      <p>更不能说任意 $A+B$或 $AB$的特征值就是任意配对相加或相乘；只有同一个非零 $x$同时满足 $Ax=\alpha x$、$Bx=\beta x$时，才可据此得到 $(A+B)x=(\alpha+\beta)x$、$ABx=\alpha\beta x$。</p>
+    </div>
+
+    <h2 id="optional-examples">十、选读：教材其余三个例题怎样接入主线</h2>
+    <p>以下保留教材2.4.3–2.4.5的结构，主线小测完成后再读。每个入口先展示具体问题，展开后有解释与证明。</p>
+    <h3>1. 友矩阵：最后一列把多项式系数装进去（例2.4.3）</h3>
+    <p>例如 $F=\begin{bmatrix}0&0&-6\\1&0&7\\0&1&0\end{bmatrix}$，求它的特征多项式。</p>
+    <details>
+      <summary>数字计算、一般形式与递推解释</summary>
+      <p><strong>数字计算：</strong>沿 $tI-F$第一行展开，$f_F(t)=t(t^2-7)+6=t^3-7t+6=(t-1)(t-2)(t+3)$。三根为1、2、$-3$，迹0、行列式$-6$与和、积相符。</p>
+      <p><strong>标准形式：</strong>下次对角线为1，最后一列从上到下为 $-a_n,-a_{n-1},\ldots,-a_1$，其余为0的 $n$阶矩阵，特征多项式为 $t^n+a_1t^{n-1}+\cdots+a_n$。</p>
+      <p><strong>紧接数字核对：</strong>上例 $a_1=0,a_2=-7,a_3=6$，最后一列为 $(-6,7,0)^{\mathsf T}$，恰对应 $t^3+0t^2-7t+6$。<strong>通俗解释：</strong>这种特殊排布让最后一列直接记录多项式系数；对一般矩阵不能这样读取。</p>
+      <p><strong>一般证明：</strong>依教材记相应尾部行列式为 $d_i$、$d_0=1$，沿第一行展开得 $d_i=t d_{i-1}+a_i$。递推即 $d_n=t^n+a_1t^{n-1}+\cdots+a_n$；递推中最后一列的符号与下次对角线的 $-1$相消。</p>
+    </details>
+    <h3>2. 秩至多1的矩阵：只剩一个可能非零的根（例2.4.4）</h3>
+    <p>取 $u=(1,2)^{\mathsf T},v=(3,0)^{\mathsf T}$，$M=uv^{\mathsf T}=\begin{bmatrix}3&0\\6&0\end{bmatrix}$，特征值是什么？</p>
+    <details>
+      <summary>数字例子与主子式公式的用法</summary>
+      <p><strong>数字计算：</strong>$f_M(t)=t(t-3)$，$E_3=\operatorname{span}\{(1,2)^{\mathsf T}\}$、$E_0=\operatorname{span}\{(0,1)^{\mathsf T}\}$。</p>
+      <p><strong>标准结论：</strong>对 $u,v\in\mathbb C^n$，$M=uv^{\mathsf H}$，有 $f_M(t)=t^{n-1}(t-v^{\mathsf H}u)$。</p>
+      <p><strong>数字落实：</strong>上例 $n=2,v^{\mathsf T}u=3$，故恰为 $t(t-3)$。<strong>通俗解释：</strong>所有输出都落在 $u$所张成的至多一维空间，最多只有一个非零特征根；若 $v^{\mathsf H}u=0$，所有根都为0，也不意味着矩阵必为零。</p>
+      <p><strong>一般证明：</strong>$\operatorname{rank}M\le1$，所有二阶及以上子式为0；$\operatorname{tr}M=\sum_i u_i\overline{v_i}=v^{\mathsf H}u$。代入定理2.4.1，只有 $t^n-(v^{\mathsf H}u)t^{n-1}$留下来。</p>
+    </details>
+    <h3>3. $RS$与 $SR$：非零根相同，零根数目可能不同（例2.4.5）</h3>
+    <p>取 $R=\begin{bmatrix}1&2\end{bmatrix}$、$S=\begin{bmatrix}3\\4\end{bmatrix}$，比较1阶的 $RS$与2阶的 $SR$。</p>
+    <details>
+      <summary>具体数字、一般恒等式与分块证明</summary>
+      <p><strong>数字计算：</strong>$RS=[11]$，$SR=\begin{bmatrix}3&6\\4&8\end{bmatrix}$，特征多项式分别为 $t-11$、$t(t-11)$。共同非零特征值为11；后者多一个零根。</p>
+      <p><strong>标准结论：</strong>若 $R\in\mathbb C^{m\times n}$、$S\in\mathbb C^{n\times m}$，则</p>
+      <div class="math-block">$$t^n\det(tI_m-RS)=t^m\det(tI_n-SR).$$</div>
+      <p><strong>数字落实：</strong>$m=1,n=2$时，两边均为 $t^2(t-11)$。<strong>通俗解释：</strong>先后顺序改变会使输出空间维数改变，但非零根及其代数重数一致，零根由阶数补齐。不要在 $t=0$时直接做除法；这是整个多项式的恒等式。</p>
+      <p><strong>完整分块证明：</strong>令</p>
+      <div class="math-block">$$Q=\begin{bmatrix}I_m&-R\\0&I_n\end{bmatrix},\quad
+        X=\begin{bmatrix}RS&0\\S&0\end{bmatrix},\quad
+        Y=\begin{bmatrix}0&0\\S&SR\end{bmatrix}.$$</div>
+      <p>$Q$可逆，直接乘法得 $QX=YQ$，所以 $X,Y$相似。比较分块三角矩阵的特征多项式，左边为 $t^n\det(tI_m-RS)$，右边为 $t^m\det(tI_n-SR)$，结论成立。对每个非零根，两边的额外 $t$因子不贡献重数，故非零根重数相同；若 $m=n$，还可约去同次幂，得两者特征多项式完全相同。</p>
+    </details>
+
+    <h2 id="exam-map">十一、试卷映射与本日结论</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>可追溯的试卷小问</th><th>本日能做的步骤</th><th>容易丢掉的部分</th></tr></thead>
+        <tbody>
+          <tr><td>2018-01-05，PDF6页，第一题（1），5分</td><td>四阶三角矩阵的特征多项式；分别求 $E_1,E_{-1}$，报两种重数。完整题面与解答见问答7。</td><td>对角元素只能读出根及代数重数，几何重数必须解核。后续Jordan小问不冒充本日任务。</td></tr>
+          <tr><td>2017-01-05，PDF2页，第二题（3），5分</td><td>给出变换公式，可转用标准基矩阵；用相似不变性求全部特征值。完整题面见问答8，并明确区分新增的特征子空间训练。</td><td>非标准基矩阵的列是坐标；参数可能不改变根，却改变特征子空间维数。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>这两份试卷表明，特征值问题会嵌在线性变换和Jordan综合题中；这里只据它们说明题型与步骤，不把个别年份当作必考保证。</p>
+    <div class="callout tip">
+      <p><strong>闭卷前必须能写出的六条：</strong></p>
+      <ol>
+        <li>$Ax=\lambda x$须有 $x\ne0$；$\lambda$可以为0，数域不能忘。</li>
+        <li>$f_A(t)=\det(tI-A)$求根；$E_{\lambda}=\ker(A-\lambda I)$求向量。</li>
+        <li>$m_{\lambda}$数根的次数，$g_{\lambda}=n-\operatorname{rank}(A-\lambda I)$数独立方向；$1\le g_{\lambda}\le m_{\lambda}$。</li>
+        <li>相似矩阵同特征多项式，特征向量坐标用 $P^{-1}$变换；同特征多项式不一定相似。</li>
+        <li>复数域全部根按重数计，有 $\sum\lambda_i=\operatorname{tr}A$、$\prod\lambda_i=\det A$。</li>
+        <li>互异特征值对应的非零特征向量无关；$Ax=\lambda x$蕴含 $p(A)x=p(\lambda)x$。</li>
+      </ol>
+    </div>
+
+    <h2 id="questions">十二、课后问答与小测：先写答案，再展开</h2>
+    <p>8题按概念、计算、证明、辨析、真题递进。建议先做1–4、7，限时35–45分钟；再做5、6、8。题面始终可见；工作台内可保存草稿、提交评价，独立答案文件保留同样的三层结构。</p>
+    <section id="question-q01" data-question-id="lesson05-q01">
+      <h3>1. 概念：零向量、零特征值与特征子空间</h3>
+      <p>在实数域上，$C=\operatorname{diag}(2,0)$。判断零向量能否作特征向量，0能否作特征值；求 $E_2(C),E_0(C)$及各自维数；写出属于0的全部特征向量，解释“维数1”与“无穷多个特征向量”为何不矛盾。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先按定义检查非零条件，再解 $Cx=0$和 $(C-2I)x=0$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>倍数可以为0，输入必须非零；子空间保留零向量，全部特征向量应去掉零。维数数的是独立方向。</p>
+          <p class="details-label">完整解答</p>
+          <p>零向量不能作特征向量，因为定义要求输入非零，且 $A0=\lambda0$对任何数都成立。0可以作特征值，本例 $C(0,1)^{\mathsf T}=0$。</p><div class="math-block">$$E_2(C)=\operatorname{span}\{(1,0)^{\mathsf T}\},\qquad E_0(C)=\operatorname{span}\{(0,1)^{\mathsf T}\}.$$</div><p>两者维数均为1。属于0的全部特征向量是 $(0,t)^{\mathsf T}$、$t\in\mathbb R\setminus\{0\}$。$E_0$本身还含零向量。实直线上有无穷多个非零向量，但任意两个都相关，最多取一个独立方向，所以维数为1。代回检查：$C(0,t)^{\mathsf T}=0=0(0,t)^{\mathsf T}$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson05-q02">
+      <h3>2. 标准计算：教材例2.4.1的全部特征向量</h3>
+      <p>线性变换 $\mathcal A$在一组基 $\varepsilon=(\varepsilon_1,\varepsilon_2,\varepsilon_3)$下的矩阵为</p><div class="math-block">$$A=\begin{bmatrix}1&2&0\\2&1&0\\0&0&-1\end{bmatrix}.$$</div><p>求特征多项式、全部特征值、每个特征子空间的基与两种重数；还原为 $\mathcal A$的全部特征向量，并用代回、迹、行列式检查。不得只写每个根的一个代表向量。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先按右下角分块求行列式，再分别求 $A+I$和 $A-3I$的核。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>重根 $-1$只解一次方程，但必须找全自由变量；向量坐标最后按 $\varepsilon$还原。</p>
+          <p class="details-label">完整解答</p>
+          <div class="math-block">$$f_A(t)=(t+1)((t-1)^2-4)=(t+1)^2(t-3).$$</div><p>根为 $-1$（代数重数2）、3（代数重数1）。</p><p>对 $-1$，$A+I$行化简仅剩 $x_1+x_2=0$。令 $x_1=s,x_2=-s,x_3=t$：</p><div class="math-block">$$E_{-1}(A)=\operatorname{span}\{u_1=(1,-1,0)^{\mathsf T},\ u_2=(0,0,1)^{\mathsf T}\},\quad g_{-1}=2.$$</div><p>全部对应坐标向量为 $su_1+tu_2$、$(s,t)\ne(0,0)$，对象为 $s(\varepsilon_1-\varepsilon_2)+t\varepsilon_3$。</p><p>对3，$A-3I$给出 $x_1=x_2,x_3=0$，所以</p><div class="math-block">$$E_3(A)=\operatorname{span}\{u_3=(1,1,0)^{\mathsf T}\},\quad g_3=1.$$</div><p>全部对应对象为 $c(\varepsilon_1+\varepsilon_2)$、$c\ne0$。两类中均需排除零向量。</p><p>检查：$Au_1=-u_1,Au_2=-u_2,Au_3=3u_3$；$A+I$秩1，零度2，$A-3I$秩2，零度1。根按重数计，和 $-1-1+3=1=\operatorname{tr}A$，积 $(-1)(-1)3=3=\det A$。两种重数分别为 $(m_{-1},g_{-1})=(2,2)$、$(m_3,g_3)=(1,1)$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson05-q03">
+      <h3>3. 辨析：相同的二重根，独立方向可以不同</h3>
+      <p>设 $J=\begin{bmatrix}2&1\\0&2\end{bmatrix}$、$H=2I_2$。分别求特征多项式、$E_2$及两种重数；判断“二重根必有两个线性无关特征向量”和“相同特征多项式必相似”是否成立。说明为什么求特征向量时可以行化简 $J-2I$，却不能把 $J$行化简后直接读原来的特征值。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>两种重数分别来自根和核。相似矩阵的对应特征子空间维数相同。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>两者特征方程一样，但 $J-2I$与零矩阵的核维数不同；以此反驳两个命题。</p>
+          <p class="details-label">完整解答</p>
+          <p>$f_J(t)=f_H(t)=(t-2)^2$，两者 $m_2=2$。$J-2I=\begin{bmatrix}0&1\\0&0\end{bmatrix}$，方程要求 $x_2=0$，所以 $E_2(J)=\operatorname{span}\{e_1\}$、$g_2(J)=1$；$H-2I=0$，故 $E_2(H)=\mathbb R^2$、$g_2(H)=2$。</p><p>第一个命题不成立：$J$是反例。第二个也不成立：若 $J,H$相似，其特征子空间应线性同构，几何重数相同，与1和2矛盾。因此 $J,H$不相似。</p><p>行变换保存齐次方程的解集，所以可行化简 $J-2I$求核；但它不是同步换基。$J$本身可行化简为 $I_2$，后者特征值为1，与原矩阵特征值2不同，故不能据此读原谱。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson05-q04">
+      <h3>4. 多项式空间：求导变换的特征向量究竟是谁</h3>
+      <p>$V=\mathbb R[x]_3$表示次数小于3的实多项式与零多项式，$\mathcal D(f)=f'$。在基 $(1,x,x^2)$下求表示矩阵、特征多项式、特征值、两种重数与全部特征向量。再不用行列式，从次数或系数解释为什么不存在非零特征值。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>基像为 $0,1,2x$。特征向量是多项式，不是最后停留在系数列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>按基像的坐标排列矩阵，三角结构求根；解 $f^{\prime}=0$。独立说明非零 $\lambda$会使等式两端最高次数不匹配。</p>
+          <p class="details-label">完整解答</p>
+          <p>基像为 $\mathcal D(1)=0,\mathcal D(x)=1,\mathcal D(x^2)=2x$，故</p><div class="math-block">$$D=\begin{bmatrix}0&1&0\\0&0&2\\0&0&0\end{bmatrix},\qquad f_D(t)=t^3.$$</div><p>唯一特征值为0，代数重数3。解 $D(a_0,a_1,a_2)^{\mathsf T}=0$得 $a_1=a_2=0$，故 $E_0(\mathcal D)=\operatorname{span}\{1\}$，几何重数1，全部特征向量是 $f(x)=c$、$c\ne0$。</p><p>若 $f\ne0$且 $f'=\lambda f$，假设 $\lambda\ne0$：当 $f$次数 $d\ge1$时，$f'$次数为 $d-1$，$\lambda f$次数为 $d$，不可能相等；当 $d=0$时，左边为零而右边为非零常数，同样矛盾。所以只能 $\lambda=0$，再解得非零常数。</p><p>检查：$\mathcal D(5)=0=0\cdot5$；$\mathcal D(x)=1$不是 $\lambda x$，故 $x$不是特征向量；秩2、核维数1，与 $g_0=1$一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson05-q05">
+      <h3>5. 证明：不同特征值的方向为何不能重复</h3>
+      <p>（1）设 $\lambda_1,\ldots,\lambda_r$是线性变换 $\mathcal T$的互异特征值，$v_i\ne0$分别是对应特征向量，证明 $v_1,\ldots,v_r$线性无关。（2）证明分属不同特征值的非零 $u,v$之和不是特征向量。（3）课件第39张变式：若有限维非零空间 $V$中每个非零向量都是 $\mathcal T$的特征向量，证明存在固定 $c\in P$，使 $\mathcal T=c\mathcal I$。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第（1）问作用一次变换再减去 $\lambda_r$倍原式；第（3）问比较基向量和两个基向量之和。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>第（1）问归纳消元，第（2）问用已经证明的两向量无关性，第（3）问迫使所有基方向的倍数一致。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）对 $r$归纳。$r=1$因 $v_1\ne0$成立。设对 $r-1$成立，若 $\sum_{i=1}^r a_iv_i=0$，作用 $\mathcal T$并减去 $\lambda_r$乘原式，得</p><div class="math-block">$$\sum_{i=1}^{r-1}a_i(\lambda_i-\lambda_r)v_i=0.$$</div><p>由归纳假设，各 $a_i(\lambda_i-\lambda_r)=0$；根互异使 $a_i=0$（$i&lt;r$），代回得 $a_rv_r=0$，所以 $a_r=0$。证毕。</p><p>（2）$u,v$分属不同特征值，按（1）无关，故 $u+v\ne0$。若 $\mathcal T(u+v)=\mu(u+v)$，则 $(\lambda_1-\mu)u+(\lambda_2-\mu)v=0$。无关性迫使 $\mu=\lambda_1=\lambda_2$，与互异矛盾。</p><p>（3）取基 $e_1,\ldots,e_n$，写 $\mathcal T(e_i)=c_ie_i$。若 $n=1$，直接取 $c=c_1$。若 $n\ge2$，对任意 $i\ne j$，非零向量 $e_i+e_j$也是特征向量，设倍数为 $d$，则 $c_ie_i+c_je_j=d(e_i+e_j)$。基向量无关，故 $c_i=c_j=d$。因此所有 $c_i$相同，记为 $c$，对任意 $v=\sum x_ie_i$有 $\mathcal T(v)=\sum x_ic e_i=cv$。这个 $c$与向量无关，所以是数乘变换。</p><p>数字理解：（2）用 $\operatorname{diag}(2,-1)$中的 $e_1,e_2$即可观察；（3）$3I$把 $(1,0),(0,1),(1,1)$都乘3，而不同方向分别乘2和3的 $\operatorname{diag}(2,3)$会在 $(1,1)$处失败。例子帮助理解，一般性结论依赖前面的证明。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson05-q06">
+      <h3>6. 数域与多项式：平方后的特征向量能倒推吗</h3>
+      <p>令 $R=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$。（1）求特征多项式，分别讨论实数域与复数域上的特征值、对应特征子空间。（2）求 $R^2$，判断“$x$是 $R^2$的特征向量，就一定是 $R$的特征向量”。（3）若 $Rx=ix$，求 $(R^2+2R+I)x$与 $R^{-1}x$，并说明可逆条件。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$f_R(t)=t^2+1$。实数域里不要写复向量；多项式性质只保证从 R 的特征向量正向推到多项式矩阵。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先固定数域，再解两组方程。用 $R^2=-I$构造反例；已有特征对则直接代入多项式及倒数。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）$f_R(t)=\det\begin{bmatrix}t&1\\-1&t\end{bmatrix}=t^2+1$，无实根，所以 $R$在 $\mathbb R^2$没有实特征值或实特征向量。在 $\mathbb C^2$，特征值为 $i,-i$，</p><div class="math-block">$$E_i(R)=\operatorname{span}_{\mathbb C}\{(1,-i)^{\mathsf T}\},\qquad E_{-i}(R)=\operatorname{span}_{\mathbb C}\{(1,i)^{\mathsf T}\}.$$</div><p>代回 $R(1,-i)^{\mathsf T}=(i,1)^{\mathsf T}=i(1,-i)^{\mathsf T}$；另一个同理。两根的代数与几何重数均为1。</p><p>（2）$R^2=-I_2$，每个非零实向量都是 $R^2$对应 $-1$的特征向量；但 $e_1$在 $R$下变为 $e_2$，不与 $e_1$共线，所以反向命题不成立。这里 $i$与 $-i$平方后都变成 $-1$。</p><p>（3）由 $p(t)=t^2+2t+1$，$p(i)=-1+2i+1=2i$，故 $(R^2+2R+I)x=2ix$。$\det R=1\ne0$，可逆，且 $i\ne0$，$R^{-1}x=i^{-1}x=-ix$；也可由 $R^{-1}=-R$核对。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson05-q07">
+      <h3>7. 历年题：三角矩阵也必须单独求几何重数</h3>
+      <p><strong>来源：</strong>2017–2018学年第1学期，考试日期2018-01-05，汇编PDF6页第一题第（1）问，原评分5分。题面矩阵如下，要求特征多项式及各特征值的几何重数、代数重数；本页另要求列出子空间的基，便于展示计算。</p><div class="math-block">$$A=\begin{bmatrix}1&0&0&0\\0&1&0&-1\\0&0&-1&-1\\0&0&0&-1\end{bmatrix}.$$</div><p>原卷后续初等因子、最小多项式、Jordan形不属于本日小问。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>三角结构直接给出特征多项式；对两个不同根分别解 $(A-I)x=0$、$(A+I)x=0$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>代数重数都为2，但两个齐次方程的自由变量数量不同。</p>
+          <p class="details-label">完整解答</p>
+          <p>因 $A$为上三角矩阵，</p><div class="math-block">$$f_A(t)=(t-1)^2(t+1)^2.$$</div><p>故 $m_1=m_{-1}=2$。对 $\lambda=1$：</p><div class="math-block">$$A-I_4=\begin{bmatrix}0&0&0&0\\0&0&0&-1\\0&0&-2&-1\\0&0&0&-2\end{bmatrix}.$$</div><p>得 $x_4=0,x_3=0$，$x_1,x_2$自由；因此 $E_1=\operatorname{span}\{e_1,e_2\}$，$g_1=2$。对 $\lambda=-1$：</p><div class="math-block">$$A+I_4=\begin{bmatrix}2&0&0&0\\0&2&0&-1\\0&0&0&-1\\0&0&0&0\end{bmatrix}.$$</div><p>得 $x_1=0,x_4=0,x_2=0$，仅 $x_3$自由，所以 $E_{-1}=\operatorname{span}\{e_3\}$，$g_{-1}=1$。全部对应特征向量分别为 $se_1+te_2$（系数不全为0）与 $ce_3$（$c\ne0$）。</p><p>检查：$Ae_1=e_1,Ae_2=e_2,Ae_3=-e_3$；两系数矩阵秩分别为2和3，零度2和1；根按重数和为0、积为1，等于迹、行列式。与原评分答案一致，两个二重根的几何重数确实不同。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson05-q08">
+      <h3>8. 历年题及变式：参数不改根，却可能改变方向数量</h3>
+      <p><strong>来源与边界：</strong>2016–2017学年第1学期（2016级），2017-01-05，汇编PDF2页第二题。原第（3）问“求变换的全部特征值”为5分。这里给出变换及前两问已求得的矩阵作为完整已知，先做原第（3）问；再完成明确新增的特征子空间训练。</p><div class="math-block">$$\sigma\!\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}=\begin{pmatrix}x_3\\-2x_1+x_2+a x_3\\x_1\end{pmatrix},\qquad a\in\mathbb R.$$</div><p>原题采用基 $\varepsilon_1=(1,0,0)^{\mathsf T},\varepsilon_2=(1,1,0)^{\mathsf T},\varepsilon_3=(1,1,1)^{\mathsf T}$，表示矩阵为</p><div class="math-block">$$A_{\varepsilon}=\begin{bmatrix}2&1&2-a\\-3&-2&a-2\\1&1&1\end{bmatrix}.$$</div><p>（1）完成原小问：求全部特征值及代数重数，可换用标准基计算。（2）新增训练：在标准坐标中求 $E_1(\sigma),E_{-1}(\sigma)$，讨论 $a=2$与 $a\ne2$时几何重数；并把 $(0,1,0)^{\mathsf T}$改写成 $\varepsilon$坐标。原第（4）问的可对角化充要条件留给第6日正式处理。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="5" placeholder="写出数域、方程、自由变量、全部非零解和检查"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>标准基矩阵第二列只有中间元素为1，沿特征矩阵第二列展开。对 $\lambda=1$会出现条件 $(a-2)x_1=0$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先用更简单的标准基矩阵求特征多项式，借相似不变性回答原题；再逐根解方程，最后区分标准坐标与原题基坐标。</p>
+          <p class="details-label">完整解答</p>
+          <p>（1）标准基下矩阵为</p><div class="math-block">$$B=\begin{bmatrix}0&0&1\\-2&1&a\\1&0&0\end{bmatrix},\quad tI-B=\begin{bmatrix}t&0&-1\\2&t-1&-a\\-1&0&t\end{bmatrix}.$$</div><p>沿第二列展开，</p><div class="math-block">$$f_B(t)=(t-1)\det\begin{bmatrix}t&-1\\-1&t\end{bmatrix}=(t-1)^2(t+1).$$</div><p>所以特征值为1（代数重数2）、$-1$（代数重数1），与 $a$无关。换基矩阵 $P=(\varepsilon_1,\varepsilon_2,\varepsilon_3)$可逆，$A_{\varepsilon}=P^{-1}BP$，二者同特征多项式，因此以上就是原变换的全部特征值，按重数为 $-1,1,1$；与原评分结果一致。</p><p>（2）新增训练。对 $\lambda=1$，$(B-I)x=0$等价于</p><div class="math-block">$$x_3=x_1,\qquad(a-2)x_1=0,\qquad x_2\text{自由}.$$</div><p>当 $a\ne2$时，$x_1=x_3=0$，$E_1=\operatorname{span}\{(0,1,0)^{\mathsf T}\}$，$g_1=1$；当 $a=2$时，$x_1,x_2$均自由，$E_1=\operatorname{span}\{(0,1,0)^{\mathsf T},(1,0,1)^{\mathsf T}\}$，$g_1=2$。</p><p>对 $\lambda=-1$，$(B+I)x=0$等价于 $x_3=-x_1$、$2x_2=(a+2)x_1$，故任意 $a$下都有</p><div class="math-block">$$E_{-1}=\operatorname{span}\{(2,a+2,-2)^{\mathsf T}\},\qquad g_{-1}=1.$$</div><p>全部特征向量是上述各子空间中去掉零后的向量。检查：$B(2,a+2,-2)^{\mathsf T}=(-2,-a-2,2)^{\mathsf T}$；$Be_2=e_2$；当 $a=2$，$B(1,0,1)^{\mathsf T}=(1,0,1)^{\mathsf T}$。</p><p>最后 $(0,1,0)^{\mathsf T}=-\varepsilon_1+\varepsilon_2$，所以原题基下坐标为 $(-1,1,0)^{\mathsf T}$；直接算 $A_{\varepsilon}(-1,1,0)^{\mathsf T}=(-1,1,0)^{\mathsf T}$。参数会影响几何重数，不影响本题的特征值与代数重数。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">十三、回忆检查与明确作业</h2>
+    <div class="source-box">
+      <p><strong>合上页面回答：</strong>为何零向量不能作特征向量而0可以作特征值？特征方程为何必须要求非零解？为什么重根只需解一次核？一条特征直线上有多少个特征向量、几个独立方向？两种重数各从哪一步得到？实矩阵是否一定有实特征值？相似时对象与坐标分别怎样变？互异特征值无关性的证明怎样消去一项？</p>
+      <p><strong>必做任务：</strong>问答2完整重算一次，把自由变量、所有特征向量及对象还原写全；问答3和4对比重数；问答7按5分小问独立书写；证明题5先只看最小提示，再补齐一般证明。问答8先完成原试卷第（3）问，再做明确标为新增的参数训练。</p>
+      <p><strong>错因记录：</strong>概念（把零向量列入特征向量）、条件（数域或非零遗漏）、算法（根与向量混算、重根漏自由变量）、计算（特征多项式正负号）、表达（只给一个向量却声称“全部”、非标准基未还原）。阅读过不等于已掌握，待独立答题后再更新个人掌握度。</p>
+      <p><strong>走向第6日：</strong>现在知道每个特征子空间有多少方向，也知道不同子空间的独立方向可合并。下一日问：这些方向能否凑成整个空间的一组基？若可以，矩阵就能在那组基下化为对角形。相关充要条件将在2.5正式说明。</p>
+    </div>
+  </main>
+  <nav class="lesson-nav">
+    <a href="../lesson04-range-kernel-transformation/lesson04.html">上一单元：第 4 日 · 值域、核与线性变换</a>
+    <a href="../../学习工作台/">返回学习工作台</a>
+    <a href="../lesson06-diagonalization-invariant-orthogonal/lesson06.html">下一单元：第 6 日 · 相似对角化、不变子空间与正交变换 →</a>
+  </nav>
+</body>
+</html>

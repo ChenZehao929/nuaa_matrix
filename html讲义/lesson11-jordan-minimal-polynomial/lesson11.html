@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第11日 · Jordan 链、Cayley–Hamilton 定理与最小多项式</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第3章3.5后半、3.6 · 第11日</div>
+    <h1>Jordan 链、Cayley–Hamilton 定理与最小多项式</h1>
+    <p class="subtitle">从已知的 Jordan 形找出变换矩阵，再用低次幂算出高次幂</p>
+    <ul class="goals">
+      <li>会为 Jordan 块选出对应的链，把链向量按列组成 $P$，检验 $AP=PJ$ 和 $P$ 的可逆性。</li>
+      <li>会用 Cayley–Hamilton 定理写出矩阵满足的多项式等式，说明常数项为何要乘 $I$。</li>
+      <li>会从最大 Jordan 块或最后一个不变因子求最小多项式，区分它与特征多项式。</li>
+      <li>会用带余除法把矩阵的高次幂或多项式降到低次，并用小例子核对。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与原卷</strong>
+      <ul>
+        <li>戴华《矩阵论》3.5后半，印刷107页末至110页上部 / PDF114–117页相应部分。例3.5.2和式（3.5.4）–（3.5.7）。第3章习题10（1）与18在印刷116页 / PDF123页。</li>
+        <li>3.6，印刷110页至113页 / PDF117–120页。定义3.6.1–3.6.2、定理3.6.1–3.6.6及例3.6.1–3.6.2。</li>
+        <li>教师课件《矩阵论3》第49–57张。第49–50张讲按列求 $P$，第51–52张讲 Cayley–Hamilton 定理，第53–57张讲最小多项式及应用。</li>
+        <li>2008-01-16 A卷第一题（3）（4），汇编PDF62页、评分PDF55页，分别为4分和3分。2012-01-09 A卷第一题（2），题面与评分同见汇编PDF95页，本小问9分。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、第十讲已经求出 $J$，还差哪两步？</h2>
+    <details>
+      <summary>前置回顾 · 因子、Jordan 块与线性方程</summary>
+      <p>第9讲由各阶子式算 $D_k$，再算 $d_k=D_k/D_{k-1}$，最后逐项拆出初等因子。<a href="../lesson10-matrix-similarity/lesson10.html#jordan-example">第10讲教材例3.5.1</a>把 $\lambda-1$ 和 $(\lambda-1)^2$ 写成 $J_1(1)$ 和 $J_2(1)$。今天还会用到 $\ker N$（被 $N$ 乘成零的向量）和 $\operatorname{im}N$（能写成 $Nx$ 的向量）。例如 $N=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ 把 $(x_1,x_2)^{\mathsf T}$ 送到 $(x_2,0)^{\mathsf T}$，所以核和值域都是第一条坐标轴。</p>
+    </details>
+    <p>上一次确定了每块有几格、每格写哪个数。现在要找这些格子在原坐标里对应哪些向量。找到它们，就知道怎样换坐标。接着问另一个计算问题：如果要连乘同一个矩阵几十次，能否用矩阵已经满足的等式把乘法省下来？</p>
+    <ul>
+      <li><a href="#jordan-chain">先从 $J$ 的每一列读方程</a>，再用<a href="#textbook-example">教材例3.5.2</a>找齐换基所需的列。</li>
+      <li><a href="#cayley-hamilton">用 Cayley–Hamilton 定理找到一条降幂等式</a>，再用<a href="#minimal-polynomial">最小多项式</a>找次数最低的那一条。</li>
+      <li><a href="#power-reduction">用带余除法算高次幂</a>，最后到<a href="#exam-map">原卷</a>区分要写 $J$、要找 $P$ 和要算矩阵多项式的三种任务。</li>
+    </ul>
+
+    <h2 id="jordan-chain">二、怎样从一个 Jordan 块读出换基方程？</h2>
+    <p><strong>先用白话理解。</strong>一排座位已经排好，$J$ 规定每个座位上的向量做完变换后，应该怎样由原座位和前一座位的人来表示。现在要在原来的坐标里给每个座位找一根合适的向量。把这些向量按座位顺序排成列，就是换基矩阵 $P$。</p>
+    <div class="callout tip">
+      <p><strong>教材式（3.5.4）–（3.5.7）。</strong>设 $A$ 为 $n$ 阶复矩阵，$J$ 是它的 Jordan 形。可逆 $P$ 满足 $P^{-1}AP=J$，等价于 $AP=PJ$。对于 $J_k(a)$ 对应的一组列 $X=[v_1,\ldots,v_k]$，条件是 $AX=XJ_k(a)$。写 $N=A-aI$，逐列就是</p>
+      <div class="math-block">$$Nv_1=0,\qquad Nv_j=v_{j-1}\quad(2\le j\le k).$$</div>
+      <p>满足这些等式且 $v_1\ne0$ 的一组向量叫长度 $k$ 的 <strong>Jordan 链</strong>。$v_1$ 是链首，也是普通特征向量。$v_k$ 是链尾。链上的向量都被 $N$ 的某个正整数次幂化为零，这样的非零向量叫<strong>广义特征向量</strong>。</p>
+    </div>
+    <p><strong>算例。</strong>取 $A=J_3(2)$，$N=A-2I$，记 $e_i$ 为第 $i$ 个单位坐标向量。$Ne_3=e_2$，再一次得到 $N^2e_3=e_1$，第三次才得到 $N^3e_3=0$。因此 $e_3$ 是广义特征向量，$e_1$ 是普通特征向量。按列放 $P=[e_1,e_2,e_3]=I_3$。例如 $AP$ 的第三列是 $Ae_3=2e_3+e_2$，$PJ$ 的第三列也正是 $2e_3+e_2$。这一列里的 $e_2$ 来自 Jordan 块主对角线上方的1。</p>
+    <h3 id="chain-selection">链首接不上时，怎样选链尾？</h3>
+    <p><strong>先用白话理解。</strong>想让一条链倒着走两步后还剩一个非零向量，第三步才归零，就先从能走满这三步的位置出发。只找一个被 $N$ 一下变成零的向量，只能保证它可以当链首。它能不能再接一个向量，要看有没有人能一步走到它。</p>
+    <p><strong>正式做法。</strong>已知需要长度 $k$ 的链时，可先找 $v_k$ 使 $N^kv_k=0$ 且 $N^{k-1}v_k\ne0$，再用 $v_j=N^{k-j}v_k$ 回推，按 $v_1,\ldots,v_k$ 排列。若从链首开始做二阶链，$v_1$ 必须同时在 $\ker N$ 和 $\operatorname{im}N$ 里，否则 $Nv_2=v_1$ 无解。</p>
+    <p><strong>算例。</strong>取 $A=\operatorname{diag}(J_2(2),[2])$。这里 $N(x_1,x_2,x_3)^{\mathsf T}=(x_2,0,0)^{\mathsf T}$，所以 $e_1,e_3$ 都是特征向量，但 $Nv=e_3$ 无解。选 $e_2$ 当二阶链尾，$Ne_2=e_1$。把 $e_3$ 单独作为一阶链，得到列顺序 $e_1,e_2,e_3$。若把一阶块放在前面，列顺序也相应变成 $e_3,e_1,e_2$。</p>
+    <details>
+      <summary>证明与选读 · 同一特征值有多条链时怎样选？</summary>
+      <p><strong>一条链内部。</strong>若有一条非平凡线性关系，设其中最大下标为 $j$，对等式作用 $N^{j-1}$。较小下标对应的向量都变成零，只剩非零系数乘 $v_1$，矛盾。故每条链内部独立。</p>
+      <p><strong>同一特征值的多条链。</strong>按长度从大到小选。要找长度 $k$ 的一条链，从 $\ker N\cap\operatorname{im}N^{k-1}$ 中找一个独立于已选链首的向量 $v_1$，然后解 $N^{k-1}v_k=v_1$。因为 $Nv_1=0$，这个 $v_k$ 自动满足 $N^kv_k=0$。从已有 Jordan 形看，这个交集恰由所有长度至少 $k$ 的块各贡献一个首向量，因此按已知块数选时有足够维数。</p>
+      <p>例如 $A=\operatorname{diag}(J_2(2),J_2(2))$。$N$ 把 $e_2$ 送到 $e_1$、把 $e_4$ 送到 $e_3$，因此可以选 $e_1,e_3$ 为独立链首，再各取 $e_2,e_4$ 为链尾。若第二条仍以 $e_1$ 为首，排出来的 $P$ 会有两列重复。</p>
+      <p><strong>合并后为什么独立。</strong>同一特征值的链首已独立。若各链列向量有非平凡关系，取其中出现的最大链内下标 $j$，乘 $N^{j-1}$ 后会得到链首间的非平凡关系。至于不同特征值 $a,b$，在 $b$ 的链空间上 $A-aI$ 是非零常数 $(b-a)I$ 加幂零矩阵，可逆。例如在 $J_2(3)$ 上，$J_2(3)-2I=I+N$，其逆为 $I-N$。对线性关系作用其他特征值的 $(A-bI)$ 的足够高次幂，就能保留目标特征值的分量并消去其余分量，因此这些链空间的和是直和。数值题最后仍可直接检查 $\det P\ne0$。</p>
+    </details>
+
+    <h2 id="textbook-example">三、教材例3.5.2 · 同一个 $A$ 怎么配出 $P$？</h2>
+    <p>第10讲已经求出下列 $A$ 的 Jordan 形。今天利用它的块顺序找列。本题的一阶链在前，二阶链在后。</p>
+    <div class="math-block">$$
+      A=\begin{bmatrix}-1&-2&6\\-1&0&3\\-1&-1&4\end{bmatrix},\quad
+      J=\begin{bmatrix}1&0&0\\0&1&1\\0&0&1\end{bmatrix}.
+    $$</div>
+    <ol>
+      <li>设 $P=[p_1,p_2,p_3]$、$N=A-I$。逐列读 $AP=PJ$，得到 $Np_1=0$、$Np_2=0$、$Np_3=p_2$。只有第三列需要接到第二列。</li>
+      <li>算 $Nx=(-x_1-x_2+3x_3)(2,1,1)^{\mathsf T}$。取教材的 $p_3=(2,0,1)^{\mathsf T}$，括号等于1，所以 $p_2=Np_3=(2,1,1)^{\mathsf T}$。把 $p_2$ 代入括号得 $-2-1+3=0$，故 $Np_2=0$。</li>
+      <li>再取 $p_1=(-1,1,0)^{\mathsf T}$，代入括号得0，并且它与 $p_2$ 独立。相反，若用特征向量 $(3,0,1)^{\mathsf T}$ 作 $p_2$，它与 $(2,1,1)^{\mathsf T}$ 不成比例，$Np_3=p_2$ 就没有解。</li>
+    </ol>
+    <div class="math-block">$$\begin{aligned}
+      P&=\begin{bmatrix}-1&2&2\\1&1&0\\0&1&1\end{bmatrix},\qquad \det P=-1,\\
+      AP&=PJ=\begin{bmatrix}-1&2&4\\1&1&1\\0&1&2\end{bmatrix}.
+    \end{aligned}$$</div>
+    <p>$P$ 可逆，且乘积核对通过，所以 $P^{-1}AP=J$。书上先从链首的可解条件入手，这里用链尾回推得到同一个 $P$。下一节还会用到本题的 $N$。它乘过两次就把任何向量送成零，因此 $(A-I)^2=0$。</p>
+
+    <h2 id="cayley-hamilton">四、矩阵自己满足哪条多项式等式？</h2>
+    <p><strong>先用白话理解。</strong>算同一个矩阵的高次幂，就像反复用同一套规则处理数据。如果发现“处理两遍”的结果能从“处理一遍”和“原样保留”算出来，后面的次数就可以逐步压低。Cayley–Hamilton 定理保证每个方阵都有这样一条关系。</p>
+    <div class="callout tip">
+      <p><strong>定理3.6.1。</strong>设 $A$ 为 $n$ 阶方阵，其特征多项式是 $f_A(\lambda)=\det(\lambda I-A)=\lambda^n+a_1\lambda^{n-1}+\cdots+a_n$，则 $f_A(A)=A^n+a_1A^{n-1}+\cdots+a_nI=0$。代入的是矩阵的幂，常数项用 $I=A^0$ 保持矩阵尺寸，右端是零矩阵。</p>
+    </div>
+    <p><strong>算例。</strong>取 $C=\begin{bmatrix}0&-2\\1&3\end{bmatrix}$。由 $\det(\lambda I-C)=\lambda(\lambda-3)+2$，得 $f_C(\lambda)=\lambda^2-3\lambda+2$。直接核对</p>
+    <div class="math-block">$$C^2=\begin{bmatrix}-2&-6\\3&7\end{bmatrix}=3C-2I_2.$$</div>
+    <p>因此每碰到 $C^2$ 都能换成 $3C-2I_2$。例如 $C^3=3C^2-2C=7C-6I_2$，只用常数项和一次项。</p>
+    <details>
+      <summary>证明 · 伴随矩阵的系数怎样逐项抵消？</summary>
+      <p><strong>先看伴随矩阵。</strong>二阶情形中，交换对角元、把非对角元变号，就得到伴随矩阵，原矩阵乘它会给出“行列式乘 $I$”。例如 $\lambda I-C=\begin{bmatrix}\lambda&2\\-1&\lambda-3\end{bmatrix}$ 的伴随矩阵是 $\begin{bmatrix}\lambda-3&-2\\1&\lambda\end{bmatrix}$。两者相乘，非对角元为零，两个对角元都等于 $\lambda^2-3\lambda+2$。</p>
+      <p><strong>证明骨架。</strong>先把伴随矩阵按 $\lambda$ 的幂展开，比较两边同次项。再给这些等式分别左乘相应的 $A$ 的幂，使左边相邻项依次抵消。</p>
+      <div class="proof-box">
+        <p>令 $M=\lambda I-A$。由伴随矩阵恒等式 $M\operatorname{adj}M=f_A(\lambda)I$，且每个余子式次数至多 $n-1$，可写 $\operatorname{adj}M=\sum_{j=1}^{n}C_j\lambda^{n-j}$。比较系数得到</p>
+        <div class="math-block">$$\begin{aligned}
+          C_1&=I,\\
+          C_{j+1}-AC_j&=a_j I\quad (1\le j&lt;n),\\
+          -AC_n&=a_n I.
+        \end{aligned}$$</div>
+        <p>首式左乘 $A^n$，中间第 $j$ 式左乘 $A^{n-j}$，末式直接相加。左边从 $A^nC_1$ 开始与 $-A^nC_1$ 抵消，之后一路抵消到 $AC_n$ 和 $-AC_n$。右边正是 $f_A(A)$，故 $f_A(A)=0$。这个推导保留了矩阵乘法次序。</p>
+      </div>
+    </details>
+
+    <h2 id="minimal-polynomial">五、能把矩阵化零的式子里，哪条次数最低？</h2>
+    <p><strong>先用白话理解。</strong>要调出同样的结果，配方可能有很多种，先挑步骤最短的一种。这里比较的是最高要算到几次幂。例如对 $2I_2$，只用到一次幂，就能用 $A-2I_2=0$ 收尾，当然也能用平方关系收尾。</p>
+    <div class="callout tip">
+      <p><strong>定义3.6.1–3.6.2。</strong>对 $n$ 阶矩阵 $A$，满足 $g(A)=0$ 的标量多项式 $g$ 称为 $A$ 的<strong>化零多项式</strong>。其中次数最低的首一多项式称为<strong>最小多项式</strong> $m_A$。特征多项式一定化零，故 $m_A$ 存在，次数至多 $n$。</p>
+    </div>
+    <p><strong>算例。</strong>取 $A=2I_2$。$g_1(\lambda)=\lambda-2$ 给出 $g_1(A)=2I_2-2I_2=0$。$g_2(\lambda)=(\lambda-2)^2$ 也给出 $g_2(A)=(A-2I_2)^2=0$。任何非零常数 $c$ 代入都得到 $cI_2\ne0$，所以 $m_A=\lambda-2$，特征多项式却是 $(\lambda-2)^2$。</p>
+    <h3 id="minimal-properties">最小多项式有什么用，为什么它唯一？</h3>
+    <p>最小多项式像一条可以反复使用的等式。若另一条式子也能化零，把它按最小多项式做除法，看剩下的低次部分还能做什么。</p>
+    <p><strong>定理3.6.2–3.6.3。</strong>$m_A$ 整除每个化零多项式，特别地 $m_A\mid f_A$。它的根正是 $A$ 的特征值。$m_A$ 唯一，且相似矩阵有相同的最小多项式。</p>
+    <p><strong>算例。</strong>对 $2I_2$，$\lambda^2-4=(\lambda+2)(\lambda-2)$，代入得零，且确有 $m_A$ 作因子。再看 $B=\begin{bmatrix}2&0\\1&2\end{bmatrix}$，交换坐标得 $J_2(2)$。两者减 $2I$ 后都非零而平方为零，所以都有同一个最小多项式 $(\lambda-2)^2$，其唯一不同的根是2。</p>
+    <div class="proof-box">
+      <p><strong>证明骨架与依据。</strong>若 $g=qm_A+r$ 且 $g(A)=0$，则 $r(A)=0$。非零余式可首一化，次数比 $m_A$ 小，矛盾。因此 $r=0$。任意两个最小多项式便互相整除，同为首一，所以相等。由 $m_A\mid f_A$ 知 $m_A$ 的根是特征值。若 $Av=av$ 且 $v\ne0$，则 $m_A(A)v=m_A(a)v=0$，故 $m_A(a)=0$。若 $B=P^{-1}AP$，对每个幂都有 $B^j=P^{-1}A^jP$，于是 $g(B)=P^{-1}g(A)P$，两边拥有相同的化零多项式。</p>
+    </div>
+
+    <h2 id="minimum-from-jordan">六、怎样从 Jordan 块或不变因子读出最小多项式？</h2>
+    <p><strong>先用白话理解。</strong>同一根的几条链就像几排长度不同的座位。每次减去自己的倍数后，只做一步传递。要让所有排都清空，次数取决于最长的一排。各排的长度加起来，可以告诉你总共有多少座位，但清空所需的步数只由最长的一排决定。</p>
+    <div class="callout tip">
+      <p><strong>教材例3.6.1及定理3.6.4–3.6.5。</strong>一个 $J_k(a)$ 的最小多项式是 $(\lambda-a)^k$。块对角矩阵的最小多项式是各块最小多项式的首一最小公倍式。因此对复矩阵，每个不同特征值对应的指数取其最大块阶数，所得乘积就是最后一个不变因子 $d_n$。</p>
+    </div>
+    <p><strong>算例。</strong>取 $J=\operatorname{diag}(J_2(1),[1],[3])$。对第一块，$J_2(1)-I$ 只有右上角的1，平方为零，所以需要 $(\lambda-1)^2$。第二块只需 $\lambda-1$，第三块需要 $\lambda-3$。把三份要求合起来，$(\lambda-1)^2$ 已经覆盖那份 $\lambda-1$，于是</p>
+    <div class="math-block">$$\begin{aligned}
+      m_J&=(\lambda-1)^2(\lambda-3),\\
+      f_J&=(\lambda-1)^3(\lambda-3).
+    \end{aligned}$$</div>
+    <p>也可从第9讲的重组规则核对。根1的指数1、2占最后两个位置，根3的指数1只占最后一个位置，所以四个不变因子依次为 $1,1,\lambda-1,(\lambda-1)^2(\lambda-3)$，最后一项正好等于 $m_J$。</p>
+    <details>
+      <summary>证明 · 为什么取最大指数，为什么等于最后一项？</summary>
+      <div class="proof-box">
+        <p>单块的特征多项式是 $(\lambda-a)^k$，最小多项式整除它。对 $N=J_k(a)-aI$，有 $N^k=0$ 且 $N^{k-1}e_k=e_1\ne0$，所以所需指数恰为 $k$。对于块对角矩阵，$g(A)$ 的各块是 $g(A_i)$。要让每个块都为零，$g$ 必须是各块最小多项式的公倍式，取其中次数最低的首一一个即得结论。</p>
+        <p>一般复矩阵 $A$ 与自己的 $J$ 相似，故两边的最小多项式相同。重组不变因子时，同一个根的最大指数进入最后一个位置，所以 $m_A=d_n$。</p>
+      </div>
+    </details>
+    <h3 id="diagonalization">怎样用最小多项式检查能否对角化？</h3>
+    <p><strong>先用白话理解。</strong>对角矩阵的每个位置都独立处理，因此换好坐标以后，每个特征值的最长一排只能有一个座位。只要还有一排长度至少2，式子里就会留下一个二次或更高的幂。</p>
+    <p><strong>定理3.6.6。</strong>在复数域上，矩阵可对角化当且仅当最小多项式无重根。若要求在实数域对角化，最小多项式须能拆成互异的实一次因式。</p>
+    <p><strong>算例。</strong>教材例3.6.2设 $A^2=A$，这类矩阵叫幂等矩阵，意思是重复做同一件事，从第二次开始结果与第一次一样。以 $H=\begin{bmatrix}1&1\\0&0\end{bmatrix}$ 为例，直接相乘可得 $H^2=H$。因此 $m_H\mid\lambda(\lambda-1)$，候选因子只有两个不同的根，故 $H$ 可对角化。核对 $H(1,0)^{\mathsf T}=(1,0)^{\mathsf T}$、$H(-1,1)^{\mathsf T}=0$，得到两个独立特征方向。</p>
+    <p>一般地，$m_A$ 的每个指数等于相应特征值的最大块阶数。所有指数为1，恰好意味着所有块都只有一阶。若 $A$ 为实矩阵且所有根为实数，解每个 $(A-aI)x=0$ 时可用实数行消元。所得实特征向量的个数和复数域下相同，能组成一组实基。例如 $H$ 上面算出的两根特征向量就都是实向量。</p>
+    <div class="callout warn">
+      <p><strong>变式。</strong>即使特征多项式和最小多项式都相同，也可能有不同的块数。$\operatorname{diag}(J_2(0),J_2(0))$ 与 $\operatorname{diag}(J_2(0),[0],[0])$ 都有 $f=\lambda^4$、$m=\lambda^2$，但秩分别为2和1，因此不相似。最小多项式只记录最大块，判断相似仍可比较全部初等因子。</p>
+    </div>
+
+    <h2 id="power-reduction">七、怎样用多项式余式算矩阵高次幂？</h2>
+    <p><strong>先用白话理解。</strong>整个账单里若有一笔确定可以抵消，就只用算余下的部分。这里的“可抵消部分”就是最小多项式的倍数。先在纸上做普通多项式的除法，再把余式里的 $\lambda$ 换成矩阵。</p>
+    <p><strong>正式做法。</strong>取一个非零化零多项式 $h$，例如 $m_A$ 或 $f_A$。写 $g=qh+r$，其中 $r=0$ 或 $\deg r&lt;\deg h$。因为 $h(A)=0$，有 $g(A)=q(A)h(A)+r(A)=r(A)$。用最小多项式能保证余式的次数低于 $\deg m_A$。</p>
+    <p><strong>算例。</strong>回到例3.5.2，$J$ 有一个二阶块和一个一阶块，都属于特征值1，所以 $m_A=(\lambda-1)^2$。令 $t=\lambda-1$，把 $\lambda^{20}=(1+t)^{20}$ 展开，除以 $t^2$ 的余式只保留 $1+20t$。换回 $\lambda$ 得到余式 $20\lambda-19$，于是</p>
+    <div class="math-block">$$A^{20}=20A-19I=\begin{bmatrix}-39&-40&120\\-20&-19&60\\-20&-20&61\end{bmatrix}.$$</div>
+    <p>也可直接用 $A=I+N$ 检查。因 $N^2=0$，二项展开只剩 $I+20N$，与余式算法一致。</p>
+
+    <h2 id="exam-map">八、原卷怎样安排 $J$、$P$ 和最小多项式的步骤？</h2>
+    <p><a href="#question-q06">2008 A卷第一题（3）</a>要求最小多项式和高次幂。沿用<a href="../lesson09-determinantal-elementary-divisors/lesson09.html#question-q06">第9讲同卷第一题（2）</a>的 $d_3=\lambda^3$，立即得到 $A^3=0$。<a href="#question-q07">同卷第一题（4）</a>要求写 $J$，一份 $\lambda^3$ 对应一个三阶块。课后自编续问才要求 $P$，用它练习从链尾回推并做两项验算。</p>
+    <p><a href="#question-q08">2012-01-09 A卷第一题（2）</a>要求写出四种数据。先从特征矩阵求行列式因子，再相邻取商。题里有成比例的列，可以用代入和一个二阶子式确定 $D_2$。最小多项式直接取最后一个不变因子。</p>
+    <p>这份2012年试卷汇编在第（1）问参考答案里写了特征值 $1,0,0$。直接算得行列式是 $\lambda^3$，所以三个特征值按重数都为0。第8题按原题矩阵推导，和该卷第（2）问的四种因子结果一致。</p>
+
+    <h2 id="questions">九、即时练习与课后问答</h2>
+    <p>先做两分钟组合题。若某个四阶复矩阵的初等因子是 $(\lambda-1)^2,\lambda-1,\lambda+2$，写出 $f_A$ 和 $m_A$，再判断能否对角化。</p>
+    <details>
+      <summary>核对两分钟练习</summary>
+      <p>把指数按同根相加，得 $f_A=(\lambda-1)^3(\lambda+2)$。取同根的最大指数，得 $m_A=(\lambda-1)^2(\lambda+2)$。因为根1在最小多项式里仍为二重，存在一个二阶块，所以不能对角化。</p>
+    </details>
+    <p>第1–2题练找链和验算，第3–5题练 Cayley–Hamilton 定理与最小多项式，第6–8题做历年题。先独立写，再按提示、思路、完整解答核对。</p>
+    <section id="question-q01" data-question-id="lesson11-q01">
+      <h3>1. 按列读出二阶 Jordan 链</h3>
+      <p>建议用时 7 分钟。</p>
+      <p>设 $A=\operatorname{diag}(J_2(4),[4])$，$e_1,e_2,e_3$ 为单位坐标向量。写出二阶块的链方程，说明 $e_3$ 能否作二阶链首，再为 $J=\operatorname{diag}([4],J_2(4))$ 给出合适的 $P$。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>令 $N=A-4I$。比较 $Ne_2$、$Ne_3$，看看 $N$ 的所有输出在哪条轴上。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先分出链首和链尾，再把一阶块的列放在前面。检查 $P$ 可逆及两边列相同。</p>
+          <p class="details-label">完整解答</p>
+          <p>$N(x_1,x_2,x_3)^{\mathsf T}=(x_2,0,0)^{\mathsf T}$。二阶块需要 $Nv_1=0$、$Nv_2=v_1\ne0$。因为 $\operatorname{im}N=\operatorname{span}(e_1)$，$e_3$ 虽是特征向量，却不能当二阶链首。取 $v_1=e_1,v_2=e_2$，再把 $e_3$ 单独作一阶链。</p>
+          <p>按 $J$ 的顺序取 $P=[e_3,e_1,e_2]$，三列是不同单位坐标向量，故 $P$ 可逆。$AP$ 的三列是 $4e_3,4e_1,4e_2+e_1$，$PJ$ 恰好也是这三列。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson11-q02">
+      <h3>2. 教材习题 10（1） · 求完整的 J 和 P</h3>
+      <p>建议用时 13 分钟。</p>
+      <p>教材第3章习题10（1），印刷116页 / PDF123页。对</p>
+      <div class="math-block">$$A=\begin{bmatrix}0&amp;-4&amp;0\\1&amp;-4&amp;0\\1&amp;-2&amp;-2\end{bmatrix},$$</div>
+      <p>求 Jordan 标准形 $J$ 以及一个可逆矩阵 $P$，使 $P^{-1}AP=J$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>按特征矩阵的第三列展开行列式。取 $N=A+2I$，优先试 $e_1$ 当二阶链尾。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>由 $\ker N$ 的维数和总阶数确定块大小。回推二阶链首，再补一阶链。</p>
+          <p class="details-label">完整解答</p>
+          <p>沿第三列展开得 $f_A(\lambda)=(\lambda+2)[\lambda(\lambda+4)+4]=(\lambda+2)^3$。$N=A+2I$ 的三列依次为 $u,-2u,0$，其中 $u=(2,1,1)^{\mathsf T}$，所以秩为1，$\dim\ker N=2$。三阶、两个同根块只能是2阶和1阶，可取 $J=\operatorname{diag}(J_2(-2),[-2])$。</p>
+          <p>取 $p_2=e_1$，则 $Np_2=u=p_1$，而 $Nu=(2-2)u=0$。取 $p_3=e_3$ 补一阶链，$Ne_3=0$。于是</p>
+          <div class="math-block">$$\begin{aligned}
+P&amp;=\begin{bmatrix}2&amp;1&amp;0\\1&amp;0&amp;0\\1&amp;0&amp;1\end{bmatrix},\qquad \det P=-1,\\
+AP&amp;=PJ=\begin{bmatrix}-4&amp;0&amp;0\\-2&amp;1&amp;0\\-2&amp;1&amp;-2\end{bmatrix}.
+\end{aligned}$$</div>
+          <p>故 $P^{-1}AP=J$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson11-q03">
+      <h3>3. 用 Cayley–Hamilton 定理降幂</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>设 $C=\begin{bmatrix}0&amp;-1\\1&amp;2\end{bmatrix}$。求 $f_C(\lambda)$，用 Cayley–Hamilton 定理求 $C^5$，并用 $C-I$ 复核。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>算 $\det(\lambda I-C)$。若因子是 $(\lambda-1)^2$，可改用 $t=\lambda-1$ 求余式。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先写 $f_C(C)=0$。将 $\lambda^5$ 对 $f_C$ 求余，最后代回。</p>
+          <p class="details-label">完整解答</p>
+          <p>$f_C(\lambda)=\lambda(\lambda-2)+1=(\lambda-1)^2$。由定理得 $C^2-2C+I=0$。令 $t=\lambda-1$，则 $\lambda^5=(1+t)^5$ 除以 $t^2$ 的余式是 $1+5t=5\lambda-4$，因此</p>
+          <div class="math-block">$$C^5=5C-4I=\begin{bmatrix}-4&amp;-5\\5&amp;6\end{bmatrix}.$$</div>
+          <p>直接算 $C-I=\begin{bmatrix}-1&amp;-1\\1&amp;1\end{bmatrix}$，平方确实为零，所以 $(I+(C-I))^5=I+5(C-I)$，与上式一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson11-q04">
+      <h3>4. 把同根的总指数和最大指数分开</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>一个复矩阵的 Jordan 形为 $J=\operatorname{diag}(J_3(2),J_2(2),[-1])$。求 $f_A,m_A$ 和全部不变因子，并判断是否可对角化。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>根2的两个块分别有3和2个位置。总次数相加，最小多项式取较大的指数。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>逐块写初等因子。按根右对齐，用六个位置重组，再用最后一个不变因子核对最小多项式。</p>
+          <p class="details-label">完整解答</p>
+          <p>初等因子为 $(\lambda-2)^3,(\lambda-2)^2,\lambda+1$。乘积为 $f_A=(\lambda-2)^5(\lambda+1)$。根2的最大块为三阶，根 $-1$ 的最大块为一阶，所以 $m_A=(\lambda-2)^3(\lambda+1)$。</p>
+          <p>总阶数为6。两份根2的幂放在第5、6项，一份根 $-1$ 的幂放第6项，得到 $d_1=d_2=d_3=d_4=1$、$d_5=(\lambda-2)^2$、$d_6=(\lambda-2)^3(\lambda+1)$。核对乘积为 $f_A$，最后一项为 $m_A$。存在大于一阶的块，所以不可对角化。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson11-q05">
+      <h3>5. 教材习题 18 · 没给特征值也能判断对角化</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>教材第3章习题18，印刷116页 / PDF123页。设 $A$ 为 $n$ 阶矩阵且 $A^2-5A=-6I$，证明 $A$ 相似于对角矩阵。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>把原式移到一边，再分解 $g(\lambda)=\lambda^2-5\lambda+6$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>由化零推出 $m_A\mid g$，检查 $g$ 能否拆成互异的一次因式。</p>
+          <p class="details-label">完整解答</p>
+          <p>由题设 $A^2-5A+6I=0$，所以 $g(\lambda)=(\lambda-2)(\lambda-3)$ 化零。按定理3.6.2，$m_A$ 整除 $g$。两个根都是实数且互异，所以 $m_A$ 也只能由其中互异的一次因式组成，进而 $A$ 可对角化。在实数域上也是如此。</p>
+          <p>例如 $A=2I$ 已满足题设，但它的最小多项式仅为 $\lambda-2$。证明只需要整除关系，两个根可以只出现一个。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson11-q06">
+      <h3>6. 2008 原卷第一题（3） · 最小多项式和高次幂</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>2008-01-16 A卷第一题（3），汇编PDF62页，评分PDF55页，本问4分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;1&amp;-2\\-2&amp;-2&amp;3\\-1&amp;-1&amp;1\end{bmatrix}.$$</div>
+      <p>求 $A$ 的最小多项式，并计算 $A^6+3A-2I$。</p>
+      <details>
+        <summary>查看原卷局部</summary>
+        <figure class="figure source">
+          <img src="figures/source/exam-2008-p62-part3-4.png" alt="2008-01-16 A卷第一题矩阵及第（3）（4）问，汇编PDF62页">
+          <figcaption class="caption">2008-01-16 A卷第一题矩阵及第（3）（4）问，汇编PDF62页。</figcaption>
+        </figure>
+      </details>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>接着第9讲原卷第6题，最后一个不变因子是 $\lambda^3$。也可直接检验 $A^2$ 和 $A^3$。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先说明为何最小多项式用到三次，再按它对 $\lambda^6+3\lambda-2$ 求余。</p>
+          <p class="details-label">完整解答</p>
+          <p>第9讲已求得最后一个不变因子是 $\lambda^3$，故 $m_A=\lambda^3$。独立核对时，先算</p>
+          <div class="math-block">$$A^2=\begin{bmatrix}1&amp;1&amp;-1\\-1&amp;-1&amp;1\\0&amp;0&amp;0\end{bmatrix}\ne0.$$</div>
+          <p>再乘 $A$ 得 $A^3=0$。因 $m_A\mid\lambda^3$，而 $A^2\ne0$，最小多项式必须是 $\lambda^3$。余式为 $3\lambda-2$，所以</p>
+          <div class="math-block">$$A^6+3A-2I=3A-2I=\begin{bmatrix}1&amp;3&amp;-6\\-6&amp;-8&amp;9\\-3&amp;-3&amp;1\end{bmatrix}.$$</div>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson11-q07">
+      <h3>7. 2008 原卷第一题（4） · 写 J，再练构造 P</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>2008-01-16 A卷第一题（4），汇编PDF62页，评分PDF55页，本问3分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;1&amp;-2\\-2&amp;-2&amp;3\\-1&amp;-1&amp;1\end{bmatrix}.$$</div>
+      <p>写出 $A$ 的 Jordan 标准形。自编续问另求一个可逆 $P$，使 $P^{-1}AP=J$。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第9讲算得一份初等因子 $\lambda^3$。由 $A^2e_1\ne0$ 看出 $e_1$ 可当三阶链尾。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>由因子写出 $J$。续问用 $p_3=e_1$，再依次算 $p_2=Ap_3,p_1=Ap_2$。</p>
+          <p class="details-label">完整解答</p>
+          <p><strong>原卷小问。</strong> 唯一的初等因子为 $\lambda^3$，因此是特征值0的一个三阶块，</p>
+          <div class="math-block">$$J=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\0&amp;0&amp;0\end{bmatrix}.$$</div>
+          <p><strong>自编续问。</strong> 取 $p_3=e_1$，得 $p_2=(1,-2,-1)^{\mathsf T}$、$p_1=(1,-1,0)^{\mathsf T}$。有 $Ap_1=0$、$Ap_2=p_1$、$Ap_3=p_2$。因此</p>
+          <div class="math-block">$$P=\begin{bmatrix}1&amp;1&amp;1\\-1&amp;-2&amp;0\\0&amp;-1&amp;0\end{bmatrix},\qquad \det P=1.$$</div>
+          <p>$AP$ 与 $PJ$ 都是按列排列的 $[0,p_1,p_2]$，故 $P^{-1}AP=J$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson11-q08">
+      <h3>8. 2012 原卷第一题（2） · 从子式算四种数据</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>2012-01-09 A卷第一题（2），原卷与评分均见汇编PDF95页，本问9分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}3&amp;6&amp;-15\\1&amp;2&amp;-5\\1&amp;2&amp;-5\end{bmatrix}.$$</div>
+      <p>求 $A$ 的行列式因子、不变因子、初等因子和最小多项式。</p>
+      <details>
+        <summary>查看原卷局部</summary>
+        <figure class="figure source">
+          <img src="figures/source/exam-2012-p95-part2.png" alt="2012-01-09 A卷第一题矩阵及各小问，汇编PDF95页">
+          <figcaption class="caption">2012-01-09 A卷第一题矩阵及各小问，汇编PDF95页。</figcaption>
+        </figure>
+      </details>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出选用的依据、计算和核对"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>$A$ 的三列成比例。先由代入 $\lambda=0$ 说明所有二阶子式都含 $\lambda$，再取第2、3行及第1、2列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>由一个常数元素定 $D_1$，用秩和特选子式定 $D_2$，用特征多项式定 $D_3$，再取商分解。</p>
+          <p class="details-label">完整解答</p>
+          <p>$M_A$ 的第2行第1列是 $-1$，所以 $D_1=1$。$A=uv^{\mathsf T}$，其中 $u=(3,1,1)^{\mathsf T}$、$v=(1,2,-5)^{\mathsf T}$，秩为1，因此 $M_A(0)$ 的所有二阶子式都为零，每个二阶子式都含 $\lambda$。取第2、3行和第1、2列有</p>
+          <div class="math-block">$$\begin{vmatrix}-1&amp;\lambda-2\\-1&amp;-2\end{vmatrix}=\lambda,$$</div>
+          <p>故 $D_2=\lambda$。因 $v^{\mathsf T}u=3+2-5=0$，按第10讲的列展开法得 $D_3=\lambda^3-\lambda^2v^{\mathsf T}u=\lambda^3$。也可由 $A^2=0$ 得知特征值全为0，故三阶特征多项式为 $\lambda^3$。</p>
+          <p>行列式因子为 $1,\lambda,\lambda^3$。相邻取商得不变因子 $1,\lambda,\lambda^2$。逐项分解得两份初等因子 $\lambda,\lambda^2$，最后一个不变因子给出 $m_A=\lambda^2$。$A\ne0$ 且 $A^2=0$ 也验证了这一点。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">十、主动回忆与课后任务</h2>
+    <div class="callout tip">
+      <p><strong>核心结论。</strong>已知复矩阵的 Jordan 形时，按块排好链向量，并同时验算 $AP=PJ$ 和 $\det P\ne0$。最小多项式对每个根取最大块阶数。计算 $g(A)$ 时，先将 $g$ 对最小多项式取余，再把余式代入矩阵。</p>
+    </div>
+    <ol>
+      <li>写出一个二阶块对应的两条链方程，用一句话说明链首还要满足什么可解条件。</li>
+      <li>写完 $P$ 后，说明为什么要分别检查 $\det P\ne0$ 和 $AP=PJ$。</li>
+      <li>给定同一根的块大小 $3,2,1$，说出它在特征多项式和最小多项式中的次数。</li>
+      <li>重写 $g=qm_A+r$，解释为什么只计算 $r(A)$ 就能得到 $g(A)$。</li>
+    </ol>
+    <p><strong>课后任务。</strong>闭卷完成第2题和2008原卷的第6–7题。做完后回到教材例3.5.2，独立找出一组与正文不同的 $P$，按 $AP=PJ$ 和行列式复核。若第8题卡在 $D_2$，重读第3节中由秩估计值域维数的步骤，再找一个恰好含一份 $\lambda$ 的子式。</p>
+    <p>第12讲进入第4章4.1–4.3，用初等矩阵把消元步骤写成矩阵乘积，再做满秩分解和 LU 或 LDU 分解。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson10-matrix-similarity/lesson10.html">← 第10日 · 矩阵相似的条件与 Jordan 标准形</a>
+      <a href="../lesson12-elementary-rank-lu/lesson12.html">第12讲 · 初等矩阵、满秩分解与三角分解 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson11-jordan-minimal-polynomial", chapterId: "chapter-03", day: 11 };
+  </script>
+</body>
+</html>

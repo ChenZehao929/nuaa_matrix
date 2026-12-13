@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="title desc">
+  <title id="title">Gram–Schmidt 减投影再归一化</title>
+  <desc id="desc">原向量 alpha two 减去它在 epsilon one 上的投影，得到与 epsilon one 正交的 beta two。</desc>
+  <rect width="640" height="300" rx="18" fill="#f8fafc"/>
+  <g transform="translate(105 238)" stroke-linecap="round">
+    <path d="M0 0H470M0 0V-190" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M0 0L210 -150" stroke="#2563eb" stroke-width="7"/>
+    <path d="M0 0L365 -14" stroke="#dc2626" stroke-width="7"/>
+    <path d="M0 0L300 -95" stroke="#f59e0b" stroke-width="6" stroke-dasharray="10 7"/>
+    <path d="M300 -95L365 -14" stroke="#16a34a" stroke-width="7"/>
+    <path d="M202 -157l14 6-7 11M359 -20l13 4-8 10M294 -101l12 4-8 10" fill="none" stroke-width="2"/>
+    <text x="214" y="-157" fill="#1d4ed8" font-size="19">ε₁</text>
+    <text x="373" y="-20" fill="#b91c1c" font-size="19">α₂</text>
+    <text x="305" y="-104" fill="#a16207" font-size="17">投影</text>
+    <text x="368" y="-72" fill="#15803d" font-size="19">β₂ ⟂ ε₁</text>
+  </g>
+  <text x="98" y="278" fill="#475569" font-size="16">β₂ = α₂ − (α₂, ε₁)ε₁；再令 ε₂ = β₂ / ‖β₂‖</text>
+</svg>

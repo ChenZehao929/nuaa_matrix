@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" width="680" height="500" role="img" aria-label="满秩分解求A加逆并判断方程组相容性的流程图">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6472"/>
+    </marker>
+    <style>
+      .t{font:700 17px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .st{font:600 14px -apple-system,"PingFang SC",sans-serif;fill:#243244}
+      .f{font:italic 15px "Times New Roman",serif;fill:#1b3a5c}
+      .s{font:12.5px -apple-system,"PingFang SC",sans-serif;fill:#576579}
+      .ln{stroke:#5b6472;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+    </style>
+  </defs>
+  <rect width="680" height="500" fill="#fff"/>
+  <text class="t" x="24" y="32">Ch8 主线：满秩分解 → A⁺ → 判相容 → 两种通解</text>
+
+  <rect x="24" y="52" width="632" height="62" rx="10" fill="#eaf4fb" stroke="#7ba4c9" stroke-width="1.5"/>
+  <text class="st" x="40" y="76">第 1 步 · 满秩分解（定理 8.5.2）</text>
+  <text class="f" x="40" y="100">A = B C，B 列满秩，C 行满秩，r = rank(A)</text>
+  <text class="s" x="360" y="100">BᵀB 与 CCᵀ 可逆</text>
+
+  <rect x="24" y="130" width="632" height="66" rx="10" fill="#eaf4fb" stroke="#7ba4c9" stroke-width="1.5"/>
+  <text class="st" x="40" y="154">第 2 步 · 求加号逆</text>
+  <text class="f" x="40" y="180">A⁺ = Cᵀ(CCᵀ)⁻¹ (BᵀB)⁻¹ Bᵀ</text>
+  <text class="s" x="420" y="180">满足四条 Penrose 方程</text>
+
+  <path class="ln" d="M340 114 L340 128"/>
+  <path class="ln" d="M340 196 L340 222"/>
+
+  <rect x="180" y="224" width="320" height="44" rx="10" fill="#f5f7fa" stroke="#c9d2dd" stroke-width="1.5"/>
+  <text class="st" x="200" y="252">第 3 步 · 算 x₀ = A⁺b，代回检验</text>
+  <text class="f" x="200" y="269">A x₀ = b ?</text>
+
+  <path class="ln" d="M300 268 L180 316"/>
+  <path class="ln" d="M380 268 L500 316"/>
+
+  <rect x="24" y="318" width="300" height="80" rx="10" fill="#eaf7ee" stroke="#7fbf95" stroke-width="1.5"/>
+  <text class="st" x="40" y="342">相容（A x₀ = b）</text>
+  <text class="f" x="40" y="366">x = x₀ + (I − A⁺A) y</text>
+  <text class="s" x="40" y="386">x₀ 是极小范数解</text>
+
+  <rect x="356" y="318" width="300" height="80" rx="10" fill="#fdeeee" stroke="#e0a0a0" stroke-width="1.5"/>
+  <text class="st" x="372" y="342">不相容（A x₀ ≠ b）</text>
+  <text class="f" x="372" y="366">x = x₀ + (I − A⁺A) y</text>
+  <text class="s" x="372" y="386">x₀ 是极小最小二乘解</text>
+
+  <text class="s" x="24" y="428">同一通解公式，两种情形只是 x₀ 的身份不同：相容时残差为零，x₀ 是最短精确解；不相容时 x₀ 使残差最小且自身最短。</text>
+  <text class="s" x="24" y="452">关键：R(I − A⁺A) = N(A)，它生成所有自由方向；判相容也可写 rank[A | b] = rank(A) 或 A A⁺ b = b。</text>
+</svg>

@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.db
+*.log
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# AI tooling (local only)
+.workbuddy/
+.superpowers/
+Codex 对话备份/

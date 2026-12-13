@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 8 章期末复习：广义逆与方程组相容性</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第 8 章 · 期末专项复习（第 26 单元）</div>
+    <h1>第 8 章期末复习：广义逆与方程组相容性</h1>
+    <p class="subtitle">把期末要点翻译成一条解题流水线：满秩分解求 A⁺ → 代回判相容 → 写特解、极小解与通解</p>
+    <ul class="goals">
+      <li>会用满秩分解 $A=BC$ 求 Moore–Penrose 逆 $A^+$，记住公式的因子顺序。</li>
+      <li>会用 $A^+b$ 判断 $Ax=b$ 相容与否，并说清 $x_0$ 在两种情形下的身份。</li>
+      <li>会写相容时的精确通解、极小范数解，不相容时的最小二乘通解、极小最小二乘解。</li>
+      <li>理解 $R(I-A^+A)=N(A)$ 是通解公式的来源，知道四条 Penrose 方程各管什么。</li>
+      <li>能用 2012 年 A 卷第 3 题（20 分）检验完整书写与评分点。</li>
+    </ul>
+  </header>
+
+  <main>
+    <div class="source-box">
+      <strong>本单元来源卡片</strong>
+      <ul>
+        <li>复习要点：〈期末复习要点.pdf〉第 2 页 Ch8 三条（本讲义选题依据）：满秩分解求 $A^+$；用 $A^+$ 判断方程组相容与否；不同情况下求方程组的通解和特解。</li>
+        <li>教材：戴华《矩阵论》第 8 章〈广义逆矩阵〉，印刷第 233–252 页，约对应 PDF 第 240–259 页。关键定位：定义 8.1.1 广义逆与四条 Penrose 方程（印刷 233 / PDF 240）、§8.2 相容方程组通解式 (8.2.7)（印刷 236 / PDF 243）、定理 8.2.5–8.2.6、§8.3 定理 8.3.1–8.3.5、§8.4 定理 8.4.1–8.4.7、定理 8.5.1（$A^+$ 唯一存在）、定理 8.5.2（满秩分解求 $A^+$）、定理 8.5.4–8.5.6（相容判定与 $x_0=A^+b$ 的两类身份，印刷 244 / PDF 251 附近）。</li>
+        <li>课件：《矩阵论8》第 2–3 张列 Penrose 方程，第 4–8 张讲减号逆及秩，第 9–12 张讲相容、通解和矩阵方程，第 13–15 张给出 SVD、满秩分解与特例，第 16–17 张列性质，第 18–21 张讲两类方程组及例题。</li>
+        <li>历年题：试卷汇编 PDF 第 97 页（2012 年 1 月 9 日 A 卷第 3 题，20 分：满秩分解 8 分、求 $A^+$ 8 分、判相容与求解 4 分），题面与答案同页；第 87、93–94 页（2011 级 A 卷第 5 题第(1)问：SVD、$A^+$、判相容并求解，三小问各 5 分）。</li>
+        <li>前置讲义：第 18 讲（广义逆与相容性）、第 19 讲（Moore–Penrose 逆与最小二乘）已逐字核对全部来源；本讲义是期末压缩版，完整推导见第 18、19 讲。</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <strong>这一章的解题流水线只有四步：</strong>① 把 $A$ 做满秩分解 $A=BC$；② 用 $A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}$ 算出加号逆；③ 算 $x_0=A^+b$ 并代回验 $Ax_0=b$ 判断相容；④ 用通解式 $x=x_0+(I-A^+A)y$ 写出解。相容时 $x_0$ 叫极小范数解，不相容时叫极小最小二乘解——公式一样，名字和残差不同。抓住这条流水线，Ch8 的题就都能下手。
+    </div>
+
+    <figure class="figure">
+      <img src="figures/a-plus-flow.svg" alt="满秩分解求A加逆判相容流程图">
+      <figcaption class="caption">图 1 · Ch8 解题流水线。相容与不相容两条分支共用同一个通解公式，区别只在 $x_0$ 的身份。</figcaption>
+    </figure>
+
+    <h2>一、考点地图：Ch8 三条要点具体要做什么</h2>
+
+    <p><strong>要点 1　满秩分解求 $A^+$。</strong>作 $A=BC$（$B$ 列满秩、$C$ 行满秩），则 $A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}$。注意顺序：$C$ 侧在左、$B$ 侧在右，两个内积矩阵都要可逆。</p>
+
+    <p><strong>要点 2　判相容。</strong>$Ax=b$ 相容 $\iff b\in R(A)\iff\operatorname{rank}[A\mid b]=\operatorname{rank}(A)\iff Ax_0=b$，其中 $x_0=A^+b$。考试要求“用广义逆判断”，就写 $AA^+b$ 与 $b$ 比较。</p>
+
+    <p><strong>要点 3　两种情形的通解与特解。</strong>通解统一为 $x=x_0+(I_n-A^+A)y,\ y\in\mathbb{R}^n$。相容时 $x_0$ 是极小范数解（精确通解）；不相容时 $x_0$ 是极小最小二乘解（最小二乘通解）。关键是 $R(I-A^+A)=N(A)$，它生成全部自由方向。</p>
+
+    <div class="callout tip">
+      <strong>复习优先级：</strong>满秩分解求 $A^+$ 与判相容是必考计算（2012 年 20 分题中占 16 分）；写解时要“先判相容、再命名 $x_0$、最后写通解”，命名错会扣分；四条 Penrose 方程是概念题与证明题的基础。
+    </div>
+
+    <h2>二、广义逆与 Penrose 方程</h2>
+
+    <h3>1. 定义 8.1.1</h3>
+    <p>Penrose 提出四个矩阵方程，对 $A\in\mathbb{R}^{m\times n}$：</p>
+    <div class="proof-box">
+      <p><strong>(1)</strong> $AGA=A$；</p>
+      <p><strong>(2)</strong> $GAG=G$；</p>
+      <p><strong>(3)</strong> $(AG)^{\mathsf T}=AG$；</p>
+      <p><strong>(4)</strong> $(GA)^{\mathsf T}=GA$。</p>
+    </div>
+    <p>若 $G$ 满足其中一部分或全部，称 $G$ 为 $A$ 的广义逆。满足第 $i$ 条记作 $A^{(i)}$，满足全部四条就是 Moore–Penrose 逆 $A^+$。常用：减号逆 $A^-$ 满足 (1)；$A^+\in A\{1,2,3,4\}$ 唯一存在（定理 8.5.1）。</p>
+
+    <h3>2. 四类广义逆与解方程的关系</h3>
+    <p><strong>减号逆 $A^-$（满足 (1)）：</strong>相容时 $A^-b$ 是一个精确解，通解 $x=A^-b+(I-A^-A)y$。<strong>极小范数广义逆 $A_m^-$（满足 (1)(4)）：</strong>相容时给出所有精确解中最短的一个。<strong>最小二乘广义逆 $A_l^-$（满足 (1)(3)）：</strong>使残差 $\|Ax-b\|_2$ 最小。<strong>$A^+$（四条全满足）：</strong>同时做到“残差最小 + 解最短”，是前两者的交点。</p>
+
+    <h2>三、满秩分解求 A⁺（核心计算）</h2>
+
+    <h3>1. 定理 8.5.2（满秩分解公式）</h3>
+    <p>设 $r=\operatorname{rank}A>0$，作满秩分解 $A=BC$，其中 $B\in\mathbb{R}^{m\times r}$ 列满秩、$C\in\mathbb{R}^{r\times n}$ 行满秩。则 $B^{\mathsf T}B$ 与 $CC^{\mathsf T}$ 都是 $r$ 阶可逆方阵，且</p>
+    $$
+    A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}. \tag{8.5.x}
+    $$
+    <p><strong>为什么可逆：</strong>$B$ 列满秩 $\Rightarrow B^{\mathsf T}B$ 正定可逆；$C$ 行满秩 $\Rightarrow CC^{\mathsf T}$ 正定可逆。这两个方阵的阶数都是 $r$，远小于原矩阵，手算-friendly。</p>
+    <p><strong>记忆口诀：</strong>“右边 $B$ 配 $B^{\mathsf T}B$ 逆在右，左边 $C$ 配 $CC^{\mathsf T}$ 逆在左”，即 $A^+$ 的形状是 $n\times m$，$C^{\mathsf T}$ 是 $n\times r$，$B^{\mathsf T}$ 是 $r\times m$，中间两个逆相乘是 $r\times r$。</p>
+
+    <h3>2. 计算步骤（考试按这个写）</h3>
+    <div class="proof-box">
+      <p><strong>① 满秩分解：</strong>对 $A$ 作初等行变换到行阶梯形，取主元列构成 $B$、非零行构成 $C$，验 $BC=A$。</p>
+      <p><strong>② 算两个 Gram 矩阵：</strong>$B^{\mathsf T}B$ 与 $CC^{\mathsf T}$，并求它们的逆（$r$ 阶）。</p>
+      <p><strong>③ 代公式：</strong>$A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}$，逐项乘开得 $n\times m$ 矩阵。</p>
+      <p><strong>④ 验四条 Penrose 方程：</strong>（时间紧可只验 $AGA=A$ 与 $A^+AA^+=A^+$ 作草稿核对）。</p>
+    </div>
+    <p><strong>特例：</strong>若 $A$ 列满秩，$A^+=(A^{\mathsf T}A)^{-1}A^{\mathsf T}$；若 $A$ 行满秩，$A^+=A^{\mathsf T}(AA^{\mathsf T})^{-1}$；若 $A$ 可逆，$A^+=A^{-1}$。这三个特例可直接从公式令 $B=A,C=I$ 或 $B=I,C=A$ 得到。</p>
+
+    <h2>四、判相容与两类通解</h2>
+
+    <h3>1. 相容性判定（定理 8.5.4）</h3>
+    <p>令 $x_0=A^+b$。线性方程组 $Ax=b$ 相容当且仅当</p>
+    $$
+    Ax_0=AA^+b=b.
+    $$
+    <p>考试写“用广义逆判断”，就算出 $AA^+b$，与 $b$ 逐分量比较：相等则相容，否则不相容。等价判据还有 $b\in R(A)$、$\operatorname{rank}[A\mid b]=\operatorname{rank}(A)$。</p>
+
+    <h3>2. 统一通解公式（定理 8.5.4–8.5.6）</h3>
+    <p>无论相容与否，解（或最小二乘解）都可写为</p>
+    $$
+    x=x_0+(I_n-A^+A)y,\qquad y\in\mathbb{R}^n\ \text{任意}.
+    $$
+    <p>因为 $R(I-A^+A)=N(A)$（由 $A(GA)=A$ 得 $A(I-A^+A)=0$，反向包含也成立），这一项生成零空间的所有自由方向。</p>
+    <div class="proof-box">
+      <p><strong>相容情形：</strong>$x_0=A^+b$ 满足 $Ax_0=b$，是<strong>极小范数解</strong>（所有精确解中 $\|x\|_2$ 最小且唯一，因 $x_0\perp N(A)$）。$x=x_0+(I-A^+A)y$ 是<strong>精确通解</strong>。</p>
+      <p><strong>不相容情形：</strong>$x_0=A^+b$ 使 $\|Ax-b\|_2$ 达到最小且自身 $\|x_0\|_2$ 最小，称<strong>极小最小二乘解</strong>（教材简称）。$x=x_0+(I-A^+A)y$ 是<strong>最小二乘通解</strong>。</p>
+    </div>
+    <div class="callout warn">
+      <strong>写解的命名不能错：</strong>相容时 $x_0$ 必须叫“极小范数解”（残差为零的精确解中最短者）；不相容时叫“极小最小二乘解”（残差最小者中最短者）。很多同学算出 $x_0$ 却不命名或命名颠倒，即使数值对也扣分。
+    </div>
+
+    <h3>3. A⁺ 的常用性质（定理 8.5.1、8.5.6）</h3>
+    <div class="proof-box">
+      <p><strong>①</strong> $\operatorname{rank}(A^+)=\operatorname{rank}(A)$；</p>
+      <p><strong>②</strong> $(A^+)^+=A$，$(A^{\mathsf T})^+=(A^+)^{\mathsf T}$；</p>
+      <p><strong>③</strong> 若 $A$ 列满秩，$A^+A=I$；行满秩，$AA^+=I$；</p>
+      <p><strong>④</strong> $A^+=A_m^-AA_l^-$（极小范数广义逆与最小二乘广义逆的组合）；</p>
+      <p><strong>⑤</strong> 一般 $(AB)^+\ne B^+A^+$，除非 $A$ 列满秩且 $B$ 行满秩。</p>
+    </div>
+
+    <h2>五、试卷映射：2012 年 A 卷第 3 题（20 分）</h2>
+    <p><strong>题目（试卷汇编 PDF 第 97 页）：</strong>设 $A=\begin{pmatrix}1&1&0&1\\0&1&1&0\\1&2&1&1\end{pmatrix}$，$b=\begin{pmatrix}3\\0\\4\end{pmatrix}$。 (1) 计算 $A$ 的满秩分解；(2) 计算 $A^+$；(3) 用广义逆判断 $Ax=b$ 是否相容，若相容求通解，否则求极小最小二乘解。</p>
+    <p><strong>评分点：</strong>满秩分解 8 分 $A=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}\begin{pmatrix}1&1&0&1\\0&1&1&0\end{pmatrix}$；$A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}=\dfrac1{15}\begin{pmatrix}5&-4&1\\0&3&3\\-5&7&2\\5&-4&1\end{pmatrix}$ 共 8 分；$AA^+b=\dfrac13\begin{pmatrix}10\\5\\11\end{pmatrix}\ne b$，故不相容（2 分），极小最小二乘解 $x=A^+b=\dfrac1{15}\begin{pmatrix}19\\12\\-7\\19\end{pmatrix}$（2 分）。</p>
+    <div class="callout tip">
+      <strong>试题规律：</strong>Ch8 几乎必考“满秩分解 → $A^+$ → 判相容 → 写解”这条链。书写顺序建议严格按题目小问：先把 $B,C$ 列清楚，再写两个逆矩阵与公式，最后算 $x_0$ 代回。2011 年 A 卷还考了 SVD 求 $A^+$（第 87 页），两条路要都会，但手算优先满秩分解。
+    </div>
+
+    <h2>六、即时练习与回忆检查</h2>
+
+    <details class="question" id="question-q01" data-question-id="q01">
+      <summary>1. 写出四条 Penrose 方程，并说明 $A^+$ 满足哪几条。</summary>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答</label>
+        <textarea id="answer-q01" data-answer-input rows="5" placeholder="AGA=A 等四条"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>(1) $AGA=A$；(2) $GAG=G$；(3) $(AG)^{\mathsf T}=AG$；(4) $(GA)^{\mathsf T}=GA$。Moore–Penrose 逆 $A^+$ 同时满足四条，且唯一存在（定理 8.5.1）；只满足 (1) 的是减号逆 $A^-$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q02" data-question-id="q02">
+      <summary>2. 写出满秩分解求 $A^+$ 的公式，说明两个逆矩阵为何存在。</summary>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答</label>
+        <textarea id="answer-q02" data-answer-input rows="5" placeholder="A=BC 与 A+ 公式"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$A=BC$（$B$ 列满秩、$C$ 行满秩，$r=\operatorname{rank}A$），$A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}$。$B$ 列满秩 $\Rightarrow B^{\mathsf T}B$ 正定可逆；$C$ 行满秩 $\Rightarrow CC^{\mathsf T}$ 正定可逆，二者都是 $r$ 阶。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q03" data-question-id="q03">
+      <summary>3. 写出 $A$ 列满秩、行满秩、可逆三种特例下的 $A^+$。</summary>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答</label>
+        <textarea id="answer-q03" data-answer-input rows="4" placeholder="三个特例公式"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>列满秩：$A^+=(A^{\mathsf T}A)^{-1}A^{\mathsf T}$；行满秩：$A^+=A^{\mathsf T}(AA^{\mathsf T})^{-1}$；可逆：$A^+=A^{-1}$。都可由 $A=BC$ 公式取 $C=I$ 或 $B=I$ 得到。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q04" data-question-id="q04">
+      <summary>4. 用广义逆判断 $Ax=b$ 相容的判据是什么？还有哪些等价说法？</summary>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答</label>
+        <textarea id="answer-q04" data-answer-input rows="4" placeholder="Ax0=b 与等价判据"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>令 $x_0=A^+b$，$Ax=b$ 相容 $\iff AA^+b=b$。等价：$b\in R(A)$；$\operatorname{rank}[A\mid b]=\operatorname{rank}(A)$；存在 $y$ 使 $b=Ay$。考试要求“用广义逆”就写 $AA^+b$ 与 $b$ 比较。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q05" data-question-id="q05">
+      <summary>5. 写出统一通解公式，并说明 $(I-A^+A)y$ 为什么生成全部自由方向。</summary>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答</label>
+        <textarea id="answer-q05" data-answer-input rows="5" placeholder="x=x0+(I-A+A)y 与 N(A)"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>$x=x_0+(I-A^+A)y,\ y\in\mathbb{R}^n$。因为 $A(I-A^+A)=A-AA^+A=0$，故 $R(I-A^+A)\subseteq N(A)$；反过来 $z\in N(A)$ 时 $Az=0$，则 $(I-A^+A)z=z-A^+Az=z$，故 $z\in R(I-A^+A)$。两者相等，这一项正好张成 $N(A)$。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q06" data-question-id="q06">
+      <summary>6. 相容与不相容两种情形下，$x_0=A^+b$ 分别叫什么？通解怎么命名？</summary>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答</label>
+        <textarea id="answer-q06" data-answer-input rows="4" placeholder="两种身份与命名"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>相容（$Ax_0=b$）：$x_0$ 是极小范数解，$x=x_0+(I-A^+A)y$ 是精确通解。不相容（$Ax_0\ne b$）：$x_0$ 是极小最小二乘解（残差最小且自身最短），$x=x_0+(I-A^+A)y$ 是最小二乘通解。公式相同，命名与残差不同。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q07" data-question-id="q07">
+      <summary>7. 判断：对任意矩阵 $A,B$，$(AB)^+=B^+A^+$ 是否成立？</summary>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答</label>
+        <textarea id="answer-q07" data-answer-input rows="5" placeholder="反例与成立条件"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>一般不成立。教材反例：$A=(1,1),\ B=(1,0)^{\mathsf T}$，则 $AB=(1)$，$(AB)^+=(1)$；而 $A^+=(1/2,1/2)^{\mathsf T},\ B^+=(1,0)$，故 $B^+A^+=(1/2)\ne(1)$。仅当 $A$ 列满秩且 $B$ 行满秩时 $(AB)^+=B^+A^+$ 成立。</p>
+      </div>
+    </details>
+
+    <details class="question" id="question-q08" data-question-id="q08">
+      <summary>8. 综合：按 2012 年 A 卷第 3 题，求 $A=\begin{pmatrix}1&1&0&1\\0&1&1&0\\1&2&1&1\end{pmatrix}$ 的满秩分解、$A^+$，并判断 $b=(3,0,4)^{\mathsf T}$ 时是否相容。</summary>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答</label>
+        <textarea id="answer-q08" data-answer-input rows="7" placeholder="B,C → 两个逆 → A+ → 判相容"></textarea>
+        <div class="response-actions"><button type="button" data-save-answer>保存草稿</button><button type="button" class="primary" data-submit-answer>提交评价</button></div>
+        <div data-feedback class="response-feedback" hidden></div>
+        <p class="details-label">参考解答</p>
+        <p>满秩分解（$\operatorname{rank}A=2$）：$A=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}\begin{pmatrix}1&1&0&1\\0&1&1&0\end{pmatrix}=BC$。$A^+=C^{\mathsf T}(CC^{\mathsf T})^{-1}(B^{\mathsf T}B)^{-1}B^{\mathsf T}=\dfrac1{15}\begin{pmatrix}5&-4&1\\0&3&3\\-5&7&2\\5&-4&1\end{pmatrix}$。$AA^+b=\dfrac13\begin{pmatrix}10\\5\\11\end{pmatrix}\ne\begin{pmatrix}3\\0\\4\end{pmatrix}=b$，故不相容；极小最小二乘解 $x=A^+b=\dfrac1{15}(19,12,-7,19)^{\mathsf T}$。</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <strong>回忆检查与课后任务：</strong>合上页面后口头回答：四条 Penrose 方程是什么？满秩分解求 $A^+$ 的公式怎么写？怎么判相容？相容与不相容时 $x_0$ 各叫什么？通解公式为什么成立？课后独立重做 2012 年 A 卷第 3 题（试卷 PDF 第 97 页，对照评分点），再做 2011 年 A 卷第 5 题第(1)问的 SVD 求 $A^+$（第 87、93–94 页）。
+    </div>
+  </main>
+
+  <nav class="lesson-nav" aria-label="讲义导航">
+    <a href="../lesson25-norms-review/lesson25.html">← 第25讲 · 向量与矩阵范数</a>
+    <a href="#question-q08">开始综合题 ↓</a>
+  </nav>
+  <script>
+    window.LESSON_META = { lessonId: "lesson26-generalized-inverse-consistency", chapterId: "chapter-08" };
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.textContent.includes("$") && !node.parentElement.closest("script, textarea")
+            ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const mathNodes = [];
+      while (walker.nextNode()) mathNodes.push(walker.currentNode);
+      for (const node of mathNodes) {
+        const parts = node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+        if (parts.length === 1) continue;
+
+        const fragment = document.createDocumentFragment();
+        for (const [index, part] of parts.entries()) {
+          if (index % 2 === 0) {
+            fragment.append(part);
+          } else {
+            const delimiterLength = part.startsWith("$$") ? 2 : 1;
+            const formula = document.createElement("span");
+            window.katex.render(part.slice(delimiterLength, -delimiterLength).trim(), formula, {
+              displayMode: delimiterLength === 2,
+              throwOnError: false
+            });
+            fragment.append(formula);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+    });
+  </script>
+</body>
+</html>

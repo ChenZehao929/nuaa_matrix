@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>第12讲 · 初等矩阵、满秩分解与三角分解</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}]});"></script>
+  <script defer src="../../学习工作台/static/workbench-bridge.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="lesson-header">
+    <div class="meta">矩阵论 · 第4章 4.1–4.3 · 第12讲</div>
+    <h1>初等矩阵、满秩分解与三角分解</h1>
+    <p class="subtitle">把行变换写成乘法，用消元找独立列、拆三角因子</p>
+    <ul class="goals">
+      <li>会用自己的话说明 $I-\sigma uv^{\mathsf H}$ 的每个符号，并把具体的行、列操作写成矩阵乘法。</li>
+      <li>会用主元列法求 $A=BC$，说出两因子的尺寸及各列系数的含义。</li>
+      <li>会检查不换行的 $LU$ 和 $LDU$ 分解条件，记录消元倍数并回乘验算。</li>
+      <li>会用一个 Householder 矩阵消去向量尾部，并在主元为零时用排列矩阵处理换行。</li>
+    </ul>
+  </header>
+  <main>
+    <div class="source-box">
+      <strong>教材、课件与历年题</strong>
+      <ul>
+        <li>戴华《矩阵论》4.1，印刷117–120页 / PDF124–127页。定义4.1.1、定理4.1.1–4.1.2、例4.1.1–4.1.3。</li>
+        <li>4.2，印刷120页末–125页上部 / PDF127–132页相应部分。定理4.2.1、例4.2.1–4.2.2。</li>
+        <li>4.3，印刷125–130页上部 / PDF132–137页相应部分。定理4.3.1–4.3.3。第4章习题6、9（2）、10（2）见印刷143页 / PDF150页。</li>
+        <li>教师课件《矩阵论4》第2–10张讲初等矩阵，第11–14张讲满秩分解，第15–35张讲三角分解。提问中的截图对应第3张。</li>
+        <li>2012-01-09 A卷第三题（1），题面及评分见汇编PDF97页，8分。2017-01-05 A卷第三题第2小问，见汇编PDF3页，评分条目给5分。</li>
+      </ul>
+    </div>
+
+    <h2 id="bridge">一、做完消元，怎样从结果还原原矩阵？</h2>
+    <details>
+      <summary>前置回顾 · 行变换、矩阵的列和复数共轭</summary>
+      <p>$e_i$ 是单位矩阵第 $i$ 列，也就是第 $i$ 个位置为1、其余为0的列向量。例如 $e_2=(0,1,0)^{\mathsf T}$，所以 $Ae_2$ 取出 $A$ 的第2列，$e_2^{\mathsf T}A$ 取出第2行。行变换可以换行、给一行乘非零数，或者把一行的倍数加给另一行。每一步都能撤销，因此行变换保持秩和列之间的线性关系。复数共轭会把虚部的符号反过来，例如 $\overline{1+\mathrm i}=1-\mathrm i$。</p>
+    </details>
+    <div class="intuition-box">
+      <p>比如把矩阵第2行减去第1行的2倍，消出了一个零。要还原，只需把第1行的2倍加回去。本讲先把这条指令写成一个矩阵，再用同一套消元思路解决两个问题。<strong>满秩分解</strong>问哪些列足以拼出全部列。<strong>三角分解</strong>问怎样记录每步消元倍数，以便从上三角矩阵恢复原矩阵。</p>
+    </div>
+
+    <h2 id="elementary">二、初等矩阵 $E=I-\sigma uv^{\mathsf H}$ 怎样读？</h2>
+    <p>从单位矩阵 $I$ 开始，每一列都是一个单位向量。公式给出一条修改规则：每列都可以沿同一个方向改动，具体改多少由那一列对应的系数决定。</p>
+    <div class="callout tip">
+      <p><strong>教材定义4.1.1。</strong>令 $u,v\in\mathbb C^n$ 为 $n$ 个分量的复列向量，$\sigma\in\mathbb C$ 为一个复数。教材称下面的 $n$ 阶矩阵为初等矩阵。</p>
+      <div class="math-block">$$E(u,v,\sigma)=I_n-\sigma uv^{\mathsf H}.$$</div>
+      <ul>
+        <li>$I_n$ 是起点。它乘任何 $n$ 维列向量，都会原样输出那个向量。</li>
+        <li>$v$ 决定怎样从输入 $x$ 中取系数。$v^{\mathsf H}=(\overline{v_1},\ldots,\overline{v_n})$ 是先共轭再转置得到的一行，所以 $v^{\mathsf H}x=\sum_j\overline{v_j}x_j$ 是一个数。例如 $v=e_1$ 时，它只取 $x$ 的第1个分量。</li>
+        <li>$u$ 给出改动的方向和各分量的相对大小。$uv^{\mathsf H}$ 是一列乘一行，叫做<strong>外积</strong>。它的第 $j$ 列是 $\overline{v_j}u$，所以各列都是同一个 $u$ 的倍数。</li>
+        <li>$\sigma$ 统一调节改动量。对输入 $x$，先取出系数 $v^{\mathsf H}x$，乘 $\sigma$，再从 $x$ 中减去这个数乘 $u$。</li>
+      </ul>
+      <div class="math-block">$$Ex=x-\bigl(\sigma(v^{\mathsf H}x)\bigr)u.$$</div>
+    </div>
+
+    <h3 id="from-identity">把公式和从 $I$ 出发的两步行变换对上</h3>
+    <p>设目标矩阵是 $A=\begin{bmatrix}1&amp;0&amp;0\\2&amp;1&amp;0\\-1&amp;0&amp;1\end{bmatrix}$。从 $I_3$ 出发，先<strong>把第1行的2倍加到第2行</strong>，再<strong>从第3行减去第1行</strong>。</p>
+    <div class="math-block">$$
+    \begin{aligned}
+    I_3&amp;\xrightarrow{R_2\gets R_2+2R_1}\begin{bmatrix}1&amp;0&amp;0\\2&amp;1&amp;0\\0&amp;0&amp;1\end{bmatrix}=M_1,\\[4pt]
+    M_1&amp;\xrightarrow{R_3\gets R_3-R_1}\begin{bmatrix}1&amp;0&amp;0\\2&amp;1&amp;0\\-1&amp;0&amp;1\end{bmatrix}=A.
+    \end{aligned}
+    $$</div>
+    <p>这两步都从第1行取数，故取 $v=e_1$。目标是给第2行加两份、给第3行减一份，而公式把整个改动项减掉，所以令 $u=(0,-2,1)^{\mathsf T}$、$\sigma=1$。</p>
+    <div class="math-block">$$
+    \begin{aligned}
+    uv^{\mathsf H}&amp;=\begin{bmatrix}0&amp;0&amp;0\\-2&amp;0&amp;0\\1&amp;0&amp;0\end{bmatrix},\\[4pt]
+    E(u,v,1)&amp;=I_3-uv^{\mathsf H}=A.
+    \end{aligned}
+    $$</div>
+    <p>例如 $x=(3,4,5)^{\mathsf T}$ 时，$v^{\mathsf H}x=3$，所以 $Ex=(3,4,5)^{\mathsf T}-3(0,-2,1)^{\mathsf T}=(3,10,2)^{\mathsf T}$。左乘任意三行矩阵 $M$ 时，同一操作会应用到 $M$ 的每列，合起来就是第2行加两倍第1行、第3行减第1行。右乘任意三列矩阵 $M$ 时，$MA$ 的第1列等于原第1列加两倍第2列、减第3列，其他列保持原值。</p>
+    <p>同一个 $A$ 也可从 $I_3$ 做列变换得到。先给第1列加两倍第2列，再从第1列减第3列。依次得到 $(1,2,0)^{\mathsf T}$ 和 $(1,2,-1)^{\mathsf T}$，第2、3列仍是 $e_2,e_3$。也可以先做第一步行变换 $R_2\gets R_2+2R_1$，再做列变换 $C_1\gets C_1-C_3$，第二步同样只把左下角从0改成 $-1$。</p>
+    <details>
+      <summary>任意 $u,v$ 左乘和右乘时，如何读行列？</summary>
+      <p>左乘时，$EM=M-\sigma u(v^{\mathsf H}M)$。先按 $v$ 的共轭分量把 $M$ 的各行加权合成一行，再按 $u$ 的各分量把这行的倍数减到对应行。右乘时，$ME=M-\sigma(Mu)v^{\mathsf H}$。先按 $u$ 的分量把 $M$ 的各列加权合成一列，再按 $v$ 的共轭分量把这列的倍数减到对应列。</p>
+    </details>
+
+    <h3>线代里的三种初等操作怎样代入？</h3>
+    <ul>
+      <li><strong>交换。</strong>取 $u=v=e_1-e_2,\ \sigma=1$。从 $I_2$ 减去 $\begin{bmatrix}1&amp;-1\\-1&amp;1\end{bmatrix}$，得到 $\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}$，即交换 $I_2$ 的两行。左乘交换两行，右乘交换两列。</li>
+      <li><strong>倍乘。</strong>取 $u=v=e_2,\ \sigma=1-3=-2$。得到 $I_2+2e_2e_2^{\mathsf T}=\operatorname{diag}(1,3)$，即将 $I_2$ 的第2行乘3。一般倍乘数 $k$ 必须非零，取 $\sigma=1-k$。</li>
+      <li><strong>加倍数。</strong>把第1行的2倍加到第2行，取 $u=e_2,\ v=e_1,\ \sigma=-2$。得到 $I_2+2e_2e_1^{\mathsf T}=\begin{bmatrix}1&amp;0\\2&amp;1\end{bmatrix}$。左乘时改第2行。右乘时给第1列加两倍第2列，因为这个矩阵的第1列是 $e_1+2e_2$。</li>
+    </ul>
+
+    <h3 id="elementary-inverse">什么时候能撤销这次改动？</h3>
+    <p><strong>定理4.1.1。</strong>对上述 $E$，有 $\det E=1-\sigma v^{\mathsf H}u$。所以当且仅当 $\sigma v^{\mathsf H}u\ne1$ 时可逆，此时 $E^{-1}=E(u,v,\tau)$，其中 $\tau=\sigma/(\sigma v^{\mathsf H}u-1)$。另外，对任意非零列向量 $a,b\in\mathbb C^n$，可选参数使 $Ea=b$。</p>
+    <p><strong>代入看。</strong>前面的三阶例子中 $v^{\mathsf H}u=0$，所以 $\det E=1$，求逆便是把 $\sigma=1$ 换成 $-1$，即把两个加减操作反过来。若取 $u=v=e_1,\sigma=1$，则 $E=\operatorname{diag}(0,1)$（取 $n=2$），把 $e_1$ 乘成零，无法撤销。若要把 $a=e_1$ 变成 $b=(1,2)^{\mathsf T}$，取 $v=e_1,\ u=a-b=(0,-2)^{\mathsf T},\ \sigma=1$ 即得 $Ea=a-u=b$。</p>
+    <div class="callout warn">
+      <p>教材的初等矩阵是三种普通初等矩阵的推广。所有可逆的 $E$ 都能从 $I_n$ 经有限次普通初等行变换得到，因为可把 $E$ 消元化为 $I_n$ 后逐步撤销。奇异的 $E$ 做不到这一点，因为普通初等行、列变换各自保持秩。上面的 $\operatorname{diag}(0,1)$ 已经降成了秩1。</p>
+    </div>
+    <details>
+      <summary>定理4.1.1 的证明 · 换基看行列式，再乘回求逆</summary>
+      <p><strong>骨架。</strong>取一组基让 $v^{\mathsf H}$ 只读取第一项。求逆时保持 $u,v$，只改乘数。</p>
+      <p>若 $v=0$ 则 $E=I$。否则以 $v/\|v\|$ 为第一列补成酉矩阵 $Q$，即 $Q^{\mathsf H}Q=I$，其余列与 $v$ 正交。$v^{\mathsf H}Q=(\|v\|,0,\dots,0)$，所以 $Q^{\mathsf H}EQ$ 只在第1列偏离 $I$，是下三角矩阵。左上角为 $1-\sigma v^{\mathsf H}u$，其余对角元为1。相似矩阵行列式相同，得到结论。</p>
+      <p>令 $N=uv^{\mathsf H}$，则 $N^2=(v^{\mathsf H}u)N$。相乘 $(I-\sigma N)(I-\tau N)$，$N$ 前的系数为 $-\sigma-\tau+\sigma\tau v^{\mathsf H}u$。令它为零，解得定理中的 $\tau$，此时乘积为 $I$。要构造 $Ea=b$，可取 $v=a,\ u=a-b,\ \sigma=1/(a^{\mathsf H}a)$，于是改动项正好是 $a-b$。</p>
+    </details>
+
+    <h3 id="elimination">初等下三角矩阵 · 一次消掉主元下面的数</h3>
+    <p><strong>教材式（4.1.4）–（4.1.6）。</strong>取 $\ell_i=(0,\ldots,0,\ell_{i+1,i},\ldots,\ell_{ni})^{\mathsf T}$，前 $i$ 项全为零。令 $L_i=I-\ell_i e_i^{\mathsf T}$。它左乘 $A$ 时，从每个第 $k$ 行（$k&gt;i$）减去第 $i$ 行的 $\ell_{ki}$ 倍。若用第 $i$ 行第 $j$ 列的非零数 $a_{ij}$ 当<strong>主元</strong>，就取 $\ell_{ki}=a_{kj}/a_{ij}$。被消的位置正好变成 $a_{kj}-\ell_{ki}a_{ij}=0$。</p>
+    <p><strong>算例。</strong>主元是下面矩阵左上角的2，第1列下面是4和 $-2$，所以倍数分别为2和 $-1$。第2行减两倍第1行，第3行加第1行。</p>
+    <div class="math-block">$$
+    \begin{bmatrix}1&amp;0&amp;0\\-2&amp;1&amp;0\\1&amp;0&amp;1\end{bmatrix}
+    \begin{bmatrix}2&amp;1\\4&amp;3\\-2&amp;0\end{bmatrix}
+    =\begin{bmatrix}2&amp;1\\0&amp;1\\0&amp;1\end{bmatrix}.
+    $$</div>
+    <p>消元矩阵里写的是倍数的相反数。由于 $e_i^{\mathsf T}\ell_i=0$，有 $\det L_i=1$，且 $L_i^{-1}=I+\ell_i e_i^{\mathsf T}$，即把减掉的量加回去。若 $i&lt;j$，$\ell_j$ 的第 $i$ 项也为0，所以展开 $L_iL_j$ 时交叉项 $\ell_i(e_i^{\mathsf T}\ell_j)e_j^{\mathsf T}$ 为零。这给了我们一个简便的记法：按列递增顺序乘各步的逆，就能把消元倍数直接填入下三角因子。反着乘时交叉项可能出现。</p>
+
+    <h3 id="householder">Householder 矩阵 · 保持长度，把向量反射到坐标轴</h3>
+    <p><strong>教材式（4.1.7）及定理4.1.2。</strong>若 $w^{\mathsf H}w=1$，则 $H(w)=I-2ww^{\mathsf H}$。它把 $x$ 在 $w$ 方向的投影 $w(w^{\mathsf H}x)$ 减掉两次，使这一方向的分量变号，其余正交分量保持原值。于是 $\det H=-1$，且 $H^{\mathsf H}=H=H^{-1}$，即 $H$ 是 Hermite 矩阵，也是酉矩阵。</p>
+    <p>对不同的 $a,b\in\mathbb C^n$，存在这种反射把 $a$ 变成 $b$，当且仅当它们长度相等，且 $a^{\mathsf H}b=b^{\mathsf H}a$（也就是内积是实数）。满足时可取 $w=(a-b)/\|a-b\|$。乘 $w$ 任何模为1的复数，$H$ 仍相同。</p>
+    <p><strong>算例。</strong>要让 $a=(3,4)^{\mathsf T}$ 只剩首项，可选 $b=(-5,0)^{\mathsf T}$。两向量长度都是5，内积是 $-15$，故取 $w=(2,1)^{\mathsf T}/\sqrt5$。</p>
+    <div class="math-block">$$
+    H=\frac15\begin{bmatrix}-3&amp;-4\\-4&amp;3\end{bmatrix},
+    \qquad Ha=\frac15\begin{bmatrix}-9-16\\-12+12\end{bmatrix}
+    =\begin{bmatrix}-5\\0\end{bmatrix}.
+    $$</div>
+    <p>教材的一般选法是把目标写成 $b=\alpha e_1$。若 $a_1=0$，取 $\alpha=\|a\|$。若 $a_1\ne0$，取 $\alpha=-(a_1/|a_1|)\|a\|$，也就是取和 $a_1$ 相反的复数相位，模取 $\|a\|$。此时 $a^{\mathsf H}b$ 是实数，且 $a\ne b$，可以按差向量求 $w$。</p>
+    <details>
+      <summary>定理4.1.2 的证明 · 为什么复数还要检查内积？</summary>
+      <p>$ww^{\mathsf H}$ 等于自己的共轭转置，并且平方等于自身，所以 $H^{\mathsf H}=H$、$H^2=I$。把 $u=v=w,\sigma=2$ 代入定理4.1.1，行列式是 $1-2=-1$。若 $b=Ha$，由 $H^{\mathsf H}H=I$ 知两向量等长，由 $a^{\mathsf H}Ha=(a^{\mathsf H}Ha)^{\mathsf H}$ 知内积为实数。反过来令 $d=a-b$，两条件给出 $d^{\mathsf H}d=2(a^{\mathsf H}a-b^{\mathsf H}a)=2d^{\mathsf H}a$。于是 $Ha=a-2d(d^{\mathsf H}a)/(d^{\mathsf H}d)=a-d=b$。</p>
+    </details>
+    <p class="callout warn">在复数域里，等长只满足了第一条。例如 $a=e_1,\ b=\mathrm i e_1$ 等长，但 $a^{\mathsf H}b=\mathrm i$。知识点整理 PNG 43–44 的压缩表述少了实内积条件，复数题按教材定理4.1.2判断。</p>
+
+    <h2 id="rank-factorization">三、满秩分解 $A=BC$ · 先找独立列，再写配方</h2>
+    <p>若许多列都能由几列独立向量拼成，就把这些独立向量统一放进 $B$，把每一列的配方放进 $C$。看 $C$ 的第 $j$ 列，就知道怎样拼出 $A$ 的第 $j$ 列。</p>
+    <p><strong>定理4.2.1。</strong>若 $A$ 有 $m$ 行、$n$ 列，且 $\operatorname{rank}A=r&gt;0$，则存在 $m\times r$ 的 $B$ 和 $r\times n$ 的 $C$ 使 $A=BC$，且 $\operatorname{rank}B=\operatorname{rank}C=r$。$B$ 的 $r$ 列独立，叫列满秩。$C$ 的 $r$ 行独立，叫行满秩。</p>
+    <p><strong>代入看尺寸和系数。</strong>下面的矩阵三列都由第一列拼成，故秩是1。取第一列当 $B$，第二列用它的2倍，第三列用它的 $-1$ 倍，所以 $C$ 就是一行系数。</p>
+    <div class="math-block">$$
+    \underbrace{\begin{bmatrix}1&amp;2&amp;-1\\3&amp;6&amp;-3\end{bmatrix}}_{2\times3}
+    =
+    \underbrace{\begin{bmatrix}1\\3\end{bmatrix}}_{2\times1}
+    \underbrace{\begin{bmatrix}1&amp;2&amp;-1\end{bmatrix}}_{1\times3}.
+    $$</div>
+    <p>也可令 $B'=2B,\ C'=C/2$，仍可回乘得到原矩阵。一般地，任取可逆的 $r$ 阶 $S$，都有 $(BS)(S^{-1}C)=A$，而且两因子的秩均保持 $r$。换了列空间的一组基，就给同一批列换了一套系数。</p>
+    <details>
+      <summary>定理4.2.1 的证明 · 怎样从消元结果构造两个因子？</summary>
+      <p><strong>骨架。</strong>把末尾的零行去掉。还原时，与这些零行相乘的列也可以去掉。</p>
+      <p>设 $M$ 是所有行变换的乘积，$MA=\begin{bmatrix}C\\0\end{bmatrix}$ 是行阶梯形，$C$ 由前 $r$ 个非零行组成，秩为 $r$。将 $M^{-1}$ 按列拆成 $[B\ \ B']$，其中 $B$ 是前 $r$ 列。于是 $A=M^{-1}\begin{bmatrix}C\\0\end{bmatrix}=BC$。$M^{-1}$ 可逆，所以其前 $r$ 列独立，$B$ 的秩也是 $r$。教材的另一种证明是把相抵标准形 $\operatorname{diag}(I_r,0)$（可为矩形）拆成 $\begin{bmatrix}I_r\\0\end{bmatrix}[I_r\ \ 0]$，把相抵变换的两个可逆因子分别并入 $B,C$。</p>
+    </details>
+
+    <h3 id="rank-example">教材例4.2.2 · 有换行时也能直接从原矩阵取列</h3>
+    <p>只做行变换，把 $A$ 化成<strong>最简行阶梯形</strong>，也就是每个主元为1、所在列其余位置都为0的阶梯形。记主元所在的列号，回原矩阵取这些列作 $B$，取最简形的非零行作 $C$。</p>
+    <div class="math-block">$$A=\begin{bmatrix}0&amp;2&amp;1&amp;-1\\1&amp;2&amp;3&amp;0\\-2&amp;-2&amp;-5&amp;-1\end{bmatrix}.$$</div>
+    <ol>
+      <li>交换第1、2行，然后 $R_3\gets R_3+2R_1$，此时第3行变为 $(0,2,1,-1)$。</li>
+      <li>用 $R_3\gets R_3-R_2$ 消去第3行。教材在这里取非零行作 $C$，再用逆变换取得配套的 $B$。若要直接从原矩阵抽列，就继续把两根主元列化成单位列。</li>
+      <li>做 $R_2\gets R_2/2$、$R_1\gets R_1-2R_2$。最简形第一行成为 $(1,0,2,1)$，第二行成为 $(0,1,\tfrac12,-\tfrac12)$，第三行是零行。</li>
+    </ol>
+    <div class="math-block">$$
+    B=\begin{bmatrix}0&amp;2\\1&amp;2\\-2&amp;-2\end{bmatrix},
+    \qquad C=\begin{bmatrix}1&amp;0&amp;2&amp;1\\0&amp;1&amp;\tfrac12&amp;-\tfrac12\end{bmatrix}.
+    $$</div>
+    <p>写原矩阵列为 $a_j$。回乘得到 $BC=[a_1,a_2,2a_1+\tfrac12a_2,a_1-\tfrac12a_2]$。后两列分别算成 $(1,3,-5)^{\mathsf T}$ 和 $(-1,0,-1)^{\mathsf T}$，正是原列。$C$ 的前两列是 $I_2$，$B$ 前两行的二阶子式为 $-2$，故两因子的秩都为2。</p>
+    <p>主元列法能成立，是因为若行变换把 $a_j$ 送到 $Ma_j$，对最简形读出的线性关系只需两边乘 $M^{-1}$ 就能搬回原矩阵。普通阶梯形的主元列未必是单位列，不能把它的非零行直接配给原矩阵主元列。</p>
+
+    <h2 id="lu">四、$LU$ 和 $LDU$ · 消元如何留下两张表？</h2>
+    <p>把方阵逐列消成上三角后，留下两张表。上三角因子 $\widetilde U$ 是消元后的结果。单位下三角因子 $L$ 在对角线写1，在下方记消元时<strong>减去的倍数 $\ell_{ji}$</strong>，所以 $L\widetilde U$ 能把那些倍数加回来。上三角指主对角线下方全是零，下三角指主对角线上方全是零，前面加「单位」表示主对角线全是1。</p>
+    <p><strong>定理4.3.1–4.3.2。</strong>设 $A$ 是 $n$ 阶可逆矩阵。记 $\Delta_k$ 为取 $A$ 左上角前 $k$ 行和前 $k$ 列所得的行列式，称为第 $k$ 个<strong>顺序主子式</strong>。在不换行的情况下，存在唯一的 $A=L\widetilde U$，等价于 $\Delta_1,\ldots,\Delta_{n-1}$ 全都非零。$\Delta_n=\det A$ 已由可逆的假设保证非零。在同一条件下，也存在唯一的 $A=LDU$，其中 $D$ 是对角矩阵，$U$ 是单位上三角。令 $\Delta_0=1$，有 $d_k=\widetilde u_{kk}=\Delta_k/\Delta_{k-1}$。</p>
+    <p><strong>用两行看主子式。</strong>取 $A=\begin{bmatrix}2&amp;1\\4&amp;3\end{bmatrix}$，则 $\Delta_1=2,\Delta_2=2$。第2行减两倍第1行，所得 $\widetilde U$ 的对角元为 $2,1$，分别是 $2/1,2/2$，而 $\ell_{21}=2$。</p>
+    <div class="math-block">$$
+    A=\begin{bmatrix}1&amp;0\\2&amp;1\end{bmatrix}
+    \begin{bmatrix}2&amp;1\\0&amp;1\end{bmatrix},
+    \quad
+    \widetilde U=\begin{bmatrix}2&amp;0\\0&amp;1\end{bmatrix}
+    \begin{bmatrix}1&amp;\tfrac12\\0&amp;1\end{bmatrix}.
+    $$</div>
+    <p>$D$ 抽走 $\widetilde U$ 的对角元，且 $D^{-1}\widetilde U$ 把每一行除以本行的对角元。上例第一行的 $(2,1)$ 除以2就变成 $(1,\tfrac12)$。</p>
+    <details>
+      <summary>定理4.3.1–4.3.2 的证明 · 左上角、消元和唯一性</summary>
+      <p><strong>必要性。</strong>已知 $A=L\widetilde U$，取左上角 $k$ 阶分块。由于 $L$ 右上块为零，该角块的乘积只用到 $L,\widetilde U$ 各自的左上角块。因此 $\Delta_k=\prod_{i=1}^k\widetilde u_{ii}$。$\det A\ne0$ 给出所有因子非零，取相邻两个乘积之比即得 $\widetilde u_{kk}$。</p>
+      <p><strong>充分性。</strong>用不换行、不缩放主元行的消元。第一主元为 $\Delta_1$。已完成前 $k-1$ 轮时，观察当前的左上角 $k$ 阶块。在这个块内，每一次改变都只是把上方一行的倍数从下方一行减去，所以块的行列式仍是 $\Delta_k$。这个块已经是上三角，前 $k-1$ 个对角元都是非零的旧主元。因此当前第 $k$ 个对角元等于 $\Delta_k$ 除以前面主元的乘积，也非零。逐轮都能继续。若各轮消元矩阵为 $L_1,\ldots,L_{n-1}$，则 $\widetilde U=L_{n-1}\cdots L_1A$，所以 $A=(L_1^{-1}\cdots L_{n-1}^{-1})\widetilde U$。括号里的乘积正是 $L$，其中各列顺次保留原消元倍数，因为 $i&lt;j$ 时 $e_i^{\mathsf T}\ell_j=0$。</p>
+      <p><strong>唯一性。</strong>若有 $L\widetilde U=L'\widetilde U'$，挪项得 $(L')^{-1}L=\widetilde U'(\widetilde U)^{-1}$。左边是单位下三角，右边是上三角，同一矩阵满足这两种形状只能是 $I$。于是两套因子相等。$\widetilde U$ 对角元皆非零，取 $D$ 为其对角线，$U=D^{-1}\widetilde U$。任何单位上三角的右因子都要求 $D$ 恰为该对角线，因此 $LDU$ 也唯一。</p>
+    </details>
+
+    <h3 id="lu-example">课件第27、31–35张 · 从消元算到方程组解</h3>
+    <p>取教材习题9（1）的矩阵 $A$，并用习题10（1）的右端 $b=(1,-7,9)^{\mathsf T}$。先算 $\Delta_1=2,\ \Delta_2=2-3=-1$。按首行展开得 $\Delta_3=-48+45+4=1$，所以不换行即可分解。</p>
+    <div class="math-block">$$A=\begin{bmatrix}2&amp;3&amp;4\\1&amp;1&amp;9\\1&amp;2&amp;-6\end{bmatrix}.$$</div>
+    <ol>
+      <li>第2、3行各减第1行的一半。此时两行分别是 $(0,-\tfrac12,7)$ 和 $(0,\tfrac12,-8)$，记录 $\ell_{21}=\ell_{31}=\tfrac12$。</li>
+      <li>第二个主元是 $-\tfrac12$。第3行在它下方是 $\tfrac12$，因此倍数为 $\ell_{32}=-1$。做 $R_3\gets R_3-(-1)R_2$，所得第3行为 $(0,0,-1)$。</li>
+    </ol>
+    <div class="math-block">$$
+    L=\begin{bmatrix}1&amp;0&amp;0\\\tfrac12&amp;1&amp;0\\\tfrac12&amp;-1&amp;1\end{bmatrix},
+    \qquad \widetilde U=\begin{bmatrix}2&amp;3&amp;4\\0&amp;-\tfrac12&amp;7\\0&amp;0&amp;-1\end{bmatrix}.
+    $$</div>
+    <p>回乘时，第1行就是 $\widetilde U$ 第1行。第2行是 $\tfrac12(2,3,4)+(0,-\tfrac12,7)=(1,1,9)$。第3行是 $\tfrac12(2,3,4)-(0,-\tfrac12,7)+(0,0,-1)=(1,2,-6)$。再抽出对角线，得到</p>
+    <div class="math-block">$$
+    D=\operatorname{diag}(2,-\tfrac12,-1),
+    \qquad U=\begin{bmatrix}1&amp;\tfrac32&amp;2\\0&amp;1&amp;-14\\0&amp;0&amp;1\end{bmatrix}.
+    $$</div>
+    <p>求 $Ax=b$ 时，把 $\widetilde Ux$ 暂记为 $y$。先解 $Ly=b$，从第一行往下求得 $y_1=1,\ y_2=-7-\tfrac12=-\tfrac{15}{2},\ y_3=9-\tfrac12+y_2=1$。再解 $\widetilde Ux=y$，从最后一行往上求，得到 $x_3=-1,\ x_2=1,\ x_1=1$。代回三行依次为 $2+3-4=1$、$1+1-9=-7$、$1+2+6=9$。</p>
+
+    <h2 id="permutation">五、遇到零主元 · 为什么要写 $PA$？</h2>
+    <p>排列矩阵 $P$ 是把单位矩阵的行重新排成某个顺序所得的矩阵，等价地也可把单位矩阵的列重排。每行每列恰好有一个1，其余位置为0，所以 $P^{-1}=P^{\mathsf T}$。左乘 $PA$ 按 $P$ 的行顺序重排 $A$ 的行。</p>
+    <p><strong>定理4.3.3。</strong>每个可逆方阵 $A$ 都有排列矩阵 $P$ 使 $PA=L\widetilde U=LDU$，三角因子的形状同上。这里的 $P$ 记下行交换。若在第 $k$ 轮才换行，$L$ 里前 $k-1$ 列已记下的对应两行倍数也要互换，因为这些倍数跟着当前的行走。</p>
+    <p><strong>课件第21张的反例。</strong>设 $A=\begin{bmatrix}0&amp;-1\\-1&amp;2\end{bmatrix}$，$\det A=-1$，但 $\Delta_1=0$，第一步不能用左上角当主元。交换两行后，矩阵已经是上三角。</p>
+    <div class="math-block">$$
+    P=\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix},
+    \qquad PA=\begin{bmatrix}-1&amp;2\\0&amp;-1\end{bmatrix}
+    =I_2\operatorname{diag}(-1,-1)\begin{bmatrix}1&amp;-2\\0&amp;1\end{bmatrix}.
+    $$</div>
+    <p>若题目还要解 $Ax=b$，交换的是整条方程，因此右端同样要换为 $Pb$。例如 $b=(2,3)^{\mathsf T}$ 变成 $Pb=(3,2)^{\mathsf T}$。写 $A=P^{\mathsf T}L\widetilde U$ 可以恢复原来的行序。</p>
+    <details>
+      <summary>定理4.3.3 的证明骨架 · 每次都能在下面找到非零主元</summary>
+      <p>第 $k$ 轮开始时，左上角已形成可逆的 $(k-1)$ 阶上三角块，其下方全为零。当前整个矩阵仍可逆，所以右下角剩余方块也可逆，它的第1列必有非零元。把这一行换到第 $k$ 行就能消元。将所有行交换汇总在 $P$。后续轮次的交换只动第 $k$ 行下方，因此移动第 $k$ 轮的逆消元矩阵时，只需重排其第 $k$ 列对角线下已记录的倍数，矩阵仍是单位下三角。数学上这是用后续排列矩阵 $S$ 把 $I+\ell_k e_k^{\mathsf T}$ 改写成 $S(I+\ell_k e_k^{\mathsf T})S^{-1}=I+(S\ell_k)e_k^{\mathsf T}$。这些单位下三角矩阵的积给出 $L$，最后的消元结果给出 $\widetilde U$。</p>
+    </details>
+    <div class="callout warn">
+      <p><strong>两种常见失分。</strong>一是只算 $\det A$ 就断言可以不换行，漏查左上角小块。二是在 $L$ 里填消元矩阵中的负号。看到 $R_j\gets R_j-\ell_{ji}R_i$ 时，写入 $L$ 的是 $\ell_{ji}$ 本身，例如 $R_3\gets R_3+R_2$ 对应 $\ell_{32}=-1$。</p>
+    </div>
+
+    <h2 id="exam-map">六、历年题怎样问？</h2>
+    <ul>
+      <li><a href="#question-q07">2012-01-09 A卷第三题（1）</a>单独给满秩分解8分。答卷写出 $r$、说明主元列号从哪里找、给出两个因子并回乘。原卷随后再用到广义逆，本讲练第（1）问。</li>
+      <li><a href="#question-q08">2017-01-05 A卷第三题第2小问</a>要求作 $LDU$，评分条目给5分。答案应显式写出三个因子，尤其是抽走对角线后 $U$ 的主对角线全为1。</li>
+      <li>汇编PDF127页也有满秩分解和 $LU$ 专项练习，页眉、页脚标作章节习题选讲。课件例题与这类练习可用于重复手算。</li>
+    </ul>
+
+    <h2 id="practice">七、即时练习与课后问答</h2>
+    <p>两分钟练习。想把第2列的3倍加到第1列，右乘的两阶矩阵应该把 $3$ 放在什么位置？</p>
+    <details>
+      <summary>核对两分钟练习</summary>
+      <p>目标第一列是原第1列加原第2列的3倍，所以右乘因子的第一列是 $(1,3)^{\mathsf T}$，即把3放在第2行第1列。取 $u=e_2,\ v=e_1,\ \sigma=-3$ 得到这个因子。</p>
+    </details>
+    <section id="question-q01" data-question-id="lesson12-q01">
+      <h3>1. 同一个因子左乘和右乘</h3>
+      <p>建议用时 5 分钟。</p>
+      <p>取 $M=\begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}$。从 $I_2$ 出发，将第1行的 $-3$ 倍加给第2行得到 $E$。写出一组 $u,v,\sigma$，分别求 $EM,ME$，并用一句话说清两者各做了哪项操作。</p>
+      <div class="response-panel">
+        <label for="answer-q01">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q01" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>左乘读行，右乘读列。公式里 $\sigma uv^{\mathsf H}$ 前有负号。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先在 $I_2$ 的第2行第1列写上 $-3$，再分别按行和按列读结果。</p>
+          <p class="details-label">完整解答</p>
+          <p>取 $u=e_2,\ v=e_1,\ \sigma=3$，所以 $E=I_2-3e_2e_1^{\mathsf T}=\begin{bmatrix}1&amp;0\\-3&amp;1\end{bmatrix}$。</p>
+          <div class="math-block">$$EM=\begin{bmatrix}1&amp;2\\0&amp;-2\end{bmatrix},\qquad ME=\begin{bmatrix}-5&amp;2\\-9&amp;4\end{bmatrix}.$$</div>
+          <p>$EM$ 的第2行是 $(3,4)-3(1,2)=(0,-2)$。$ME$ 的第1列是 $(1,3)^{\mathsf T}-3(2,4)^{\mathsf T}=(-5,-9)^{\mathsf T}$。给对应的行或列加回3倍，就恢复 $M$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q02" data-question-id="lesson12-q02">
+      <h3>2. 复数外积、行列式和逆</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>取 $u=(1,\mathrm i)^{\mathsf T},\ v=(\mathrm i,1)^{\mathsf T},\ \sigma=1$。求 $E$、$\det E$ 和 $E^{-1}$，并求 $Ee_2$。</p>
+      <div class="response-panel">
+        <label for="answer-q02">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q02" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>先写 $v^{\mathsf H}$，再分别算一列乘一行以及一行乘一列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>$uv^{\mathsf H}$ 给出矩阵改动，$v^{\mathsf H}u$ 给出可逆性条件。$Ee_2$ 等于 $E$ 的第2列。</p>
+          <p class="details-label">完整解答</p>
+          <p>$v^{\mathsf H}=(-\mathrm i,1)$，所以 $v^{\mathsf H}u=-\mathrm i+\mathrm i=0$。</p>
+          <div class="math-block">$$E=\begin{bmatrix}1+\mathrm i&amp;-1\\-1&amp;1-\mathrm i\end{bmatrix},\qquad \det E=1.$$</div>
+          <p>逆矩阵的参数 $\tau=1/(0-1)=-1$，所以</p>
+          <div class="math-block">$$E^{-1}=\begin{bmatrix}1-\mathrm i&amp;1\\1&amp;1+\mathrm i\end{bmatrix}.$$</div>
+          <p>核对时令 $N=uv^{\mathsf H}$，由 $v^{\mathsf H}u=0$ 可得 $N^2=0$，所以 $(I-N)(I+N)=I$。$Ee_2=(-1,1-\mathrm i)^{\mathsf T}$，也等于 $e_2-u$，因为 $v^{\mathsf H}e_2=1$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q03" data-question-id="lesson12-q03">
+      <h3>3. 构造一次 Householder 反射</h3>
+      <p>建议用时 6 分钟。</p>
+      <p>构造一个 Householder 矩阵 $H$，使 $a=(4,3)^{\mathsf T}$ 变为 $b=(0,5)^{\mathsf T}$。再判断是否能用一个 Householder 矩阵把 $a$ 变为 $\mathrm i a$，说明理由。</p>
+      <div class="response-panel">
+        <label for="answer-q03">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q03" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>用 $a-b$ 找单位法向量。复数情形还需检查内积。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先检查两目标分别是否与 $a$ 等长、内积是否为实，再对满足条件的一组构造反射。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\|a\|=\|b\|=5$，$a^{\mathsf H}b=15$ 为实数。$a-b=(4,-2)^{\mathsf T}$，取 $w=(2,-1)^{\mathsf T}/\sqrt5$。</p>
+          <div class="math-block">$$H=I-2ww^{\mathsf H}=\frac15\begin{bmatrix}-3&amp;4\\4&amp;3\end{bmatrix}.$$</div>
+          <p>验算 $Ha=\tfrac15(-12+12,16+9)^{\mathsf T}=b$。$\mathrm i a$ 与 $a$ 等长，但 $a^{\mathsf H}(\mathrm i a)=25\mathrm i$，所以单个 Householder 矩阵不能完成第二项映射。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q04" data-question-id="lesson12-q04">
+      <h3>4. 为什么两因子满秩，乘积也有秩 r</h3>
+      <p>建议用时 7 分钟。</p>
+      <p>教材第4章习题6。已知 $B$ 是 $m\times r$ 矩阵、$C$ 是 $r\times n$ 矩阵，且 $\operatorname{rank}B=\operatorname{rank}C=r$。证明 $\operatorname{rank}(BC)=r$。</p>
+      <div class="response-panel">
+        <label for="answer-q04">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q04" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>将 $BC$ 的每一列看成 $B$ 乘 $C$ 的一列。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先证 $C$ 的列张成整个 $\mathbb C^r$，再说明 $B$ 的作用让这批列张成什么空间。</p>
+          <p class="details-label">完整解答</p>
+          <p>由于 $C$ 的列秩为 $r$ 且每列有 $r$ 个分量，所以 $C$ 的列张成 $\mathbb C^r$。对任意 $z\in\mathbb C^r$，存在 $x\in\mathbb C^n$ 使 $Cx=z$，故 $Bz=BCx$。反过来，每个 $BCx$ 本来就是 $B$ 的输出。因此 $BC$ 与 $B$ 的列空间相同，秩都是 $r$。</p>
+          <p>例如 $B=(1,3)^{\mathsf T}$、$C=(1,2,-1)$ 时，第一列就得到 $B$，其余列只是它的倍数。这与一般证明中的「$C$ 能输出任意一个中间系数」一致。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q05" data-question-id="lesson12-q05">
+      <h3>5. 记录消元倍数，求 LU 和 LDU</h3>
+      <p>建议用时 12 分钟。</p>
+      <p>教材第4章习题9（2）。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}2&amp;3&amp;4\\3&amp;5&amp;2\\4&amp;3&amp;30\end{bmatrix}.$$</div>
+      <p>求 $A$ 的 $LU$ 与 $LDU$ 分解，写出顺序主子式并回乘验算。</p>
+      <div class="response-panel">
+        <label for="answer-q05">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q05" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第一轮倍数为 $\tfrac32$ 和2。第二轮要用消元后第2列的数作比。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>用左上角各块检查存在性。消元后得到 $\widetilde U$，用倍数填 $L$，再从 $\widetilde U$ 的各行提取对角元。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\Delta_1=2,\ \Delta_2=10-9=1$，按第一行展开得 $\Delta_3=288-246-44=-2$，可以不换行。做 $R_2\gets R_2-\tfrac32 R_1$、$R_3\gets R_3-2R_1$，得到第2行 $(0,\tfrac12,-4)$、第3行 $(0,-3,22)$。第二轮倍数是 $-3/(\tfrac12)=-6$，故第3行加第2行的6倍，得到 $(0,0,-2)$。</p>
+          <div class="math-block">$$L=\begin{bmatrix}1&amp;0&amp;0\\\tfrac32&amp;1&amp;0\\2&amp;-6&amp;1\end{bmatrix},\quad \widetilde U=\begin{bmatrix}2&amp;3&amp;4\\0&amp;\tfrac12&amp;-4\\0&amp;0&amp;-2\end{bmatrix}.$$</div>
+          <p>回乘时，第2行得到 $(3,\tfrac92+\tfrac12,6-4)=(3,5,2)$，第3行得到 $(4,6-3,8+24-2)=(4,3,30)$。第1行直接保留。取</p>
+          <div class="math-block">$$D=\operatorname{diag}(2,\tfrac12,-2),\quad U=\begin{bmatrix}1&amp;\tfrac32&amp;2\\0&amp;1&amp;-8\\0&amp;0&amp;1\end{bmatrix}.$$</div>
+          <p>$DU=\widetilde U$，所以 $A=LDU$。若加做教材习题10（2），从 $Ly=(0,-5,28)^{\mathsf T}$ 得 $y=(0,-5,-2)^{\mathsf T}$，再求得 $x=(1,-2,1)^{\mathsf T}$，代回得到 $(2-6+4,3-10+2,4-6+30)^{\mathsf T}=(0,-5,28)^{\mathsf T}$。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q06" data-question-id="lesson12-q06">
+      <h3>6. 第二轮才换行，L 里要改什么</h3>
+      <p>建议用时 10 分钟。</p>
+      <p>设 $A=\begin{bmatrix}1&amp;1&amp;0\\2&amp;2&amp;1\\3&amp;4&amp;1\end{bmatrix}$。先不换行做完第一轮，判断为什么原行序无法得到 $A=L\widetilde U$，再给出 $PA=L\widetilde U$ 并验算。</p>
+      <div class="response-panel">
+        <label for="answer-q06">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q06" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第一轮结束后，第2、3行第2列分别是0和1。换行时也要重排第一轮记下的两个倍数。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先把 $A$ 消成第一列只有首项非零的形状。交换第2、3行后得到上三角，再把倍数按最终行序填进 $L$。</p>
+          <p class="details-label">完整解答</p>
+          <p>左上角二阶子式为 $1\cdot2-1\cdot2=0$，但 $\det A=-1$。第一轮用倍数2、3，得到</p>
+          <div class="math-block">$$\begin{bmatrix}1&amp;1&amp;0\\0&amp;0&amp;1\\0&amp;1&amp;1\end{bmatrix}.$$</div>
+          <p>换第2、3行，第二轮主元变成1，下面已为0。倍数2、3也随对应的行互换。于是</p>
+          <div class="math-block">$$
+          \begin{aligned}
+          P&amp;=\begin{bmatrix}1&amp;0&amp;0\\0&amp;0&amp;1\\0&amp;1&amp;0\end{bmatrix},&amp;
+          L&amp;=\begin{bmatrix}1&amp;0&amp;0\\3&amp;1&amp;0\\2&amp;0&amp;1\end{bmatrix},\\
+          \widetilde U&amp;=\begin{bmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\\0&amp;0&amp;1\end{bmatrix},&amp;
+          L\widetilde U&amp;=\begin{bmatrix}1&amp;1&amp;0\\3&amp;4&amp;1\\2&amp;2&amp;1\end{bmatrix}=PA.
+          \end{aligned}
+          $$</div>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q07" data-question-id="lesson12-q07">
+      <h3>7. 2012 A卷 · 满秩分解</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>2012-01-09 A卷第三题（1），汇编PDF97页，本问8分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;1&amp;0&amp;1\\0&amp;1&amp;1&amp;0\\1&amp;2&amp;1&amp;1\end{bmatrix}.$$</div>
+      <p>求 $A$ 的满秩分解。</p>
+      <div class="response-panel">
+        <label for="answer-q07">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q07" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第3行是前两行之和。继续做一步，把第2个主元上方的1消掉。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>由最简形找主元列号，回原矩阵取两列构成 $B$，再取最简形的非零行构成 $C$。也可以直接看出第3、4列分别怎样由前两列拼成。</p>
+          <p class="details-label">完整解答</p>
+          <p>先从第3行依次减去第1、2行，随后 $R_1\gets R_1-R_2$。最简形的两行是 $(1,0,-1,1)$ 和 $(0,1,1,0)$，所以秩为2，主元列是第1、2列。取</p>
+          <div class="math-block">$$B=\begin{bmatrix}1&amp;1\\0&amp;1\\1&amp;2\end{bmatrix},\qquad C=\begin{bmatrix}1&amp;0&amp;-1&amp;1\\0&amp;1&amp;1&amp;0\end{bmatrix}.$$</div>
+          <p>$C$ 前两列为 $I_2$，$B$ 前两行构成行列式为1的二阶方阵，均为秩2。记 $B$ 两列为 $b_1,b_2$，有 $BC=[b_1,b_2,-b_1+b_2,b_1]$。后两列分别是 $(0,1,1)^{\mathsf T},(1,0,1)^{\mathsf T}$，与原题一致。原卷评分还给出另一组因子，两组都可回乘验证。</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="question-q08" data-question-id="lesson12-q08">
+      <h3>8. 2017 A卷 · LDU 分解</h3>
+      <p>建议用时 8 分钟。</p>
+      <p>2017-01-05 A卷第三题第2小问，汇编PDF3页，评分条目给5分。设</p>
+      <div class="math-block">$$A=\begin{bmatrix}1&amp;0&amp;1\\0&amp;2&amp;2\\1&amp;2&amp;7\end{bmatrix}.$$</div>
+      <p>作出 $A$ 的 $LDU$ 分解。</p>
+      <div class="response-panel">
+        <label for="answer-q08">我的回答（在学习工作台中可保存或提交）</label>
+        <textarea id="answer-q08" data-answer-input rows="6" placeholder="写出依据、计算和验算"></textarea>
+        <div class="response-actions">
+          <button type="button" data-save-answer>保存草稿</button>
+          <button type="button" class="primary" data-submit-answer>提交评价</button>
+        </div>
+        <div data-feedback class="response-feedback" hidden></div>
+      </div>
+      <details>
+        <summary>最小提示</summary>
+        <p>第3行依次减去第1行和第2行，都是减1倍。</p>
+      </details>
+      <details>
+        <summary>解题思路与完整解答</summary>
+        <div class="answer">
+          <p class="details-label">解题思路</p>
+          <p>先查 $\Delta_1,\Delta_2,\Delta_3$，再读取消元倍数和上三角因子，最后逐行归一。</p>
+          <p class="details-label">完整解答</p>
+          <p>$\Delta_1=1,\ \Delta_2=2$。第3行先减第1行得 $(0,2,6)$，再减第2行得 $(0,0,4)$，行列式仍为 $1\cdot2\cdot4=8$。三个顺序主子式非零。</p>
+          <div class="math-block">$$L=\begin{bmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\1&amp;1&amp;1\end{bmatrix},\qquad D=\operatorname{diag}(1,2,4).$$</div>
+          <div class="math-block">$$U=\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\0&amp;0&amp;1\end{bmatrix}.$$</div>
+          <p>$DU$ 将 $U$ 的三行分别乘 $1,2,4$。左乘 $L$ 保持前两行，同时把这三行全部加起来作为第3行，得 $(1,2,7)$。故 $LDU=A$。</p>
+        </div>
+      </details>
+    </section>
+
+    <h2 id="recall">八、主动回忆与课后任务</h2>
+    <div class="callout tip">
+      <p>看到 $Ex$，先读 $v^{\mathsf H}x$ 是怎样取得的数，再沿 $u$ 减去它的 $\sigma$ 倍。看到 $A=BC$，逐列读 $C$ 中的配方。看到 $A=LDU$，用顺序主子式检查能否不换行，随后把消元倍数、主元和归一后的上三角分别放进 $L,D,U$。</p>
+    </div>
+    <ol>
+      <li>闭上讲义，说出 $u,v,\sigma$ 各做什么，再解释为什么普通初等变换所得的矩阵必可逆。</li>
+      <li>已知 $A$ 是 $5\times7$ 且秩为3，写出 $B,C$ 的尺寸。解释如何从最简形上读出原第4列的系数。</li>
+      <li>说明 $\Delta_k$ 取哪个方块，解释为什么可逆仍可能需要换行。若在第二轮换行，$L$ 的哪一列也要跟着换？</li>
+      <li>说出复数 Householder 反射把 $a$ 送到不同的 $b$ 需要哪两个条件。</li>
+    </ol>
+    <p><strong>课后任务。</strong>闭卷重做第5题和两道历年题，各自写清条件并回乘。想再练一次两次回代，可用第5题的因子解教材习题10（2），右端为 $(0,-5,28)^{\mathsf T}$，最后代回三条方程。第13讲进入 4.4–4.5，今天的反射将用来做 QR 分解。</p>
+    <nav class="lesson-nav">
+      <a href="../lesson11-jordan-minimal-polynomial/lesson11.html">← 第11讲 · Jordan 链、Cayley–Hamilton 定理与最小多项式</a>
+      <a href="../lesson13-qr-schur-normal/lesson13.html">第13讲 · QR 分解、Schur 定理与正规矩阵 →</a>
+    </nav>
+  </main>
+  <script>
+    window.LESSON_META = { lessonId: "lesson12-elementary-rank-lu", chapterId: "chapter-04", day: 12 };
+  </script>
+</body>
+</html>

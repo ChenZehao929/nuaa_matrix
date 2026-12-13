@@ -1,0 +1,130 @@
+[
+  {
+    "id": "chapter-01",
+    "number": 1,
+    "title": "线性空间与线性变换",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson01-linear-space",
+      "lesson02-basis-subspace-inner-product"
+    ],
+    "planned_days": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "chapter-02",
+    "number": 2,
+    "title": "线性映射与线性变换",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson03-linear-mapping-matrix",
+      "lesson04-range-kernel-transformation",
+      "lesson05-eigenvalues-eigenvectors",
+      "lesson06-diagonalization-invariant-orthogonal",
+      "lesson07-chapters01-02-review"
+    ],
+    "planned_days": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  {
+    "id": "chapter-03",
+    "number": 3,
+    "title": "λ-矩阵与矩阵的 Jordan 标准形",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson08-polynomial-lambda-smith",
+      "lesson09-determinantal-elementary-divisors",
+      "lesson10-matrix-similarity",
+      "lesson11-jordan-minimal-polynomial"
+    ],
+    "planned_days": [
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  {
+    "id": "chapter-04",
+    "number": 4,
+    "title": "矩阵的因子分解",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson12-elementary-rank-lu",
+      "lesson13-qr-schur-normal",
+      "lesson14-svd-hermite-inertia"
+    ],
+    "planned_days": [
+      12,
+      13,
+      14
+    ]
+  },
+  {
+    "id": "chapter-05",
+    "number": 5,
+    "title": "Hermite 矩阵与正定矩阵",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson14-svd-hermite-inertia",
+      "lesson15-positive-definite-matrix-order"
+    ],
+    "planned_days": [
+      14,
+      15
+    ]
+  },
+  {
+    "id": "chapter-06",
+    "number": 6,
+    "title": "范数与极限",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson16-vector-matrix-norms",
+      "lesson17-matrix-series-perturbation"
+    ],
+    "planned_days": [
+      16,
+      17
+    ]
+  },
+  {
+    "id": "chapter-07",
+    "number": 7,
+    "title": "矩阵函数与矩阵值函数",
+    "exam_scope": true,
+    "status": "unscheduled",
+    "lesson_ids": [],
+    "planned_days": []
+  },
+  {
+    "id": "chapter-08",
+    "number": 8,
+    "title": "广义逆矩阵",
+    "exam_scope": true,
+    "status": "active",
+    "lesson_ids": [
+      "lesson18-generalized-inverse-consistency",
+      "lesson19-moore-penrose-least-squares"
+    ],
+    "planned_days": [
+      18,
+      19
+    ]
+  }
+]
